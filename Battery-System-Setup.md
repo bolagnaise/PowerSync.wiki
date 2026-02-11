@@ -38,15 +38,19 @@ Direct OAuth access to Tesla's Fleet API. Completely free but requires more setu
 
 Supports **H1, H3, H3-Pro, H3 Smart, and KH** model families via Modbus TCP or RS485 serial. No cloud API required for battery control — all control is done locally via Modbus.
 
+OEM rebrands using identical hardware are also supported — the model family is auto-detected via register probing during setup.
+
 ### Supported Models
 
-| Model Family | Type | Register Space | Notes |
-|-------------|------|----------------|-------|
-| **H1** | Single Phase | 31xxx/41xxx | LAN has limited register access |
-| **H3** | Three Phase | 31xxx/41xxx | Full register access |
-| **H3-Pro** | Three Phase (Higher Power) | 37xxx/46xxx/49xxx | 32-bit power registers |
-| **H3 Smart** | Three Phase (Native WiFi) | 37xxx/46xxx/49xxx | Built-in WiFi Modbus TCP |
-| **KH** | Single Phase Hybrid | 31xxx/41xxx | Full register access including BMS |
+| Model Family | Type | Register Space | OEM Rebrands |
+|-------------|------|----------------|--------------|
+| **H1** | Single Phase | 31xxx/41xxx | AIO-H1, a-TroniX AX |
+| **H3** | Three Phase | 31xxx/41xxx | AIO-H3, Kuara H3, Sonnenkraft SK-HWR, 1KOMMA5 |
+| **H3-Pro** | Three Phase (Higher Power) | 37xxx/46xxx/49xxx | — |
+| **H3 Smart** | Three Phase (Native WiFi) | 37xxx/46xxx/49xxx | — |
+| **KH** | Single Phase Hybrid | 31xxx/41xxx | — |
+
+> **Rebrands:** If your inverter is an OEM rebrand (e.g., Kuara, Sonnenkraft, 1KOMMA5), just connect it like any other FoxESS unit. PowerSync identifies the model family automatically from Modbus registers — no special configuration needed.
 
 ### Connection Options
 

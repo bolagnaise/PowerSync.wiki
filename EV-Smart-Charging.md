@@ -38,9 +38,9 @@ Total for EV: 2kW + 7kW = 9kW (capped at charger max)
 | Mode | Description |
 |------|-------------|
 | **Solar Only** | Only charge from excess solar production |
-| **Solar Preferred** | Prefer solar, use grid during cheap periods if needed |
-| **Cost Optimized** | Charge during cheapest periods (grid or solar) |
-| **Time Critical** | Charge immediately to meet departure time |
+| **Prefer Solar** | Prefer solar, use grid during cheap periods if needed |
+| **Cheapest** | Charge during cheapest periods (grid or solar) |
+| **Meet Deadline** | Charge to meet departure time, using cheapest available windows |
 
 ## Supported EV Chargers
 
@@ -70,7 +70,7 @@ Total for EV: 2kW + 7kW = 9kW (capped at charger max)
 |---------|-------------|
 | **Departure Time** | When you need the car ready |
 | **Target SOC** | Desired battery percentage |
-| **Charging Mode** | Solar Only, Solar Preferred, Cost Optimized, or Time Critical |
+| **Charging Mode** | Solar Only, Prefer Solar, Cheapest, or Meet Deadline |
 | **Home Battery Minimum** | Don't discharge home battery below this for EV charging |
 | **Max Grid Price** | Maximum price (c/kWh) willing to pay for grid charging |
 
