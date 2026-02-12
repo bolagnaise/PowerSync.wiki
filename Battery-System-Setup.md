@@ -80,7 +80,15 @@ The H3 Smart has a built-in WiFi Modbus TCP server. No external RS485 adapter is
 
 ### FoxESS Cloud (Optional)
 
-Cloud credentials are only needed for tariff data from FoxESS Cloud. They are **not required** for battery control.
+A FoxESS Cloud **API key** allows PowerSync to sync Amber/Octopus prices as time-based schedules on your inverter (up to 8 periods per day). This is **not required** for battery control — all control is done locally via Modbus.
+
+**Getting your API key:**
+1. Log in to [foxesscloud.com](https://www.foxesscloud.com)
+2. Go to **User Profile > API Management**
+3. Generate a new API key
+4. Enter the API key and your device serial number during PowerSync setup
+
+> **Note:** When Smart Optimization (LP) is enabled, cloud schedule sync is automatically skipped — the LP optimizer controls the inverter directly via Modbus, and uploading schedules to the cloud would conflict.
 
 ### Work Modes
 

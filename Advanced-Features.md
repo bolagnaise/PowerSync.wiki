@@ -36,8 +36,9 @@ Prevents paying to export solar during negative pricing periods (price <= 0c/kWh
 |----------------|--------|----------|
 | **Tesla** | Export rules API | Sets export to "never", restores to "battery_ok" when positive |
 | **Sigenergy** | Modbus TCP | Sets export limit to 0kW (load-following mode) |
+| **FoxESS** | Modbus TCP | Enables remote control with zero active power, restores on positive |
 
-**Sigenergy Load-Following Mode:**
+**Sigenergy/FoxESS Load-Following Mode:**
 - Solar continues powering the house
 - Battery still charges from solar
 - Only grid export is blocked during negative prices
@@ -94,6 +95,7 @@ Control AC-coupled solar inverters directly during negative pricing periods. Wor
 | **Huawei** | Modbus TCP | SUN2000 L1, M1, M2 series |
 | **Enphase** | HTTPS API | IQ Gateway, Envoy-S (microinverters) |
 | **Zeversolar** | HTTP API | TLC series, Zeversolair Mini/TL |
+| **FoxESS** | Modbus TCP | H1, H3, H3-Pro, H3 Smart, KH |
 
 ---
 
