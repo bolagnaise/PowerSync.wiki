@@ -29,7 +29,7 @@
 | Issue | Solution |
 |-------|----------|
 | Connection refused (Modbus) | Modbus TCP Server must be enabled by your installer |
-| Wrong Device ID | Ensure it's 13 digits; get it from browser dev tools (see [Battery System Setup](Battery-System-Setup)) |
+| Auth fails without Device ID | Try leaving Device ID blank first — it's usually not needed. If auth fails, find it via browser dev tools (see [Battery System Setup](Battery-System-Setup)) |
 
 ## Sungrow
 

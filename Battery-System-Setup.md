@@ -130,15 +130,17 @@ Full support for Sigenergy hybrid inverters with integrated battery storage.
 |------------|-------------|---------------|
 | **Email** | Your Sigenergy account email | Your login email |
 | **Password** | Your Sigenergy account password | Your normal password |
-| **Device ID** | 13-digit numeric identifier | Browser dev tools (see below) |
+| **Device ID** | Optional — usually not needed | Leave blank (see note below) |
 | **Station ID** | Your Sigenergy station identifier | SigenAI or browser dev tools |
 
-**Getting Device ID:**
+**Device ID (optional):**
 
-1. Go to https://app-aus.sigencloud.com/ in your browser (don't log in yet)
-2. Open Developer Tools (F12) > **Network** tab > check "Preserve log"
+Sigenergy no longer requires a Device ID for authentication. Leave this field blank. If authentication fails without it, you can find it by:
+
+1. Go to https://web-aus.sigencloud.com/ in your browser (don't log in yet)
+2. Open Developer Tools (F12) > **Network** tab > filter by **Fetch/XHR** > check "Preserve log"
 3. Log in normally
-4. Find the `oauth/token` request > **Payload** tab > **userDeviceId** is your Device ID
+4. Find the `token` POST request > **Payload** tab > look for **userDeviceId** (13 digits)
 
 **Getting Station ID:**
 - Ask SigenAI in the app: "Tell me my StationID"
@@ -147,7 +149,7 @@ Full support for Sigenergy hybrid inverters with integrated battery storage.
 ### Sigenergy Configuration
 
 1. Select **Sigenergy** as your battery system
-2. Enter Cloud credentials (email, password, device ID)
+2. Enter Cloud credentials (email, password)
 3. Select your station from the list
 4. Enter your inverter's **Modbus IP address**
 5. Optionally enable DC solar curtailment
