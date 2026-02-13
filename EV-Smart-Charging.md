@@ -58,6 +58,10 @@ Total for EV: 2kW + 7kW = 9kW (capped at charger max)
 
 ## Configuration
 
+<p align="center">
+  <img src="images/app-ev-charging.png" alt="EV Charging" width="250"/>
+</p>
+
 1. In the mobile app: **Settings** > **EV Charging**
 2. Enable **Smart EV Charging**
 3. Select your **Charger Type**

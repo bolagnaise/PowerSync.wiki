@@ -33,6 +33,10 @@ Uses AEMO wholesale pricing directly — no API token required. Prices update ev
 
 Static pricing with AEMO spike detection for VPP participation. No API token required. See [Advanced Features](Advanced-Features) for details on automatic discharge during price spikes.
 
+<p align="center">
+  <img src="images/app-provider.png" alt="GloBird Provider Settings" width="250"/>
+</p>
+
 ---
 
 ## Octopus Energy (UK)

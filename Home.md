@@ -20,6 +20,18 @@ Welcome to the PowerSync wiki. This is the detailed reference for setting up and
 - [Dashboard Setup](Dashboard-Setup)
 - [Troubleshooting](Troubleshooting)
 
+## Mobile App
+
+Remote monitoring and control via iOS and Android.
+
+**iOS:** [Join TestFlight](https://testflight.apple.com/join/FhnUtSFy) | **Android:** [Join Beta](https://play.google.com/apps/testing/com.powersync.mobile)
+
+<p align="center">
+  <img src="images/app-dashboard.png" alt="Dashboard" width="200"/>
+  <img src="images/app-dashboard-flow.png" alt="Power Flow" width="200"/>
+  <img src="images/app-optimization.png" alt="Smart Optimization" width="200"/>
+</p>
+
 ## Support
 
 - **Discord:** https://discord.gg/eaWDWxEWE3 — bug reports, feature requests, and support
