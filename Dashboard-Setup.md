@@ -19,14 +19,9 @@ Install these via HACS > Frontend:
 4. Edit the new dashboard > three dots menu > **Raw configuration editor**
 5. Paste the YAML content and save
 
-## Required Helper Entities
+## Duration Selectors
 
-The Force Charge and Force Discharge controls require `input_select` helpers:
-
-1. Go to **Settings > Devices & Services > Helpers**
-2. Click **+ Create Helper > Dropdown**
-3. Create `force_charge_duration` with options: `15`, `30`, `45`, `60`, `90`, `120`, `150`, `180`, `210`, `240`
-4. Create `force_discharge_duration` with options: `15`, `30`, `45`, `60`, `90`, `120`, `150`, `180`, `210`, `240`
+The Force Charge and Force Discharge duration selectors (`select.power_sync_force_charge_duration` and `select.power_sync_force_discharge_duration`) are created automatically by the integration. No manual helper setup is required.
 
 ## Blueprints
 
