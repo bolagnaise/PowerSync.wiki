@@ -32,6 +32,10 @@ Remote monitoring and control via iOS and Android.
   <img src="images/app-optimization.png" alt="Smart Optimization" width="200"/>
 </p>
 
+## License
+
+PowerSync is licensed under the [PolyForm Noncommercial 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0) license. You are free to use, modify, and distribute the software for any noncommercial purpose. Commercial use requires separate permission from the author.
+
 ## Support
 
 - **Discord:** https://discord.gg/eaWDWxEWE3 — bug reports, feature requests, and support
