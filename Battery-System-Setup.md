@@ -156,6 +156,70 @@ Sigenergy no longer requires a Device ID for authentication. Leave this field bl
 
 ---
 
+## GoodWe
+
+Full support for GoodWe hybrid inverters via the `goodwe` Python library. Local connection only — no cloud API required.
+
+### Features
+- **Auto-Detection** — Model family is automatically identified during setup
+- **Force Charge/Discharge** — Via ECO_CHARGE and ECO_DISCHARGE operation modes
+- **Backup Reserve** — Set minimum SOC via depth-of-discharge control
+- **Grid Export Limit** — Configurable export power limit
+- **Battery Health** — SOH read from inverter
+
+### Supported Models
+
+| Series | Type | Battery Control |
+|--------|------|-----------------|
+| **ET** | Three Phase Hybrid | Full support |
+| **EH** | Three Phase Hybrid | Full support |
+| **BT** | Three Phase Hybrid | Full support |
+| **BH** | Three Phase Hybrid | Full support |
+| **ES** | Single Phase Hybrid | Full support |
+| **EM** | Single Phase Hybrid | Full support |
+| **BP** | Single Phase Hybrid | Full support |
+| **DT/MS/XS** | Grid-only (no battery) | Not supported |
+
+### Connection Options
+
+**UDP via WiFi Dongle (Default)**
+- Port: **8899**
+- Works with most GoodWe inverters out of the box
+- Uses the inverter's WiFi dongle for communication
+
+**TCP via LAN Dongle**
+- Port: **502**
+- Requires a GoodWe LAN dongle (WLA0000-01-00P V2.0)
+- More reliable for installations with poor WiFi
+
+### GoodWe Setup
+
+1. **Find the inverter's IP address** — check your router's device list for the WiFi or LAN dongle
+2. Select **GoodWe** as your battery system during PowerSync setup
+3. Enter the inverter's **IP address**
+4. Select the **protocol** (UDP or TCP) matching your dongle type
+5. The **port** defaults automatically (8899 for UDP, 502 for TCP)
+6. PowerSync tests the connection and auto-detects your inverter model
+
+> **Note:** If setup reports "no battery support", your inverter is a grid-only model (DT/MS/XS series) which does not have battery control capabilities.
+
+### Operation Modes
+
+| Mode | Description |
+|------|-------------|
+| General | Normal self-consumption operation |
+| ECO Charge | Force charge from grid (used by force_charge) |
+| ECO Discharge | Force discharge to grid (used by force_discharge) |
+
+### Backup Reserve
+
+GoodWe uses **Depth of Discharge (DOD)** internally. PowerSync converts automatically:
+- Setting backup reserve to 20% → DOD = 80%
+- Setting backup reserve to 100% → DOD = 0% (full backup)
+- Maximum DOD is capped at 89% (minimum 11% reserve)
+
+---
+
 ## Sungrow SH-series
 
 Full support for Sungrow SH-series hybrid inverters via direct Modbus TCP. No cloud API required.

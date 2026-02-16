@@ -31,6 +31,16 @@
 | Connection refused (Modbus) | Modbus TCP Server must be enabled by your installer |
 | Auth fails without Device ID | Try leaving Device ID blank first — it's usually not needed. If auth fails, find it via browser dev tools (see [Battery System Setup](Battery-System-Setup)) |
 
+## GoodWe
+
+| Issue | Solution |
+|-------|----------|
+| Cannot connect (UDP) | Verify IP address and that port 8899 is accessible. Ensure the WiFi dongle is online |
+| Cannot connect (TCP) | Verify IP address and that port 502 is accessible. Requires a LAN dongle |
+| "No battery support" error | Your inverter is a DT/MS/XS series (grid-only) — these don't have battery control |
+| Model detection failed | Check network connectivity and ensure the inverter is powered on |
+| Timeout errors | WiFi dongles can be unreliable — consider a LAN dongle for more stable connections |
+
 ## Sungrow
 
 | Issue | Solution |

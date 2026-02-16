@@ -31,7 +31,7 @@
    - **Australia:** Amber Electric, Flow Power, Globird, AEMO VPP
    - **UK:** Octopus Energy
 2. Enter API tokens if required
-3. Select your **battery system** (Tesla Powerwall, FoxESS, Sigenergy, or Sungrow SH-series)
+3. Select your **battery system** (Tesla Powerwall, FoxESS, GoodWe, Sigenergy, or Sungrow SH-series)
 4. Enter battery connection details (see [Battery System Setup](Battery-System-Setup))
 
 ## Verify Setup
