@@ -260,6 +260,32 @@ Full support for Sungrow SH-series hybrid inverters via direct Modbus TCP. No cl
 | 13067 | Max Charge Current (0.001A) |
 | 13074 | Export Power Limit (W) |
 
+### Dual Inverter Setup (Optional)
+
+If you have two Sungrow SH inverters — for example, a grid-facing primary and a secondary on the primary's backup port — PowerSync can manage both as a single combined system.
+
+**How it works:**
+- During initial setup, after configuring the primary inverter you'll be prompted to optionally add a second inverter's IP address
+- Both inverters are polled independently and their data is aggregated into a single view
+- Solar, battery power, and load are summed across both inverters
+- Grid power uses the primary inverter only (it's the grid-facing unit)
+- Battery SOC is averaged across both (equal weight)
+- Commands (force charge, force discharge, restore) are sent to both inverters simultaneously
+- Charge/discharge rate limits are split equally between both inverters
+- Export limits are set on the primary only (the grid-facing inverter)
+
+**Setup:**
+1. Configure your primary (grid-facing) Sungrow inverter as normal
+2. On the "Secondary Sungrow Inverter" step, enter the IP of your second inverter
+3. PowerSync tests the connection and stores both configurations
+4. To add/remove a secondary later, go to Settings > Devices & Services > PowerSync > Configure
+
+**Safety features:**
+- If the secondary inverter fails to connect on startup, PowerSync falls back to single-inverter mode automatically
+- Per-inverter SOC is logged when SOC divergence exceeds 5%
+- Each sub-coordinator polls independently — a temporary Modbus failure on one inverter doesn't block the other
+- Removing the secondary IP in the options flow cleanly removes all secondary config
+
 ### Sungrow with Globird VPP
 
 Globird's VPP program pays premium rates during AEMO price spikes ($3000/MWh or above). PowerSync can automatically participate:
