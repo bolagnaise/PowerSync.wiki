@@ -295,6 +295,10 @@ The default capacity is 25.6 kWh (one SBR256 unit) for both inverters. If your b
 3. PowerSync tests the connection and stores both configurations
 4. To add/remove a secondary later, go to Settings > Devices & Services > PowerSync > Configure
 
+**Grid-forming inverter SOC cap:**
+
+In an off-grid scenario the grid-forming (primary) inverter needs headroom in its battery to absorb any excess output from the secondary inverter. The **Primary Inverter Max SOC (%)** setting caps the primary inverter's maximum charge level — for example, setting it to 90% reserves 10% buffer capacity. This is enforced automatically every poll cycle via Modbus. Set to 100% (default) to disable.
+
 **Safety features:**
 - If the secondary inverter fails to connect on startup, PowerSync falls back to single-inverter mode automatically
 - Per-inverter SOC is logged when SOC divergence exceeds 5%
