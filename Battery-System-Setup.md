@@ -269,10 +269,25 @@ If you have two Sungrow SH inverters — for example, a grid-facing primary and 
 - Both inverters are polled independently and their data is aggregated into a single view
 - Solar, battery power, and load are summed across both inverters
 - Grid power uses the primary inverter only (it's the grid-facing unit)
-- Battery SOC is averaged across both (equal weight)
+- Battery SOC is capacity-weighted across both inverters (configurable per-inverter capacity)
 - Commands (force charge, force discharge, restore) are sent to both inverters simultaneously
-- Charge/discharge rate limits are split equally between both inverters
+- Charge/discharge power is split proportionally based on SOC and battery capacity — the emptier battery gets more charging power, the fuller battery gets more discharging power, and larger batteries get a proportionally larger share
 - Export limits are set on the primary only (the grid-facing inverter)
+
+**Battery capacity weights:**
+
+If your two inverters have different-sized battery stacks, configure the capacity of each so that SOC averaging and power splitting are accurate. For example, if your primary has 2× SBR256 (51.2 kWh) and your secondary has 4× SBR256 (102.4 kWh):
+
+| Setting | Value |
+|---------|-------|
+| Primary Battery Capacity | 51.2 |
+| Secondary Battery Capacity | 102.4 |
+
+With these settings:
+- **SOC averaging** is capacity-weighted. If the 51.2 kWh stack is at 80% and the 102.4 kWh stack is at 40%, the combined SOC is 53.3% — not the naive 60% average
+- **Power splitting** accounts for both SOC and capacity. The larger stack receives a proportionally larger share of charge/discharge commands
+
+The default capacity is 25.6 kWh (one SBR256 unit) for both inverters. If your battery stacks are identical, you can leave the defaults — the ratio is what matters, not the absolute values.
 
 **Setup:**
 1. Configure your primary (grid-facing) Sungrow inverter as normal
