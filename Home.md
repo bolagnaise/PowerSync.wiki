@@ -16,6 +16,7 @@ Welcome to the PowerSync wiki. This is the detailed reference for setting up and
 
 ## Reference
 
+- [Sensors](Sensors)
 - [Services Reference](Services-Reference)
 - [Dashboard Setup](Dashboard-Setup)
 - [Troubleshooting](Troubleshooting)
