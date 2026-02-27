@@ -8,6 +8,7 @@
 | **Flow Power** | Australia | AEMO Wholesale | No |
 | **Globird / AEMO VPP** | Australia | Static + Spike Detection | No |
 | **Octopus Energy** | UK | Dynamic 30-min | No (public API) |
+| **NZ TOU** | New Zealand | Static TOU (3-tier) | No |
 
 ---
 
@@ -79,6 +80,71 @@ Static pricing with AEMO spike detection for VPP participation. No API token req
 <p align="center">
   <img src="images/app-provider.png" alt="GloBird Provider Settings" width="250"/>
 </p>
+
+---
+
+## New Zealand TOU
+
+Static time-of-use pricing for NZ electricity retailers. No API token required — rates are entered during setup from your plan details. All rates in NZD cents per kWh.
+
+NZ TOU pricing follows the Electricity Authority's mandated TOU structure: 3-tier pricing (Peak, Shoulder, Off-Peak) with weekday-only peaks and weekends typically off-peak or shoulder.
+
+### Supported Retailers
+
+| Retailer | Plan | Key Feature |
+|----------|------|-------------|
+| **Octopus Energy NZ** | Standard TOU | 3-tier peak/shoulder/off-peak with TOU export rates |
+| **Electric Kiwi** | Standard TOU | 3-tier pricing (Hour of Power selected via Electric Kiwi app) |
+| **Contact Energy** | Good Weekends | Free electricity on weekends |
+| **Contact Energy** | Good Nights | Free electricity 9pm-midnight every night |
+| **Contact Energy** | Good Charge | EV-focused with cheap overnight rate |
+| **Custom NZ TOU** | Any plan | Enter your own rates for any NZ retailer |
+
+### TOU Periods
+
+Standard NZ TOU periods (used by most retailers):
+
+| Period | Weekdays | Weekends |
+|--------|----------|----------|
+| **Peak** | 7-9am, 5-9pm | — |
+| **Shoulder** | 9am-5pm | 7am-9pm |
+| **Off-Peak** | 9pm-7am | 9pm-7am |
+
+### Configuration
+
+1. Select **New Zealand TOU** as your electricity provider
+2. Choose your **retailer** (or Custom for any NZ plan)
+3. Select your **distribution zone** (Vector, Wellington, Orion, Powerco, Unison, Aurora, or Other)
+4. Review and adjust the **pre-filled rates** for your plan (or enter rates manually for Custom)
+   - Peak, Shoulder, Off-Peak import rates (NZD c/kWh)
+   - Peak and Off-Peak export rates (NZD c/kWh)
+   - Daily supply charge (NZD c/day)
+
+### Distribution Zones
+
+| Zone | Region |
+|------|--------|
+| Vector | Auckland |
+| Wellington Electricity | Wellington |
+| Orion | Canterbury |
+| Powerco | Waikato / Taranaki / Manawatu |
+| Unison | Hawke's Bay / Rotorua / Taupo |
+| Aurora | Otago / Southland |
+| Other | Any other network area |
+
+### How It Works
+
+- Rates are stored as a TOU tariff schedule — the same format used by all other providers
+- The **LP optimizer** uses your TOU rates to calculate optimal charge/discharge schedules, with weekday-only peaks handled automatically
+- If you have a Tesla Powerwall, the TOU schedule is synced to the Powerwall for native tariff-aware behaviour
+- Rates can be updated anytime via the integration options flow (Settings > Devices & Services > PowerSync > Configure)
+
+### Notes
+
+- **Electric Kiwi Hour of Power** is not modelled in the TOU schedule — select your free hour via the Electric Kiwi app as usual
+- **Contact Good Weekends** uses a 0 c/kWh rate for all weekend hours — the optimizer will prefer weekend consumption
+- **Contact Good Nights** uses a 0 c/kWh rate for 9pm-midnight — the optimizer may shift load to this window
+- Template rates are approximate starting points — always verify against your actual plan rates
 
 ---
 
