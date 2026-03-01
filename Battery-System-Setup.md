@@ -32,9 +32,11 @@ Direct OAuth access to Tesla's Fleet API. Completely free but requires more setu
 2. PowerSync automatically detects your Tesla Fleet credentials
 3. Leave the Teslemetry field empty during PowerSync setup
 
-### Dual Powerwall Setup (Optional)
+### Dual Powerwall Setup — PW2 + PW3 (Optional)
 
-If you have two Powerwall systems on the same electrical circuit — for example, an existing Powerwall 2 alongside a new Powerwall 3 — PowerSync can manage both as a single combined system. This prevents inter-battery charging, where one battery's discharge is absorbed by the other, wasting energy.
+> **This feature is specifically for a Powerwall 2 and Powerwall 3 coexisting as separate systems on the same circuit.** It is **NOT** for multiple Powerwall 3 units in a leader/follower configuration — Tesla manages those natively as a single system and no additional setup is needed.
+
+If you have a Powerwall 2 alongside a Powerwall 3 on the same electrical circuit, PowerSync can manage both as a single combined system. This prevents inter-battery charging, where one battery's discharge is absorbed by the other, wasting energy.
 
 > **Why this matters:** Tesla doesn't support mixing PW2 and PW3 on the same system. Without coordinated control, when one discharges, the other may absorb that power — effectively charging one battery from the other.
 
