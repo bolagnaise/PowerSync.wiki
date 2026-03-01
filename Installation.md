@@ -28,7 +28,7 @@
 ## Configure
 
 1. Select your **electricity provider**:
-   - **Australia:** Amber Electric, Flow Power, Globird, AEMO VPP
+   - **Australia:** Amber Electric, Localvolts, Flow Power, Globird, AEMO VPP
    - **UK:** Octopus Energy
 2. Enter API tokens if required
 3. Select your **battery system** (Tesla Powerwall, FoxESS, GoodWe, Sigenergy, or Sungrow SH-series)

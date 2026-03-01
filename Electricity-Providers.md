@@ -5,6 +5,7 @@
 | Provider | Country | Pricing Type | API Auth Required |
 |----------|---------|--------------|-------------------|
 | **Amber Electric** | Australia | Dynamic 30-min | API Token |
+| **Localvolts** | Australia | Dynamic 5-min (real-time wholesale) | API Key + Partner ID |
 | **Flow Power** | Australia | AEMO Wholesale | No |
 | **Globird / AEMO VPP** | Australia | Static + Spike Detection | No |
 | **Octopus Energy** | UK | Dynamic 30-min | No (public API) |
@@ -21,6 +22,44 @@ Dynamic 30-minute pricing. Prices update every 5 minutes.
 2. Select **Amber Electric** during PowerSync setup
 3. Enter your API token
 4. Select your Amber site
+
+---
+
+## Localvolts (Australia)
+
+Real-time wholesale pricing with native 5-minute NEM interval resolution. Localvolts provides marginal import and export prices (`costsFlexUp` / `earningsFlexUp`) with up to 24 hours of forward forecast data.
+
+**Setup:**
+1. Obtain your **API Key** and **Partner ID** from Localvolts
+2. Select **Localvolts** during PowerSync setup
+3. Enter your API Key, Partner ID, and NMI (National Meter Identifier)
+4. Configure export boost and chip mode settings (optional)
+
+### Configuration
+
+| Option | Description |
+|--------|-------------|
+| **API Key** | Your Localvolts API key (keep this secret) |
+| **Partner ID** | Your Localvolts Partner ID |
+| **NMI** | Your 10-digit National Meter Identifier. Use `*` for all authorized NMIs. |
+
+### How It Works
+
+- Prices are fetched every 5 minutes from the Localvolts API
+- Import prices come from the `costsFlexUp` field (c/kWh)
+- Export prices come from the `earningsFlexUp` field (c/kWh)
+- Data is converted to Amber-compatible format internally, so all features work seamlessly:
+  - Smart Optimization (LP optimizer) with native 5-min resolution
+  - TOU tariff sync to Tesla/Sigenergy/FoxESS/GoodWe/Sungrow
+  - Battery export curtailment at negative prices
+  - Export boost and chip mode
+- Forward forecast is limited to ~24 hours (the LP optimizer pads beyond this with the last known price)
+- AEMO spike detection can be configured independently for price spike exports
+
+### Notes
+
+- Localvolts does not provide Amber's `spikeStatus` field. If you want automatic battery discharge during NEM price spikes, enable the **AEMO Spike Detection** feature separately.
+- `'N/A'` values in the API response (e.g. when no imports/exports in a forecast period) are treated as 0.0 c/kWh.
 
 ---
 

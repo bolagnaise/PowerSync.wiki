@@ -46,7 +46,7 @@ If scipy is unavailable, a **greedy fallback** optimizer runs instead.
 | 48-Hour Optimization | Plans battery actions for the next 48 hours |
 | 5-Minute Resolution | 576 optimization intervals for fine-grained control |
 | Solar Integration | Uses Solcast forecast data for solar predictions |
-| Price Integration | Works with Amber, Octopus, Flow Power, AEMO, and TOU tariffs |
+| Price Integration | Works with Amber, Localvolts, Octopus, Flow Power, AEMO, and TOU tariffs |
 | EV Load Awareness | Incorporates planned EV charging into the load forecast |
 | Daily Cost Tracking | Actual cost (midnight to now) + predicted cost (now to midnight) |
 | Zero Setup | Built-in — no external integrations or HACS repos needed |
@@ -64,7 +64,7 @@ If scipy is unavailable, a **greedy fallback** optimizer runs instead.
 ```
 +-----------------------------------------------------------+
 |  Data Sources                                              |
-|  - Amber/Octopus/Flow Power/AEMO prices                   |
+|  - Amber/Localvolts/Octopus/Flow Power/AEMO prices        |
 |  - Solcast solar forecasts                                 |
 |  - Historical load estimation                              |
 |  - EV charging plan overlay                                |
