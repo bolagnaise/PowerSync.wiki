@@ -24,6 +24,8 @@
 | `power_sync.set_grid_export` | Set grid export behaviour | `export` (everything, pv_only, never) |
 | `power_sync.set_grid_charging` | Enable/disable grid charging | `enabled` (true/false) |
 
+> **Dual Powerwall:** If you have a dual Powerwall setup, all services above — including force charge, force discharge, restore normal, TOU sync, and all settings — are automatically applied to both gateways. No additional configuration is needed.
+
 ## Sungrow Battery Control
 
 | Service | Description | Parameters |

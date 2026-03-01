@@ -13,6 +13,8 @@ When prices exceed your configured threshold (e.g., $300/MWh):
 4. Restores original operation mode when spike ends
 5. Restores normal tariff when prices return to normal
 
+> **Dual Powerwall:** For dual Powerwall setups, spike detection saves and restores state for both gateways independently. Both Powerwalls discharge simultaneously during a spike.
+
 ### Sungrow SH-series
 
 For Globird VPP users at the $3000/MWh spike threshold:
