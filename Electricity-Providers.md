@@ -4,7 +4,7 @@
 
 | Provider | Country | Pricing Type | API Auth Required |
 |----------|---------|--------------|-------------------|
-| **Amber Electric** | Australia | Dynamic 30-min | API Token |
+| **Amber Electric** | Australia | Dynamic 5-min & 30-min | API Token |
 | **Localvolts** | Australia | Dynamic 5-min (real-time wholesale) | API Key + Partner ID |
 | **Flow Power** | Australia | AEMO Wholesale | No |
 | **Globird / AEMO VPP** | Australia | Static + Spike Detection | No |
@@ -15,7 +15,7 @@
 
 ## Amber Electric (Australia)
 
-Dynamic 30-minute pricing. Prices update every 5 minutes.
+Dynamic pricing with 5-minute and 30-minute resolution. Current prices update every 5 minutes; forecasts are available at 30-minute resolution.
 
 **Setup:**
 1. Get an API token from [app.amber.com.au/developers](https://app.amber.com.au/developers)
