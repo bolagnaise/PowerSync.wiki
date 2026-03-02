@@ -51,6 +51,42 @@ If scipy is unavailable, a **greedy fallback** optimizer runs instead.
 | Daily Cost Tracking | Actual cost (midnight to now) + predicted cost (now to midnight) |
 | Zero Setup | Built-in — no external integrations or HACS repos needed |
 
+## Confidence Decay (Dynamic Pricing Only)
+
+When using dynamic pricing providers (Amber, AEMO, Octopus Agile/Flux, Flow Power), the optimizer receives price forecasts up to 48 hours ahead. Near-term prices are accurate but far-future forecasts are speculative — a predicted 40c/kWh spike at 2am tomorrow might settle at 22c.
+
+Without adjustment, the LP would take those speculative prices at face value. It might charge overnight at 20c for a "spike" 18 hours away that never materializes, when cheaper midday solar charging is available in between.
+
+**Confidence decay** addresses this by pulling above-median prices toward the median as they get further from now:
+
+```
+decayed_price = median + (raw_price - median) × e^(-rate × excess_hours)
+```
+
+| Parameter | Value | Description |
+|-----------|-------|-------------|
+| **Horizon** | 6 hours | Prices within 6h are trusted completely (no decay) |
+| **Decay rate** | 0.15 | Exponential decay coefficient beyond the horizon |
+
+### Example
+
+With a median of 21c/kWh and a raw forecast price of 30c/kWh:
+
+| Hours ahead | Excess | Decay factor | Decayed price |
+|-------------|--------|-------------|---------------|
+| 5h | 0h | 1.00 | **30.0c** (within horizon) |
+| 8h | 2h | 0.74 | **27.7c** |
+| 12h | 6h | 0.41 | **24.7c** |
+| 24h | 18h | 0.07 | **21.6c** (nearly median) |
+
+### Asymmetric Decay
+
+The decay is **asymmetric** — only above-median prices are decayed. Below-median (cheap) prices are preserved because cheap periods are structurally reliable: midday solar dumps and off-peak overnight rates are predictable, not speculative.
+
+This ensures the LP can see that midday at 15c is genuinely cheaper than overnight at 18c, and won't pre-charge overnight for a dubious far-future spike when cheaper daytime charging is available.
+
+> **Note:** Confidence decay is not applied to static TOU providers (GloBird, custom tariffs) where prices are known and fixed.
+
 ## Enable Smart Optimization
 
 1. Go to **Settings > Devices & Services > PowerSync > Configure**
