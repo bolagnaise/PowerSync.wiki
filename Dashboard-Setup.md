@@ -23,11 +23,23 @@ Install these via HACS > Frontend:
 
 The Force Charge and Force Discharge duration selectors (`select.power_sync_force_charge_duration` and `select.power_sync_force_discharge_duration`) are created automatically by the integration. No manual helper setup is required.
 
+## Battery Health
+
+The Battery Health sensor (`sensor.power_sync_battery_health`) shows your battery's state of health as a percentage. How it gets populated depends on your battery system:
+
+- **Sungrow, Sigenergy, GoodWe** — SOH is read automatically from the inverter. No setup required, it just works.
+- **Tesla** — Use either the mobile app TEDAPI scan or the capacity sensor blueprint below.
+- **FoxESS** — No SOH register is available, so the sensor shows "Unknown".
+
+See [Sensors](Sensors#battery-health) for full details.
+
 ## Blueprints
 
-### Battery Health from Capacity Sensor
+### Battery Health from Capacity Sensor (Tesla)
 
-If your battery integration exposes a capacity sensor (e.g. Tesla Powerwall), you can use this blueprint to automatically sync battery health data into PowerSync. It reads the current capacity, calculates degradation against the manufacturer spec, and calls `power_sync.sync_battery_health` every 6 hours.
+If your battery system exposes a capacity sensor (e.g. Tesla Powerwall), you can use this blueprint to sync battery health data into PowerSync. It reads the current capacity, calculates degradation against the manufacturer spec, and calls `power_sync.sync_battery_health` every 6 hours.
+
+> **Note:** Sungrow, Sigenergy, and GoodWe users don't need this blueprint — SOH is read directly from the inverter.
 
 **Import:**
 

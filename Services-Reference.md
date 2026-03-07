@@ -50,4 +50,4 @@
 | Service | Description | Parameters |
 |---------|-------------|------------|
 | `power_sync.get_calendar_history` | Get energy history (for mobile app) | `start_date`, `end_date` |
-| `power_sync.sync_battery_health` | Scan battery health from gateway | None |
+| `power_sync.sync_battery_health` | Sync battery health data (Tesla TEDAPI / blueprint). Not needed for Sungrow, Sigenergy, or GoodWe — SOH is read automatically. | None |

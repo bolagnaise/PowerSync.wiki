@@ -51,6 +51,28 @@ FoxESS users get additional sensors from the Modbus data PowerSync already reads
 
 ---
 
+## Battery Health
+
+Available for **all battery systems**. The data source depends on your system:
+
+| Sensor | Entity ID | Unit | Description |
+|--------|-----------|------|-------------|
+| Battery Health | `sensor.power_sync_battery_health` | % | Battery state of health |
+
+**How it works by system:**
+
+| System | Source | Setup Required |
+|--------|--------|----------------|
+| Sungrow | SOH read automatically from inverter via Modbus | None — works out of the box |
+| Sigenergy | SOH read automatically from inverter via Modbus | None — works out of the box |
+| GoodWe | SOH read automatically from inverter | None — works out of the box |
+| Tesla | TEDAPI scan via mobile app, or capacity sensor blueprint | See [Blueprint](#battery-health-blueprint) below |
+| FoxESS | No SOH register available | Shows "Unknown" |
+
+For systems that read SOH automatically, the sensor updates every coordinator poll cycle. The `source` attribute indicates where the data comes from (`inverter_modbus` or `mobile_app_tedapi`).
+
+---
+
 ## Optimizer Sensors
 
 When [Smart Optimization](Smart-Optimization) is enabled, these sensors are created for **all battery systems**:
