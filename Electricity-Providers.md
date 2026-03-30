@@ -75,6 +75,16 @@ Uses AEMO wholesale pricing directly — no API token required. Prices update ev
 | **AEMO Direct** (default) | Fetches wholesale prices directly from AEMO NEMWeb. No API key needed. |
 | **Amber API** | Uses your Amber Electric API token for pricing data. Useful if you also have an Amber account. |
 
+### Supported Regions
+
+| Region | Export Rate (Happy Hour) |
+|--------|--------------------------|
+| NSW1 — New South Wales | 45 c/kWh |
+| QLD1 — Queensland | 45 c/kWh |
+| SA1 — South Australia | 45 c/kWh |
+| VIC1 — Victoria | 35 c/kWh |
+| TAS1 — Tasmania | No Happy Hour |
+
 ### PEA (Price Efficiency Adjustment)
 
 Flow Power bills using: **Final Rate = Base Rate + PEA**
@@ -84,32 +94,133 @@ PEA adjusts your rate based on when you consume relative to wholesale prices:
 - **Average wholesale** → PEA near zero → you pay roughly the base rate
 - **Expensive wholesale** (e.g. evening peak) → positive PEA → you pay more than the base rate
 
-The PEA formula is: `PEA = wholesale - TWAP - 1.7`
+#### V2 Formula (with Network Tariff)
+
+When a network tariff is configured (recommended), the full PEA formula accounts for GST and network charges:
+
+```
+PEA = GST × Spot + Tariff - GST × TWAP - AvgDailyTariff - BPEA
+Final Rate = Base Rate + PEA
+```
 
 Where:
-- **TWAP** is the 30-day rolling Time Weighted Average Price (the market average)
-- **1.7 c/kWh** is the BPEA (Benchmark Performance Efficiency Adjustment)
+- **GST** = 1.1 (10%)
+- **Spot** = Current wholesale price (c/kWh) from AEMO or Amber
+- **Tariff** = Current period's network charge from your DNSP (c/kWh)
+- **TWAP** = 30-day Time Weighted Average Price (c/kWh)
+- **AvgDailyTariff** = 24-hour average network tariff (c/kWh)
+- **BPEA** = Benchmark Performance Efficiency Adjustment (1.7 c/kWh)
 
-PowerSync calculates the TWAP dynamically from actual wholesale prices. On a fresh install, it falls back to 8.0 c/kWh until enough data is collected (~1 hour / 12 samples).
+#### V1 Legacy Formula (without Network Tariff)
 
-### Sensors
+If no network tariff is configured, the simpler legacy formula is used:
 
-| Sensor | Description |
-|--------|-------------|
-| **Flow Power Import Price** | Current import rate in $/kWh (Base Rate + PEA) |
-| **Flow Power Export Price** | Current export rate — Happy Hour rate during 5:30-7:30pm, 0 otherwise |
-| **Flow Power TWAP 30-Day Average** | Rolling 30-day market average in c/kWh used in PEA calculation |
+```
+PEA = Spot - TWAP - BPEA
+Final Rate = Base Rate + PEA
+```
 
-The TWAP sensor includes attributes: `days_of_data`, `sample_count`, `using_fallback`, and `twap_dollars`.
+#### TWAP Tracking
+
+PowerSync calculates the TWAP dynamically from actual wholesale prices using a rolling 30-day window. Samples are recorded every 4 minutes (with deduplication) and persisted to storage so the history survives HA restarts.
+
+On a fresh install, TWAP falls back to 8.0 c/kWh until enough data is collected (~1 hour / 12 samples). You can also set a manual TWAP override in the options flow if you know your current TWAP from your Flow Power bill.
+
+### Export Pricing (Happy Hour)
+
+Flow Power pays a fixed export rate during **Happy Hour** (5:30pm - 7:30pm daily). Outside Happy Hour, export is valued at 0 c/kWh.
+
+The optimizer uses these rates automatically — it will prefer to export battery power during the Happy Hour window and avoid exporting at other times.
+
+### Network Tariff Configuration
+
+PowerSync can look up your DNSP network tariff rates automatically using the `aemo_to_tariff` library. This is used for:
+- The v2 PEA formula (more accurate pricing)
+- The Network Tariff sensor (shows current TOU network charge)
+- The Amber Comparison sensor (see below)
+
+During setup, select your DNSP (Distribution Network Service Provider) and tariff code:
+
+| Region | Available DNSPs |
+|--------|-----------------|
+| NSW1 | Ausgrid, Endeavour, Essential |
+| QLD1 | Energex, Ergon |
+| SA1 | SAPN |
+| VIC1 | Powercor, CitiPower, AusNet, Jemena, United |
+| TAS1 | TasNetworks |
+
+If your tariff isn't available in the library, you can enter manual rates (flat or TOU) with peak/shoulder/off-peak periods and other fees.
+
+### Portal Integration (Optional)
+
+Connect your Flow Power kWatch portal account to get actual billing metrics directly from Flow Power. This requires your portal email, password, and SMS MFA verification.
+
+Once connected, PowerSync creates sensors for your actual account PEA, LWAP, TWAP, demand, and DLF — updated every 30 minutes from the portal.
+
+**Setup:**
+1. In PowerSync options, select **Connect Flow Power Portal**
+2. Enter your Flow Power portal email and password
+3. Enter the SMS MFA code sent to your phone
+4. Portal data will appear as sensors within a few minutes
+
+Portal sessions are persisted across HA restarts. If the session expires, you'll need to re-authenticate via the options flow.
+
+### Amber Comparison Sensor
+
+When network tariff is configured, PowerSync creates an Amber Comparison sensor that shows what you would be paying on Amber Electric for the same wholesale price:
+
+```
+Amber Equivalent = GST × Spot + Tariff + Markup
+```
+
+The default markup varies by region (NSW: 4.2c, QLD: 4.0c, SA: 4.2c, VIC: 4.0c) and can be customised in the options flow.
 
 ### Configuration Options
 
 | Option | Description | Default |
 |--------|-------------|---------|
-| **NEM Region** | Your grid region (NSW1, QLD1, VIC1, SA1, TAS1) | NSW1 |
+| **NEM Region** | Your grid region (NSW1, QLD1, VIC1, SA1) | NSW1 |
+| **Price Source** | AEMO Direct or Amber API | AEMO |
+| **Network Tariff** | Your DNSP and tariff code | — |
 | **Base Rate** | Your Flow Power base rate in c/kWh (from your plan) | 34.0 |
-| **PEA Enabled** | Enable PEA pricing adjustment | Yes |
+| **PEA Enabled** | Enable dynamic PEA pricing adjustment | Yes |
 | **Custom PEA** | Override the calculated PEA with a fixed value from your bill | Auto |
+| **TWAP Override** | Manually set TWAP instead of dynamic tracking (c/kWh) | Auto |
+| **Amber Markup** | Markup used in Amber Comparison sensor (c/kWh) | Region default |
+| **Manual Network Rates** | Enter flat or TOU rates manually instead of using the tariff library | Off |
+
+### Sensors
+
+#### Core Sensors
+
+| Sensor | Unit | Description |
+|--------|------|-------------|
+| **Flow Power Import Price** | $/kWh | Current import rate (Base Rate + PEA) |
+| **Flow Power Export Price** | $/kWh | Export rate — Happy Hour rate or 0 |
+| **Flow Power TWAP 30-Day Average** | c/kWh | Rolling 30-day wholesale average |
+| **Flow Power Network Tariff** | c/kWh | Current TOU network charge (v2 only) |
+| **Flow Power Amber Comparison** | $/kWh | Equivalent Amber Electric price (v2 only) |
+
+The TWAP sensor includes attributes: `days_of_data`, `sample_count`, `using_fallback`, and `twap_dollars`.
+
+#### Portal Account Sensors (Optional)
+
+These sensors are only available when the Flow Power portal is connected:
+
+| Sensor | Unit | Description |
+|--------|------|-------------|
+| **Flow Power PEA (Actual)** | c/kWh | Your actual PEA from Flow Power billing |
+| **Flow Power PEA 30-Day** | c/kWh | 30-day rolling PEA |
+| **Flow Power BPEA (Benchmark)** | c/kWh | The benchmark PEA target |
+| **Flow Power CPEA (Customer)** | c/kWh | Your customer PEA (LWAP - TWAP) |
+| **Flow Power PEA Import** | c/kWh | Import-only PEA |
+| **Flow Power LWAP** | c/kWh | Load Weighted Average Price |
+| **Flow Power LWAP (Actual)** | c/kWh | Actual LWAP from billing period |
+| **Flow Power TWAP (Portal)** | c/kWh | TWAP from portal (compare with dynamic TWAP) |
+| **Flow Power Avg Spot Price** | c/kWh | Average Regional Reference Price |
+| **Flow Power DLF (Site Losses)** | — | Distribution Loss Factor for your site |
+| **Flow Power Avg Demand** | kW | Your average demand |
+| **Flow Power Max Demand** | kW | Your maximum demand |
 
 ---
 
