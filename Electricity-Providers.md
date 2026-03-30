@@ -9,6 +9,7 @@
 | **Flow Power** | Australia | AEMO Wholesale | No |
 | **Globird / AEMO VPP** | Australia | Static + Spike Detection | No |
 | **Octopus Energy** | UK | Dynamic 30-min | No (public API) |
+| **EPEX Day-Ahead** | EU (DE, AT, BE, NL, DK, SE) | Hourly day-ahead | No (free API) |
 | **NZ TOU** | New Zealand | Static TOU (3-tier) | No |
 
 ---
@@ -184,6 +185,61 @@ Standard NZ TOU periods (used by most retailers):
 - **Contact Good Weekends** uses a 0 c/kWh rate for all weekend hours — the optimizer will prefer weekend consumption
 - **Contact Good Nights** uses a 0 c/kWh rate for 9pm-midnight — the optimizer may shift load to this window
 - Template rates are approximate starting points — always verify against your actual plan rates
+
+---
+
+## EPEX Day-Ahead (Europe)
+
+Hourly day-ahead electricity pricing for European markets. Uses the free [EPEX Predictor API](https://epexpredictor.batzill.com) which sources data from ENTSO-E and Energy-charts.info. No API key or account required.
+
+### Supported Bidding Zones
+
+| Code | Region |
+|------|--------|
+| DE | Germany |
+| AT | Austria |
+| BE | Belgium |
+| NL | Netherlands |
+| SE1 | Sweden (Zone 1) |
+| SE2 | Sweden (Zone 2) |
+| SE3 | Sweden (Zone 3) |
+| SE4 | Sweden (Zone 4) |
+| DK1 | Denmark (Zone 1) |
+| DK2 | Denmark (Zone 2) |
+
+### Configuration
+
+1. Select **EPEX Day-Ahead (EU)** as your electricity provider
+2. Choose your **bidding zone** (e.g. BE for Belgium, DE for Germany)
+3. Enter your **surcharge** — fixed network fees, levies, and other per-kWh charges (ct/kWh)
+4. Enter your **tax percentage** — VAT applied on top of the total price (e.g. 21 for Belgium, 19 for Germany)
+5. Optionally set a **fixed export rate** — your feed-in tariff in ct/kWh. Leave at 0 to use the wholesale price for export valuation.
+
+| Option | Description | Default |
+|--------|-------------|---------|
+| **Bidding Zone** | Your EPEX electricity market region | DE |
+| **Surcharge** | Fixed additional charges per kWh (network fees, levies, etc.) | 0 ct/kWh |
+| **Tax %** | VAT percentage applied to the total price | 0% |
+| **Fixed Export Rate** | Feed-in tariff in ct/kWh (0 = use wholesale) | 0 ct/kWh |
+
+### How It Works
+
+- Prices are fetched every 30 minutes from the EPEX Predictor API
+- The API applies surcharges and tax server-side, so returned prices are the final consumer price
+- Hourly intervals are automatically expanded to 5-minute resolution for the LP optimizer
+- Data is converted to the standard internal format, so all features work seamlessly:
+  - Smart Optimization (LP optimizer) with full 24-48 hour forecast
+  - TOU tariff sync to Tesla/Sigenergy/FoxESS/GoodWe/Sungrow
+  - Battery export curtailment at negative prices
+  - Export boost and chip mode
+
+### Notes
+
+- Day-ahead prices are typically published around 12:00-13:00 CET for the following day
+- The API includes both known (published) and predicted prices — predictions are updated as new data becomes available
+- If you have a fixed feed-in tariff from your energy supplier, enter it as the **Fixed Export Rate** so the optimizer accurately values exports
+- All prices are in **euro cents per kWh** (ct/kWh), which maps directly to the internal pricing format
+- This provider does not include AEMO spike detection (that is an Australian NEM feature)
 
 ---
 
