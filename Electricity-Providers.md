@@ -356,7 +356,7 @@ Hourly day-ahead electricity pricing for European markets. Uses the free [EPEX P
 
 ## Octopus Energy (UK)
 
-Full support for UK users with Octopus Energy dynamic tariffs. No API token required — uses the public Octopus pricing API.
+Full support for UK users with Octopus Energy dynamic tariffs.
 
 ### Supported Products
 
@@ -364,7 +364,9 @@ Full support for UK users with Octopus Energy dynamic tariffs. No API token requ
 |---------|-------------|
 | **Agile Octopus** | Dynamic half-hourly pricing based on wholesale rates |
 | **Octopus Go** | EV tariff with cheap overnight rates (00:30-05:30) |
+| **Intelligent Octopus Go** | Smart EV/battery tariff with dispatch-aware off-peak |
 | **Octopus Flux** | Solar/battery optimized import/export tariff |
+| **Intelligent Octopus Flux** | Smart battery optimized tariff |
 | **Octopus Tracker** | Daily wholesale price tracking |
 
 ### Features
@@ -372,12 +374,15 @@ Full support for UK users with Octopus Energy dynamic tariffs. No API token requ
 - Automatic TOU sync to Tesla/Sigenergy
 - Regional pricing via GSP (Grid Supply Point) selection
 - Negative price handling
-- Export rates (Agile Outgoing and Flux)
+- Export rates: auto-discovered from your Octopus account, or uses Outgoing Octopus as default
+- **BottlecapDave integration bridge (v2.4.1+):** When [HomeAssistant-OctopusEnergy](https://github.com/BottlecapDave/HomeAssistant-OctopusEnergy) is installed, PowerSync reads rates directly from it — avoiding double API calls and getting your actual export tariff automatically
+- **Saving Sessions auto-join (v2.4.6+):** Works with both Direct API mode and BottlecapDave's integration. When using Dave's integration, PowerSync calls his `join_octoplus_saving_session_event` service automatically
 
 ### Configuration
 1. Select **Octopus Energy (UK)** as your electricity provider
-2. Choose your **product** (Agile, Go, Flux, Tracker)
+2. Choose your **product** (Agile, Go, Intelligent Go, Flux, Tracker)
 3. Select your **GSP region** (A-P) — find this on your Octopus bill
+4. (Optional) Configure Saving Sessions — choose Direct or Entity (Dave's integration) as source
 
 ### GSP Regions
 

@@ -68,6 +68,8 @@ Artificially increases export prices sent to your battery system to trigger expo
 | Boost Start Time | When to start applying boost | 17:00 |
 | Boost End Time | When to stop applying boost | 21:00 |
 
+**Anti-arbitrage guard (v2.4.2+):** Export Boost caps boosted prices to prevent the LP from importing electricity from the grid to charge the battery for later export at inflated prices. The cap only applies when the real export price is below the grid-charge break-even point — if real arbitrage is already profitable, the full boost applies.
+
 ---
 
 ## Chip Mode
@@ -98,6 +100,7 @@ Control AC-coupled solar inverters directly during negative pricing periods. Wor
 | **Enphase** | HTTPS API | IQ Gateway, Envoy-S (microinverters) |
 | **Zeversolar** | HTTP API | TLC series, Zeversolair Mini/TL |
 | **FoxESS** | Modbus TCP | H1, H3, H3-Pro, H3 Smart, KH |
+| **Solax** | Modbus TCP or HA entity | All generations (GEN2-GEN6). Standalone via register 0x42 or via [homeassistant-solax-modbus](https://github.com/wills106/homeassistant-solax-modbus) |
 
 ---
 
