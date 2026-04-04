@@ -27,6 +27,8 @@ Remote monitoring and control via iOS and Android.
 
 **iOS:** [Join TestFlight](https://testflight.apple.com/join/FhnUtSFy) | **Android:** [Join Beta](https://play.google.com/apps/testing/com.powersync.mobile)
 
+New to PowerSync? Try **Demo Mode** in the mobile app to explore the interface with simulated data — no Home Assistant connection required.
+
 <p align="center">
   <img src="images/app-dashboard.png" alt="Dashboard" width="200"/>
   <img src="images/app-dashboard-flow.png" alt="Power Flow" width="200"/>

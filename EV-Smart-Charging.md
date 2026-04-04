@@ -49,12 +49,29 @@ Total for EV: 2kW + 7kW = 9kW (capped at charger max)
 | Charger Type | Control Method | Notes |
 |--------------|----------------|-------|
 | **Tesla Wall Connector** | Tesla BLE integration | Requires [Tesla BLE](https://github.com/tesla-local-control/tesla_ble_mqtt_docker) |
-| **OCPP Chargers** | OCPP HA integration | Via `ocpp.set_charge_rate` service |
+| **OCPP Chargers** | OCPP HA integration | Via `ocpp.set_charge_rate`, `ocpp.start_transaction`, `ocpp.stop_transaction` |
 | **Wallbox** | Wallbox HA integration | Via `wallbox.set_charging_current` service |
 | **Easee** | Easee HA integration | Via `easee.set_charger_dynamic_limit` service |
 | **Generic** | Switch + Number entity | Any charger with on/off switch and amps control |
 
 > If your charger's HA integration uses different service names or entity patterns, it may not work automatically. Please report issues on Discord.
+
+### OCPP Chargers
+
+OCPP (Open Charge Point Protocol) chargers are controlled via the HA OCPP integration. PowerSync can start/stop charging sessions and set charge rates.
+
+The mobile app includes OCPP charger management: view connected chargers, start/stop charging, and monitor status. Charger state is cached and refreshed periodically.
+
+### EV Sensors (v2.6.5+)
+
+When EV charging is configured, PowerSync creates dedicated EV sensors:
+
+| Sensor | Entity ID | Description |
+|--------|-----------|-------------|
+| EV Power | `sensor.power_sync_ev_power` | Current charging power (kW) |
+| EV Battery Level | `sensor.power_sync_ev_battery_level` | EV battery SOC (%) |
+
+These sensors are used by the tesla-style-energy-flow dashboard card and are available for automations.
 
 ## Configuration
 

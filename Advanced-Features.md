@@ -1,6 +1,6 @@
 # Advanced Features
 
-## AEMO Spike Detection (Tesla & Sungrow)
+## AEMO Spike Detection (All Battery Systems)
 
 Automatic battery discharge during AEMO wholesale price spikes for VPP participation (Globird, AGL, Engie).
 
@@ -15,13 +15,14 @@ When prices exceed your configured threshold (e.g., $300/MWh):
 
 > **Dual Powerwall:** For dual Powerwall setups, spike detection saves and restores state for both gateways independently. Both Powerwalls discharge simultaneously during a spike.
 
-### Sungrow SH-series
+### All Other Battery Systems (FoxESS, Sungrow, GoodWe, Solax)
 
-For Globird VPP users at the $3000/MWh spike threshold:
-1. Detects when AEMO price reaches $3000/MWh
-2. Switches battery to forced discharge mode via Modbus
+Uses the `GenericAEMOSpikeManager` which works with any battery system that supports `force_discharge` and `restore_normal` service calls:
+
+1. Detects when AEMO price reaches your configured threshold (e.g. $3000/MWh)
+2. Calls `force_discharge` on your battery system
 3. Sends push notification when spike starts
-4. Restores normal operation when spike ends
+4. Calls `restore_normal` when spike ends
 5. Sends push notification when spike ends
 
 > **Note:** Sigenergy users on Globird don't need this feature as Globird natively supports Sigenergy for spike exports.
@@ -101,6 +102,43 @@ Control AC-coupled solar inverters directly during negative pricing periods. Wor
 | **Zeversolar** | HTTP API | TLC series, Zeversolair Mini/TL |
 | **FoxESS** | Modbus TCP | H1, H3, H3-Pro, H3 Smart, KH |
 | **Solax** | Modbus TCP or HA entity | All generations (GEN2-GEN6). Standalone via register 0x42 or via [homeassistant-solax-modbus](https://github.com/wills106/homeassistant-solax-modbus) |
+| **Sigenergy** | Modbus TCP | Grid export limit register / DC curtailment |
+
+### Load-Following Mode (v2.5.0+)
+
+All supported AC inverter brands support **load-following curtailment**. Instead of curtailing to zero export, the inverter output is limited to match your current home load. Solar continues powering the house and charging the battery — only grid export is blocked.
+
+Load-following is applied automatically when home load data is available. If load data is unavailable, it falls back to zero-export.
+
+A fast 30-second update timer re-applies the load-following limit as home load changes, ensuring the inverter tracks consumption in near real-time.
+
+---
+
+## Push Notifications (v2.5.0+)
+
+PowerSync sends push notifications to the mobile app for key events:
+
+| Event | Notification |
+|-------|-------------|
+| AEMO spike start | Battery discharging during price spike |
+| AEMO spike end | Normal operation restored |
+| Automation action failure | Service call failed (e.g. charger unreachable) |
+| Force mode timeout | Force charge/discharge timer expired |
+
+Notifications require the mobile app to be connected and push notifications enabled.
+
+---
+
+## Free Electricity Periods (v2.5.0+)
+
+When your electricity provider offers free electricity windows (e.g. Contact Energy Good Weekends/Good Nights in NZ), the LP optimizer automatically detects 0 c/kWh import intervals and applies a charging bonus to ensure the battery charges during these periods.
+
+The bonus is calculated as a fraction of the median non-free import price, making free periods clearly attractive to the solver without distorting the rest of the schedule.
+
+During free electricity periods:
+- The optimizer prefers CHARGE actions
+- SOC projection uses the battery's maximum charge rate (not the LP's conservative estimate)
+- The schedule chart reflects the expected rapid SOC increase
 
 ---
 

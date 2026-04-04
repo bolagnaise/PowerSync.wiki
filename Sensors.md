@@ -35,6 +35,34 @@ All daily energy sensors use `state_class: total_increasing` and are compatible 
 
 ---
 
+## EV Sensors (v2.6.5+)
+
+Created automatically when EV charging is configured. These sensors feed into the tesla-style-energy-flow card and power flow visualizations.
+
+| Sensor | Entity ID | Unit | Description |
+|--------|-----------|------|-------------|
+| EV Power | `sensor.power_sync_ev_power` | kW | Current EV charging power |
+| EV Battery Level | `sensor.power_sync_ev_battery_level` | % | EV battery state of charge |
+
+---
+
+## PV Array Sensors (v2.6.5+)
+
+Created automatically for systems that report individual PV string data via Modbus.
+
+### Sigenergy
+
+| Sensor | Entity ID | Unit | Description |
+|--------|-----------|------|-------------|
+| PV DC Power | `sensor.power_sync_pv_dc_power` | kW | DC-coupled solar array power |
+| PV AC Power | `sensor.power_sync_pv_ac_power` | kW | AC-coupled solar inverter power |
+
+### FoxESS
+
+See [FoxESS Sensors](#foxess-sensors) below for PV1/PV2 string sensors.
+
+---
+
 ## FoxESS Sensors
 
 FoxESS users get additional sensors from the Modbus data PowerSync already reads. These replace the need for a separate Modbus integration:
@@ -81,3 +109,5 @@ When [Smart Optimization](Smart-Optimization) is enabled, these sensors are crea
 |--------|-----------|-------------|
 | Optimizer Current Action | `sensor.power_sync_optimization_status` | Current action: idle, charge, discharge, export, self_consumption. Attributes: `power_w`, `status` |
 | Optimizer Next Action | `sensor.power_sync_optimization_next_action` | Next scheduled action. Attributes: `time` (ISO timestamp), `power_w` |
+
+> **Note:** LP price forecast sensors (`powersync_price_import_forecast`, `powersync_price_export_forecast`) are only created for dynamic pricing providers (Amber, Octopus Agile/Flux, AEMO, Flow Power, Localvolts). They are skipped for fixed-price providers like GloBird and NZ TOU where prices are already known.

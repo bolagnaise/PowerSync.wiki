@@ -48,6 +48,22 @@
 | Cannot connect | Check IP, port 502, slave ID. Ensure Modbus is enabled on inverter |
 | Modbus conflict | Sungrow battery and AC inverter can't use the same slave ID |
 
+## Solax
+
+| Issue | Solution |
+|-------|----------|
+| Cannot connect via Modbus | Verify IP address and port 502. Ensure Modbus TCP is enabled on the inverter |
+| Curtailment not restoring | Check register 0xB5 (factory limit) is readable. Verify Modbus write permissions |
+| Using HA entity fallback | Ensure the [homeassistant-solax-modbus](https://github.com/wills106/homeassistant-solax-modbus) integration is installed and entities are available |
+
+## OCPP Chargers
+
+| Issue | Solution |
+|-------|----------|
+| Charger not responding | Verify the OCPP HA integration is connected and the charger is online |
+| Start charging fails | Check charger state — some chargers require a specific state (e.g. `connected_waiting`) before starting |
+| Repeated start/stop failures | A circuit breaker activates after 3 consecutive failures with a 5-minute cooldown |
+
 ## Octopus Energy
 
 | Issue | Solution |

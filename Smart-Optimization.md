@@ -1,7 +1,5 @@
 # Smart Optimization
 
-> **Alpha Feature:** Smart Optimization is currently in alpha. Bugs and unexpected behaviour will occur. Only enable this feature if you are willing to provide feedback and experience issues. Please report any problems in our Discord server.
-
 PowerSync includes a built-in linear programming (LP) optimizer that calculates the optimal battery charge/discharge schedule based on electricity prices, solar forecasts, and load patterns. No external dependencies required.
 
 > **Acknowledgement:** The optimization approach was inspired by [HAEO (Home Assistant Energy Optimizer)](https://haeo.io/).
@@ -65,7 +63,7 @@ decayed_price = median + (raw_price - median) × e^(-rate × excess_hours)
 
 | Parameter | Value | Description |
 |-----------|-------|-------------|
-| **Horizon** | 6 hours | Prices within 6h are trusted completely (no decay) |
+| **Horizon** | 4 hours | Prices within 4h are trusted completely (no decay) |
 | **Decay rate** | 0.15 | Exponential decay coefficient beyond the horizon |
 
 ### Example
@@ -87,13 +85,49 @@ This ensures the LP can see that midday at 15c is genuinely cheaper than overnig
 
 > **Note:** Confidence decay is not applied to static TOU providers (GloBird, custom tariffs) where prices are known and fixed.
 
-## Enable Smart Optimization
+## Hardware Backup Reserve (v2.5.0+)
+
+The **hardware backup reserve** is a floor that the battery hardware enforces independently of the optimizer. This is useful as a safety net — even if the optimizer schedules a full discharge, the hardware won't go below this level.
+
+- Set via the mobile app: **Settings > Optimization > Reserve Levels > Hardware Backup Reserve**
+- This value is written directly to the battery hardware (e.g. Tesla backup_reserve, FoxESS min_soc)
+- The LP optimizer's backup reserve is a separate, software-level floor used during schedule planning
+- Typically set the hardware reserve a few percent below the optimizer reserve as a safety margin
+
+## Enable/Disable Optimizer
+
+### Manual
 
 1. Go to **Settings > Devices & Services > PowerSync > Configure**
 2. Select **Smart Optimization (Built-in LP)** as your optimization provider
 3. Set your **backup reserve** percentage
 4. In the mobile app: **Controls** > toggle **Enable** on the Smart Optimization card
 5. View the schedule by tapping **View Full Schedule**
+
+### Via Automation (v2.5.0+)
+
+Use the `power_sync.enable_optimizer` and `power_sync.disable_optimizer` services in HA automations. For example, disable the optimizer during a manual force charge window and re-enable afterwards:
+
+```yaml
+automation:
+  - alias: "Disable optimizer for manual charge"
+    trigger:
+      - platform: state
+        entity_id: input_boolean.manual_charge
+        to: "on"
+    action:
+      - service: power_sync.disable_optimizer
+      - service: power_sync.force_charge
+        data:
+          duration_minutes: 60
+  - alias: "Re-enable optimizer after manual charge"
+    trigger:
+      - platform: state
+        entity_id: input_boolean.manual_charge
+        to: "off"
+    action:
+      - service: power_sync.enable_optimizer
+```
 
 ## Architecture
 
@@ -118,8 +152,10 @@ This ensures the LP can see that midday at 15c is genuinely cheaper than overnig
 |  Execution Layer                                           |
 |  Schedule -> Battery commands                              |
 |  - Tesla: TOU tariff trick                                 |
-|  - FoxESS: Work mode + remote control registers            |
-|  - Sigenergy/Sungrow: Modbus commands                      |
+|  - FoxESS: Remote control registers (46001-46004)          |
+|  - Sigenergy: Remote EMS mode control                      |
+|  - Sungrow: Modbus force mode commands                     |
+|  - GoodWe: ECO Charge/Discharge modes                      |
 +-----------------------------------------------------------+
 ```
 

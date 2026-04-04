@@ -1,6 +1,6 @@
 # Dashboard Setup
 
-A pre-built Lovelace dashboard is included for visualizing all PowerSync data.
+PowerSync includes an **auto-generated Lovelace dashboard** that adapts to your configuration. The dashboard uses a strategy pattern — it checks which entities exist at render time and only builds cards for features you have set up.
 
 ## Required HACS Frontend Cards
 
@@ -11,13 +11,50 @@ Install these via HACS > Frontend:
 - `power-flow-card-plus` — Real-time energy flow visualization
 - `apexcharts-card` — Advanced charting for price/energy history
 
+### Optional: Tesla-Style Energy Flow (v2.6.5+)
+
+For a premium power flow visualization, install `tesla-style-solar-power-card` via HACS. When installed, PowerSync automatically uses it instead of `power-flow-card-plus`, with full entity mapping including:
+- Core sensors (solar, grid, battery, home load)
+- EV charging power (when EV is configured)
+- Individual PV arrays (when available)
+- Weather entity for dynamic backgrounds
+- Sun entity for day/night theming
+
+If the tesla-style card is not installed, the dashboard falls back to `power-flow-card-plus`.
+
 ## Installation
 
-1. Install the required HACS cards listed above
-2. Copy the dashboard YAML from `HA Dashboard/power_sync_dashboard.yaml` in the repository
-3. In Home Assistant: **Settings > Dashboards > Add Dashboard**
-4. Edit the new dashboard > three dots menu > **Raw configuration editor**
-5. Paste the YAML content and save
+The dashboard is auto-created when PowerSync loads. It appears in your sidebar as **PowerSync**.
+
+**No manual YAML configuration is required.** The dashboard strategy JS is registered automatically and builds all cards dynamically based on your configured entities.
+
+If you don't see it:
+1. Ensure the required HACS cards above are installed
+2. Restart Home Assistant
+3. Check Settings > Dashboards — "PowerSync" should appear
+
+### Dashboard Sections
+
+The dashboard includes up to 16 sections, each shown only when the relevant entities exist:
+
+| Section | Gate Entity / Condition |
+|---------|----------------------|
+| Price Gauges | Price sensors exist |
+| Battery Controls | Battery system configured |
+| Smart Optimizer | Optimizer enabled |
+| Power Flow | Core power sensors |
+| Price Chart | Dynamic pricing provider |
+| TOU Schedule | TOU tariff synced |
+| LP Forecast Summary | LP optimizer active |
+| LP Solar/Load Chart | Forecast sensors exist |
+| LP Price Chart | Price forecast sensors exist |
+| Solar Curtailment | Curtailment configured |
+| AC Inverter Controls | AC inverter configured |
+| FoxESS Sensors | FoxESS battery system |
+| Battery Health | Health sensor available |
+| Energy Charts | Daily energy sensors |
+| Demand Charge | Demand tracking enabled |
+| AEMO Spike | Spike detection configured |
 
 ## Duration Selectors
 

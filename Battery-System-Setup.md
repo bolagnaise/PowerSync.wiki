@@ -158,13 +158,28 @@ A FoxESS Cloud **API key** allows PowerSync to sync Amber/Octopus prices as time
 
 ### Work Modes
 
-| Mode | Value | Description |
-|------|-------|-------------|
-| Self Use | 0 | Default operation |
-| Feed-in First | 1 | Export priority |
-| Backup | 2 | Backup mode |
-| Force Charge | 3 | Force charge from grid |
-| Force Discharge | 4 | Force discharge/export |
+| Mode | H1/H3/KH (Reg 41000) | H3-Pro/Smart (Reg 49203) |
+|------|----------------------|--------------------------|
+| Self Use | 0 | 1 |
+| Feed-in First | 1 | 2 |
+| Backup | 2 | 3 |
+| Peak Shaving | — | 4 |
+
+> **Note:** H1/H3/KH use 0-based values at register 41000. H3-Pro/Smart use 1-based values at register 49203.
+
+### Force Charge/Discharge (v2.5.0+)
+
+Force modes use Modbus remote control registers (46001-46004) rather than the work mode register. This enables precise power targeting.
+
+| Feature | H1/H3/KH | H3-Pro/Smart |
+|---------|-----------|--------------|
+| **Target** | AC (0x0001) | Grid (0x0009) |
+| **Power setpoint** | Configurable kW | Configurable kW |
+| **Max power** | Read from inverter max charge current | Read from inverter max charge current |
+
+H3-Pro/Smart use **Grid targeting** (0x0009) for force discharge instead of AC targeting. This routes discharge power to the grid rather than just to AC loads, enabling proper VPP-style export.
+
+The power setpoint is read from the inverter's configured maximum charge current and converted to watts using a 300V voltage estimate. This replaces the previous hardcoded 5kW cap.
 
 ---
 
@@ -211,6 +226,19 @@ Sigenergy no longer requires a Device ID for authentication. Leave this field bl
 **Getting Station ID:**
 - Ask SigenAI in the app: "Tell me my StationID"
 - Or find it in dev tools network requests
+
+### Remote EMS Control (v2.5.0+)
+
+PowerSync uses Sigenergy's Remote EMS mode for direct battery control. Remote EMS stays permanently enabled — mode 2 (Maximum Self Consumption) is equivalent to the inverter's native EMS, so there is no downside.
+
+| Feature | Description |
+|---------|-------------|
+| **Force Charge** | Charges battery from grid at configurable power |
+| **Force Discharge** | Discharges battery to grid using ESS mode (mode 6) with active power targeting |
+| **Restore Normal** | Returns to Maximum Self Consumption mode and restores backup reserve |
+| **Backup Reserve** | Saved before force modes and restored automatically |
+
+> **Note:** Force discharge uses DISCHARGE_ESS (mode 6) rather than DISCHARGE_PV (mode 5) to ensure actual battery discharge rather than just solar passthrough. The export safety cap is bypassed during force discharge so full power is available.
 
 ### Sigenergy Configuration
 
@@ -370,6 +398,39 @@ In an off-grid scenario the grid-forming (primary) inverter needs headroom in it
 - Per-inverter SOC is logged when SOC divergence exceeds 5%
 - Each sub-coordinator polls independently — a temporary Modbus failure on one inverter doesn't block the other
 - Removing the secondary IP in the options flow cleanly removes all secondary config
+
+---
+
+## Solax
+
+Support for Solax hybrid inverters via Modbus TCP or HA entity fallback. Covers all generations (GEN2 through GEN6).
+
+### Connection Options
+
+| Method | Description |
+|--------|-------------|
+| **Modbus TCP (Standalone)** | Direct connection to the inverter. No additional HA integration required. |
+| **HA Entity Fallback** | Uses entities from the [homeassistant-solax-modbus](https://github.com/wills106/homeassistant-solax-modbus) integration |
+
+### Modbus Registers
+
+| Register | Function |
+|----------|----------|
+| 0x42 | Export control user limit (used for curtailment) |
+| 0xB5 | Factory export limit (read for restore value) |
+
+### Features
+
+- **AC-Coupled Inverter Curtailment** — During negative prices, export is limited via register 0x42. When prices recover, the factory limit from register 0xB5 is restored.
+- **Load-Following Curtailment** — When home load data is available, curtailment tracks actual consumption to allow solar self-use while blocking grid export.
+
+### Solax Configuration
+
+1. Select **Solax** as your battery system or AC inverter
+2. Enter the inverter's **Modbus IP address** and **port** (default: 502)
+3. If using HA entity fallback, select the appropriate entities from the Solax Modbus integration
+
+---
 
 ### Sungrow with Globird VPP
 

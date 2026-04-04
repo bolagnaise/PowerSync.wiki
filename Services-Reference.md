@@ -38,6 +38,37 @@
 | `power_sync.sungrow_set_discharge_rate` | Set max discharge rate | `kw` (kilowatts) |
 | `power_sync.sungrow_set_export_limit` | Set grid export limit | `watts` (0 to disable) |
 
+## Sigenergy Control (v2.5.0+)
+
+| Service | Description | Parameters |
+|---------|-------------|------------|
+| `power_sync.sigenergy_force_charge` | Force charge battery from grid | `duration_minutes` (optional) |
+| `power_sync.sigenergy_force_discharge` | Force discharge battery to grid (ESS mode) | `duration_minutes` (optional) |
+| `power_sync.sigenergy_restore_normal` | Restore Maximum Self Consumption mode | None |
+
+> **Note:** Force discharge uses Remote EMS DISCHARGE_ESS mode with active power targeting for full grid export. Backup reserve is saved before force modes and restored on `restore_normal`.
+
+## FoxESS Control (v2.5.0+)
+
+| Service | Description | Parameters |
+|---------|-------------|------------|
+| `power_sync.foxess_force_charge` | Force charge from grid via remote control | `duration_minutes` (optional), `power_w` (optional) |
+| `power_sync.foxess_force_discharge` | Force discharge to grid via remote control | `duration_minutes` (optional), `power_w` (optional) |
+| `power_sync.foxess_restore_normal` | Clear remote control, restore work mode | None |
+| `power_sync.foxess_set_work_mode` | Set inverter work mode | `mode` (self_use, feed_in, backup) |
+| `power_sync.foxess_set_min_soc` | Set minimum SOC / backup reserve | `percent` (0-100) |
+
+> **Note:** The `power_w` parameter sets the force mode power setpoint. If omitted, the inverter's maximum charge/discharge current is used. H3-Pro/Smart use Grid targeting (0x0009) for force discharge.
+
+## Optimizer Control (v2.5.0+)
+
+| Service | Description | Parameters |
+|---------|-------------|------------|
+| `power_sync.enable_optimizer` | Enable the LP optimizer | None |
+| `power_sync.disable_optimizer` | Disable the LP optimizer | None |
+
+These can be used in automations — for example, disable the optimizer during a manual force charge and re-enable it afterwards.
+
 ## AC Inverter Curtailment
 
 | Service | Description | Parameters |
