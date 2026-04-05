@@ -1,6 +1,6 @@
 # Smart Optimization
 
-> **Important:** The optimizer requires [Solcast Solar](https://github.com/BJReplay/ha-solcast-solar) to be installed and configured for accurate scheduling. Without solar forecast data, the optimizer has no visibility on solar production and will make purely price-based decisions — which can result in unnecessary grid imports even when solar is available. See [Enable Smart Optimization](#enable-smart-optimization) below.
+> **Important:** Solar forecasting must be configured for accurate scheduling — either install the [Solcast Solar HA integration](https://github.com/BJReplay/ha-solcast-solar) (recommended, PowerSync auto-detects it) or enter your Solcast API key directly in PowerSync's Weather & Solar Forecast settings. Without solar forecast data, the optimizer has no visibility on solar production and will make purely price-based decisions — which can result in unnecessary grid imports even when solar is available.
 
 PowerSync includes a built-in linear programming (LP) optimizer that calculates the optimal battery charge/discharge schedule based on electricity prices, solar forecasts, and load patterns. No external dependencies required.
 
@@ -102,9 +102,9 @@ The **hardware backup reserve** is a floor that the battery hardware enforces in
 
 **Solcast Solar forecast is required.** Without it, the optimizer cannot see when solar will be available and will make decisions based only on electricity prices — leading to unnecessary grid imports even when the sun is shining and your battery is full.
 
-Install one of:
-- **[Solcast Solar integration](https://github.com/BJReplay/ha-solcast-solar)** (recommended) — PowerSync auto-detects it, no API key needed in PowerSync
-- **Solcast API key** — enter directly in PowerSync's Weather & Solar Forecast settings (requires free account at [toolkit.solcast.com.au](https://toolkit.solcast.com.au))
+Configure one of:
+- **[Solcast Solar HA integration](https://github.com/BJReplay/ha-solcast-solar)** (recommended) — install via HACS, PowerSync auto-detects it. No API key needed in PowerSync.
+- **Solcast API key in PowerSync** — enter directly in the Weather & Solar Forecast settings (in HA config flow or mobile app). Requires a free account at [toolkit.solcast.com.au](https://toolkit.solcast.com.au).
 
 ### Manual
 
