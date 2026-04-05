@@ -1,5 +1,7 @@
 # Smart Optimization
 
+> **Important:** The optimizer requires [Solcast Solar](https://github.com/BJReplay/ha-solcast-solar) to be installed and configured for accurate scheduling. Without solar forecast data, the optimizer has no visibility on solar production and will make purely price-based decisions — which can result in unnecessary grid imports even when solar is available. See [Enable Smart Optimization](#enable-smart-optimization) below.
+
 PowerSync includes a built-in linear programming (LP) optimizer that calculates the optimal battery charge/discharge schedule based on electricity prices, solar forecasts, and load patterns. No external dependencies required.
 
 > **Acknowledgement:** The optimization approach was inspired by [HAEO (Home Assistant Energy Optimizer)](https://haeo.io/).
@@ -96,13 +98,22 @@ The **hardware backup reserve** is a floor that the battery hardware enforces in
 
 ## Enable/Disable Optimizer
 
+### Prerequisites
+
+**Solcast Solar forecast is required.** Without it, the optimizer cannot see when solar will be available and will make decisions based only on electricity prices — leading to unnecessary grid imports even when the sun is shining and your battery is full.
+
+Install one of:
+- **[Solcast Solar integration](https://github.com/BJReplay/ha-solcast-solar)** (recommended) — PowerSync auto-detects it, no API key needed in PowerSync
+- **Solcast API key** — enter directly in PowerSync's Weather & Solar Forecast settings (requires free account at [toolkit.solcast.com.au](https://toolkit.solcast.com.au))
+
 ### Manual
 
-1. Go to **Settings > Devices & Services > PowerSync > Configure**
-2. Select **Smart Optimization (Built-in LP)** as your optimization provider
-3. Set your **backup reserve** percentage
-4. In the mobile app: **Controls** > toggle **Enable** on the Smart Optimization card
-5. View the schedule by tapping **View Full Schedule**
+1. **Install Solcast Solar** (see prerequisites above)
+2. Go to **Settings > Devices & Services > PowerSync > Configure**
+3. Select **Smart Optimization (Built-in LP)** as your optimization provider
+4. Set your **backup reserve** percentage
+5. In the mobile app: **Controls** > toggle **Enable** on the Smart Optimization card
+6. View the schedule by tapping **View Full Schedule**
 
 ### Via Automation (v2.5.0+)
 
