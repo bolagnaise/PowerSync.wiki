@@ -58,15 +58,15 @@ Configure in: **Settings > Electricity Provider > Amber > Amber Forecast Type**
 
 You can use PowerSync automations to switch the Amber forecast type automatically based on time of day. This is useful for adapting your strategy to different conditions:
 
-**Example: Aggressive during solar, Conservative during evening peak**
+**Example: Hold charge during solar, export aggressively at peak**
 
 Create two automations in the mobile app:
 
-1. **Morning switch to Aggressive** — Trigger: Time 7:00 AM → Action: Set Amber Forecast Type → Low (Aggressive)
-   - During solar hours, you want the optimizer to be willing to export more (it sees future prices as lower, so current export looks more attractive)
+1. **Morning switch to Conservative** — Trigger: Time 7:00 AM → Action: Set Amber Forecast Type → High (Conservative)
+   - During solar hours, the optimizer sees future peak prices as high, so it holds battery charge from solar rather than exporting at low midday prices. This builds up stored energy for the evening peak.
 
-2. **Afternoon switch to Conservative** — Trigger: Time 3:00 PM → Action: Set Amber Forecast Type → High (Conservative)
-   - Before evening peak, you want the optimizer to hold charge (it sees future prices as higher, so it's less eager to discharge now)
+2. **Afternoon switch to Aggressive** — Trigger: Time 3:00 PM → Action: Set Amber Forecast Type → Low (Aggressive)
+   - Before evening peak, the optimizer now sees future prices as low, making the current peak prices look relatively more attractive. This encourages the optimizer to export stored energy now rather than holding for later.
 
 The forecast type change takes effect immediately — PowerSync triggers a TOU sync after updating the setting, so your battery system receives the new pricing within seconds.
 
