@@ -42,7 +42,7 @@ Amber's API returns an `advancedPrice` object for each forecast interval with th
 - `high` — upper bound (P90 estimate)
 
 The forecast type setting determines which value PowerSync uses when:
-- Building the TOU tariff schedule sent to your Tesla/Sigenergy battery
+- Building the TOU tariff schedule sent to your battery system (Tesla, Sigenergy, FoxESS, GoodWe, Sungrow)
 - Feeding prices into the LP optimizer for charge/discharge scheduling
 - Calculating cost projections and savings estimates
 
@@ -419,7 +419,7 @@ Full support for UK users with Octopus Energy dynamic tariffs.
 
 ### Features
 - Half-hourly pricing (same 30-minute resolution as Amber)
-- Automatic TOU sync to Tesla/Sigenergy
+- Automatic TOU sync to all supported battery systems
 - Regional pricing via GSP (Grid Supply Point) selection
 - Negative price handling
 - Export rates: auto-discovered from your Octopus account, or uses Outgoing Octopus as default
