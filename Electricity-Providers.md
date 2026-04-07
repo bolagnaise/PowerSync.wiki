@@ -28,11 +28,11 @@ Dynamic pricing with 5-minute and 30-minute resolution. Current prices update ev
 
 Amber provides three price forecasts for each interval. PowerSync uses this to build the TOU tariff that gets uploaded to your battery system and fed into the LP optimizer.
 
-| Setting | Description | Best For |
-|---------|-------------|----------|
-| **Predicted** (Default) | Amber's best estimate of the actual price. Balanced between optimistic and conservative. | Most users — good balance of accuracy and opportunity |
-| **Low (Aggressive)** | Assumes prices will be at the lower end of the forecast range. More optimistic — expects cheaper prices ahead. | Users who want to maximise export during spikes (accepts more risk that prices may not be as high as predicted) |
-| **High (Conservative)** | Assumes prices will be at the higher end of the forecast range. More pessimistic — expects higher prices ahead. | Risk-averse users who prefer to hold battery charge as a safety margin against price spikes |
+| Setting | Amber API Field | Description | Effect on Optimizer |
+|---------|----------------|-------------|---------------------|
+| **Predicted** (Default) | `advancedPrice.predicted` | Amber's best estimate of the actual price | Balanced — charges and exports based on most likely prices |
+| **Low** | `advancedPrice.low` | Lower bound (P10) — prices expected to be low | Optimizer sees cheap future prices → current prices look relatively better → more willing to export now, less eager to charge |
+| **High** | `advancedPrice.high` | Upper bound (P90) — prices expected to be high | Optimizer sees expensive future prices → holds charge for anticipated peaks → more conservative with exports, more eager to charge at current prices |
 
 **How it works:**
 
@@ -48,8 +48,8 @@ The forecast type setting determines which value PowerSync uses when:
 
 **When to change it:**
 
-- If the optimizer is **charging when it shouldn't** (buying expensive power), try **High/Conservative** — it will see future prices as higher and be less eager to charge now
-- If the optimizer is **not exporting during spikes** (holding battery unnecessarily), try **Low/Aggressive** — it will see future prices as lower and be more willing to export now
+- If the optimizer is **not exporting during peaks** (holding battery when it should sell), try **Low** — it sees lower future prices, making current peak prices look better by comparison, encouraging export now
+- If the optimizer is **exporting too early** (selling before peak arrives), try **High** — it sees higher future prices, so it holds charge expecting even better prices later
 - If you're happy with the optimizer's decisions, leave it on **Predicted**
 
 Configure in: **Settings > Electricity Provider > Amber > Amber Forecast Type**
@@ -62,10 +62,10 @@ You can use PowerSync automations to switch the Amber forecast type automaticall
 
 Create two automations in the mobile app:
 
-1. **Morning switch to Conservative** — Trigger: Time 7:00 AM → Action: Set Amber Forecast Type → High (Conservative)
+1. **Morning switch to High** — Trigger: Time 7:00 AM → Action: Set Amber Forecast Type → High
    - During solar hours, the optimizer sees future peak prices as high, so it holds battery charge from solar rather than exporting at low midday prices. This builds up stored energy for the evening peak.
 
-2. **Afternoon switch to Aggressive** — Trigger: Time 3:00 PM → Action: Set Amber Forecast Type → Low (Aggressive)
+2. **Afternoon switch to Low** — Trigger: Time 3:00 PM → Action: Set Amber Forecast Type → Low
    - Before evening peak, the optimizer now sees future prices as low, making the current peak prices look relatively more attractive. This encourages the optimizer to export stored energy now rather than holding for later.
 
 The forecast type change takes effect immediately — PowerSync triggers a TOU sync after updating the setting, so your battery system receives the new pricing within seconds.
