@@ -24,6 +24,36 @@ Dynamic pricing with 5-minute and 30-minute resolution. Current prices update ev
 3. Enter your API token
 4. Select your Amber site
 
+### Amber Forecast Type
+
+Amber provides three price forecasts for each interval. PowerSync uses this to build the TOU tariff that gets uploaded to your battery system and fed into the LP optimizer.
+
+| Setting | Description | Best For |
+|---------|-------------|----------|
+| **Predicted** (Default) | Amber's best estimate of the actual price. Balanced between optimistic and conservative. | Most users — good balance of accuracy and opportunity |
+| **Low (Aggressive)** | Assumes prices will be at the lower end of the forecast range. More optimistic — expects cheaper prices ahead. | Users who want to maximise export during spikes (accepts more risk that prices may not be as high as predicted) |
+| **High (Conservative)** | Assumes prices will be at the higher end of the forecast range. More pessimistic — expects higher prices ahead. | Risk-averse users who prefer to hold battery charge as a safety margin against price spikes |
+
+**How it works:**
+
+Amber's API returns an `advancedPrice` object for each forecast interval with three values:
+- `predicted` — Amber's central forecast
+- `low` — lower bound (P10 estimate)
+- `high` — upper bound (P90 estimate)
+
+The forecast type setting determines which value PowerSync uses when:
+- Building the TOU tariff schedule sent to your Tesla/Sigenergy battery
+- Feeding prices into the LP optimizer for charge/discharge scheduling
+- Calculating cost projections and savings estimates
+
+**When to change it:**
+
+- If the optimizer is **charging when it shouldn't** (buying expensive power), try **High/Conservative** — it will see future prices as higher and be less eager to charge now
+- If the optimizer is **not exporting during spikes** (holding battery unnecessarily), try **Low/Aggressive** — it will see future prices as lower and be more willing to export now
+- If you're happy with the optimizer's decisions, leave it on **Predicted**
+
+Configure in: **Settings > Electricity Provider > Amber > Amber Forecast Type**
+
 ---
 
 ## Localvolts (Australia)
