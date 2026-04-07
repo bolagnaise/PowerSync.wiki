@@ -54,6 +54,24 @@ The forecast type setting determines which value PowerSync uses when:
 
 Configure in: **Settings > Electricity Provider > Amber > Amber Forecast Type**
 
+### Switching Forecast Type via Automations
+
+You can use PowerSync automations to switch the Amber forecast type automatically based on time of day. This is useful for adapting your strategy to different conditions:
+
+**Example: Aggressive during solar, Conservative during evening peak**
+
+Create two automations in the mobile app:
+
+1. **Morning switch to Aggressive** — Trigger: Time 7:00 AM → Action: Set Amber Forecast Type → Low (Aggressive)
+   - During solar hours, you want the optimizer to be willing to export more (it sees future prices as lower, so current export looks more attractive)
+
+2. **Afternoon switch to Conservative** — Trigger: Time 3:00 PM → Action: Set Amber Forecast Type → High (Conservative)
+   - Before evening peak, you want the optimizer to hold charge (it sees future prices as higher, so it's less eager to discharge now)
+
+The forecast type change takes effect immediately — PowerSync triggers a TOU sync after updating the setting, so your battery system receives the new pricing within seconds.
+
+Action: **Automations > Add Action > Amber Forecast Type** → select Predicted, Low, or High
+
 ---
 
 ## Localvolts (Australia)
