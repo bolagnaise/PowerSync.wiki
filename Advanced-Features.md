@@ -13,8 +13,6 @@ When prices exceed your configured threshold (e.g., $300/MWh):
 4. Restores original operation mode when spike ends
 5. Restores normal tariff when prices return to normal
 
-> **Dual Powerwall:** For dual Powerwall setups, spike detection saves and restores state for both gateways independently. Both Powerwalls discharge simultaneously during a spike.
-
 ### All Other Battery Systems (FoxESS, Sungrow, GoodWe, Solax)
 
 Uses the `GenericAEMOSpikeManager` which works with any battery system that supports `force_discharge` and `restore_normal` service calls:
