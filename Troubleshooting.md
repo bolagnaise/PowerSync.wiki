@@ -5,15 +5,19 @@
 | Issue | Solution |
 |-------|----------|
 | No sensors appearing | Check that the integration is enabled in Settings > Devices & Services |
-| Invalid API token | Verify tokens at Amber and Teslemetry/Tesla Fleet |
+| Invalid API token | Verify tokens at Amber and Tesla provider (PowerSync/Teslemetry/Fleet) |
 | TOU sync failing | Check Home Assistant logs for detailed error messages |
 
 ## Tesla Powerwall
 
 | Issue | Solution |
 |-------|----------|
+| No Tesla sites found (PowerSync) | Sign in again at https://api.powersync.cc/auth/start and paste a fresh `psync_` token |
 | No Tesla sites found (Fleet) | Ensure the Tesla Fleet integration is loaded and working |
 | No Tesla sites found (Teslemetry) | Ensure your Tesla account is linked in Teslemetry |
+| HA prompts to re-authenticate | Token was revoked or invalidated. Visit https://api.powersync.cc/auth/start, sign in again, and paste the new token into the reauth form |
+| `psync_` token rejected as invalid | Tokens start with `psync_` followed by 43 base64url characters. Make sure you copied the whole token from the success page |
+| Live status returns wrong values for one Powerwall | The PowerSync proxy auto-detects your Tesla region (NA / EU). If you've moved between regions, revoking and re-authenticating will refresh the cached region |
 
 ## FoxESS
 

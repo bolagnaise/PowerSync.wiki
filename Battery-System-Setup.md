@@ -2,35 +2,51 @@
 
 ## Tesla Powerwall
 
-PowerSync supports two methods for accessing your Tesla Powerwall. **Choose one** — you don't need both.
+PowerSync supports three methods for accessing your Tesla Powerwall. **Choose one** — you don't need all three.
 
-### Option 1: Teslemetry (Recommended - ~$4/month)
+### Option 1: PowerSync (Recommended — Free) ⭐
 
-The easiest setup option. Teslemetry is a third-party proxy service for Tesla API.
+The easiest and cheapest option. PowerSync is a registered Tesla Fleet API partner — when you sign in, Tesla authorizes PowerSync.cc to read your Powerwall data and send tariff/charge commands on your behalf. We never see your Tesla password.
 
 | Pros | |
 |------|---|
-| Simple API key authentication | No OAuth complexity |
-| Works with localhost | No public domain needed |
-| 2-minute setup | Just copy/paste API key |
-| Reliable service | Well-maintained proxy |
+| **Free** | Tesla doesn't charge for energy product reads or commands |
+| **30-second setup** | Click a link, sign in with Tesla, paste a token |
+| **No Tesla developer account** | We're already a registered Fleet API partner |
+| **No HA integration prerequisite** | Works without `tesla_fleet` installed |
+| **Works in any region** | NA, EU, APAC, MEA — region detected automatically |
+
+**Setup:**
+1. In Home Assistant, add the PowerSync integration. When asked which Tesla provider to use, choose **PowerSync (recommended)**.
+2. Open this URL in any browser: https://api.powersync.cc/auth/start
+3. Sign in with your Tesla account (Tesla shows a consent screen — approve the energy product scopes)
+4. You'll get a token starting with `psync_` — copy it
+5. Paste it back into the PowerSync setup form
+
+That's it. Tesla never sees Home Assistant; PowerSync.cc never sees your Tesla password. The token is the only thing that links your HA install to your Powerwall, and you can revoke it any time at https://accounts.tesla.com/account-settings/security or by removing the integration.
+
+If your token gets invalidated for any reason (revoked, expired, etc.), Home Assistant will automatically prompt you to re-authenticate via the same flow.
+
+### Option 2: Tesla Fleet API (Free)
+
+Direct OAuth access via your own Tesla developer app. Free but requires you to do the developer registration and OAuth setup yourself.
+
+**Setup:**
+1. Install the official **Tesla Fleet** integration in Home Assistant
+   - Settings > Devices & Services > Add Integration > "Tesla Fleet"
+   - Follow the OAuth login flow (requires your own Tesla developer app)
+2. PowerSync automatically detects your Tesla Fleet credentials
+3. When PowerSync asks which provider to use, select **Tesla Fleet API**
+
+### Option 3: Teslemetry (~$4/month)
+
+Third-party paid proxy. Use this if you prefer to pay for a managed service or already have a Teslemetry subscription.
 
 **Setup:**
 1. Sign up at https://teslemetry.com
 2. Connect your Tesla account
 3. Copy your API key
-4. Paste into PowerSync settings
-
-### Option 2: Tesla Fleet API (Free)
-
-Direct OAuth access to Tesla's Fleet API. Completely free but requires more setup.
-
-**Setup:**
-1. Install the official **Tesla Fleet** integration in Home Assistant
-   - Settings > Devices & Services > Add Integration > "Tesla Fleet"
-   - Follow the OAuth login flow
-2. PowerSync automatically detects your Tesla Fleet credentials
-3. Leave the Teslemetry field empty during PowerSync setup
+4. Choose **Teslemetry** in the PowerSync setup and paste your API key
 
 ### Dual Powerwall Setup — PW2 + PW3 (Optional)
 
