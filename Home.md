@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="images/logo-circle.png" alt="PowerSync" width="160"/>
+</p>
+
 # PowerSync Wiki
 
 Welcome to the PowerSync wiki. This is the detailed reference for setting up and configuring PowerSync.
