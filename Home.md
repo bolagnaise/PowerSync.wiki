@@ -30,9 +30,9 @@ Remote monitoring and control via iOS and Android.
 New to PowerSync? Try **Demo Mode** in the mobile app to explore the interface with simulated data — no Home Assistant connection required.
 
 <p align="center">
-  <img src="images/app-dashboard.png" alt="Dashboard" width="200"/>
-  <img src="images/app-dashboard-flow.png" alt="Power Flow" width="200"/>
-  <img src="images/app-optimization.png" alt="Smart Optimization" width="200"/>
+  <img src="images/app-hero.png" alt="Dashboard — live energy flow" width="200"/>
+  <img src="images/app-optimization.png" alt="Smart Optimization summary" width="200"/>
+  <img src="images/app-action-plan.png" alt="24-hour LP action plan" width="200"/>
 </p>
 
 ## License

@@ -277,7 +277,7 @@ These sensors are only available when the Flow Power portal is connected:
 Static pricing with AEMO spike detection for VPP participation. No API token required. See [Advanced Features](Advanced-Features) for details on automatic discharge during price spikes.
 
 <p align="center">
-  <img src="images/app-provider.png" alt="GloBird Provider Settings" width="250"/>
+  <img src="images/app-settings.png" alt="Electricity provider settings in the PowerSync app" width="250"/>
 </p>
 
 ---

@@ -197,7 +197,7 @@ The optimization screen in the mobile app shows:
 | **Upcoming Actions** | List of scheduled charge/discharge periods |
 
 <p align="center">
-  <img src="images/app-optimization.png" alt="Optimization Status" width="200"/>
-  <img src="images/app-optimization-schedule.png" alt="24-Hour Schedule" width="200"/>
-  <img src="images/app-optimization-plan.png" alt="Action Plan" width="200"/>
+  <img src="images/app-optimization.png" alt="Smart Optimization summary — current & next action" width="200"/>
+  <img src="images/app-action-plan.png" alt="24-hour LP action plan" width="200"/>
+  <img src="images/app-price-chart.png" alt="TOU schedule and 48-period price forecast" width="200"/>
 </p>
