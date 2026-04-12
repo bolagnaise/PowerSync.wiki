@@ -38,6 +38,7 @@ If scipy is unavailable, a **greedy fallback** optimizer runs instead.
 | **EXPORT** | Force discharge battery to grid | Expensive export periods (evening peak) |
 | **IDLE** | Hold battery at current SOC (sets backup reserve) | Grid is cheaper than battery round-trip |
 | **SELF_CONSUMPTION** | Battery operates naturally | Solar hours, moderate prices |
+| **OFF_GRID** | Physically disconnect from grid (Tesla only) | Negative export prices — avoids paying to export |
 
 ## Features
 
@@ -50,6 +51,28 @@ If scipy is unavailable, a **greedy fallback** optimizer runs instead.
 | EV Load Awareness | Incorporates planned EV charging into the load forecast |
 | Daily Cost Tracking | Actual cost (midnight to now) + predicted cost (now to midnight) |
 | Zero Setup | Built-in — no external integrations or HACS repos needed |
+| Off-Grid Curtailment | Automatically islands the Powerwall during negative export prices (opt-in, Tesla only) |
+
+## Off-Grid Curtailment in the Optimizer (v2.12.0+)
+
+When enabled in Battery Setup > Local Control, the optimizer can physically disconnect the Powerwall from the grid during negative export price periods instead of just setting Tesla's export rule to "never". This is a stronger curtailment method — the grid contactor physically opens, guaranteeing zero export.
+
+The optimizer identifies eligible periods as a post-LP overlay: slots where the export price is below 1c/kWh AND the LP already chose SELF_CONSUMPTION or IDLE. Contiguous runs of 3+ eligible slots (15 minutes minimum) are marked as OFF_GRID to avoid rapid contactor cycling. A reconnect buffer is automatically inserted before any upcoming CHARGE window.
+
+**Requirements:**
+- Tesla Powerwall with completed gateway pairing
+- Off-grid curtailment enabled in Battery Setup > Local Control
+- Optimizer enabled
+
+**Safety gates** (from the curtailment fallback):
+- SOC floor (default 40%) — won't go off-grid below this level
+- Daily duration cap (default 6 hours)
+
+When the optimizer is enabled and owns off-grid decisions, the independent price-check curtailment loop is bypassed to prevent conflicts. If the optimizer is disabled (monitoring mode), the independent loop still works.
+
+Solar continues producing while off-grid — it charges the battery and powers the home. The battery is the sole backup when solar is insufficient, which is why the SOC floor is important.
+
+---
 
 ## Confidence Decay (Dynamic Pricing Only)
 
