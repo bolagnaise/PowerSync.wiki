@@ -146,13 +146,20 @@ Direct off-grid and reconnect control for Tesla Powerwall from the PowerSync mob
 
 ### How It Works
 
-PowerSync registers an RSA key with your Powerwall gateway through Tesla's Fleet API (the same pairing process used for local monitoring). Once paired, it sends RSA-signed commands through the cloud that physically open or close the grid contactor.
+- **Powerwall 3**: PowerSync registers an RSA key with your gateway through Tesla's Fleet API (the same pairing process used for local monitoring). Once paired, it sends RSA-signed commands through the cloud that physically open or close the grid contactor.
+- **Powerwall 2**: Uses the local REST API (`/api/v2/islanding/mode`) directly — no RSA pairing required, just the gateway IP and customer password.
 
 ### Setup
 
+**Powerwall 3:**
 1. **Pair your Powerwall** — go to Settings > Battery Setup > Pair Gateway and complete the pairing process (requires physical access to toggle the DC isolator)
 2. **Off-grid controls** appear automatically in the Controls screen under "Local Grid Control"
-3. **Automations** can use the `powerwall_go_off_grid` and `powerwall_reconnect_grid` actions
+
+**Powerwall 2:**
+1. **Enter gateway IP** in Settings > Battery Setup > Gateway Connection
+2. **Off-grid controls** appear automatically — no pairing needed
+
+Both versions support the `powerwall_go_off_grid` and `powerwall_reconnect_grid` automation actions.
 
 ### Off-Grid Curtailment
 
@@ -175,9 +182,9 @@ Safety gates:
 ### Requirements
 
 - Tesla Powerwall 2 or 3
-- Completed gateway pairing (RSA key registered)
-- PowerSync proxy token or direct Fleet API token
-- Gateway reachable on LAN (PW2 uses local REST; PW3 uses signed cloud commands)
+- **PW3**: Completed gateway pairing (RSA key registered) + PowerSync proxy token or Fleet API token
+- **PW2**: Gateway IP and customer password (no pairing needed)
+- Gateway reachable on LAN
 
 ---
 
