@@ -140,6 +140,47 @@ During free electricity periods:
 
 ---
 
+## Powerwall 3 Off-Grid Control (v2.12.0+)
+
+Direct off-grid and reconnect control for Tesla Powerwall 3 from the PowerSync mobile app and automations. This is the first third-party implementation of PW3 islanding control — previously only available through the Tesla app.
+
+### How It Works
+
+PowerSync registers an RSA key with your Powerwall gateway through Tesla's Fleet API (the same pairing process used for local monitoring). Once paired, it sends RSA-signed commands through the cloud that physically open or close the grid contactor.
+
+### Setup
+
+1. **Pair your Powerwall** — go to Settings > Battery Setup > Pair Gateway and complete the pairing process (requires physical access to toggle the DC isolator)
+2. **Off-grid controls** appear automatically in the Controls screen under "Local Grid Control"
+3. **Automations** can use the `powerwall_go_off_grid` and `powerwall_reconnect_grid` actions
+
+### Off-Grid Curtailment
+
+When enabled, PowerSync can automatically take your Powerwall off-grid during negative price periods (negative export earnings or negative import prices) to avoid paying to export. This uses the same physical off-grid command as the Tesla app.
+
+Enable in Settings > Battery Setup > Local Control > Off-Grid Curtailment.
+
+Safety gates:
+- **Minimum SOC floor** — won't go off-grid below this battery level (default 20%)
+- **Daily duration cap** — limits total off-grid time per day (default 4 hours)
+- Automatic reconnection when prices recover
+
+### HA Services
+
+| Service | Description |
+|---------|-------------|
+| `power_sync.powerwall_go_off_grid` | Physically disconnect from grid |
+| `power_sync.powerwall_reconnect_grid` | Reconnect to grid |
+
+### Requirements
+
+- Tesla Powerwall 3 (PW2 uses the legacy REST endpoint)
+- Completed gateway pairing (RSA key registered)
+- PowerSync proxy token or direct Fleet API token
+- Gateway reachable on LAN (for local monitoring; off-grid commands go via cloud)
+
+---
+
 ## Demand Charge Tracking
 
 Monitor peak demand for capacity-based electricity plans.

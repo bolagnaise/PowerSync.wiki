@@ -24,6 +24,15 @@
 | `power_sync.set_grid_export` | Set grid export behaviour | `export` (everything, pv_only, never) |
 | `power_sync.set_grid_charging` | Enable/disable grid charging | `enabled` (true/false) |
 
+## Tesla Powerwall Local Control
+
+| Service | Description | Parameters |
+|---------|-------------|------------|
+| `power_sync.powerwall_go_off_grid` | Physically disconnect from grid (open contactor) | None |
+| `power_sync.powerwall_reconnect_grid` | Reconnect to grid (close contactor) | None |
+
+> Requires completed gateway pairing. Available for Powerwall 3 (uses signed cloud commands) and Powerwall 2 (uses local REST API).
+
 ## Sungrow Battery Control
 
 | Service | Description | Parameters |
