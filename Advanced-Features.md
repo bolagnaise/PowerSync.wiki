@@ -140,9 +140,9 @@ During free electricity periods:
 
 ---
 
-## Powerwall 3 Off-Grid Control (v2.12.0+)
+## Powerwall Off-Grid Control (v2.12.0+)
 
-Direct off-grid and reconnect control for Tesla Powerwall 3 from the PowerSync mobile app and automations. This is the first third-party implementation of PW3 islanding control — previously only available through the Tesla app.
+Direct off-grid and reconnect control for Tesla Powerwall from the PowerSync mobile app and automations. Supports both Powerwall 2 (local REST API) and Powerwall 3 (RSA-signed cloud commands) — PW3 islanding is the first known third-party implementation.
 
 ### How It Works
 
@@ -174,10 +174,10 @@ Safety gates:
 
 ### Requirements
 
-- Tesla Powerwall 3 (PW2 uses the legacy REST endpoint)
+- Tesla Powerwall 2 or 3
 - Completed gateway pairing (RSA key registered)
 - PowerSync proxy token or direct Fleet API token
-- Gateway reachable on LAN (for local monitoring; off-grid commands go via cloud)
+- Gateway reachable on LAN (PW2 uses local REST; PW3 uses signed cloud commands)
 
 ---
 
