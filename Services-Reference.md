@@ -13,9 +13,17 @@
 |---------|-------------|------------|
 | `power_sync.force_charge` | Force charge from grid | `duration_minutes` (required), `power_w` (optional) |
 | `power_sync.force_discharge` | Force discharge to grid | `duration_minutes` (required), `power_w` (optional) |
-| `power_sync.restore_normal` | Restore normal battery operation | None |
+| `power_sync.hold_battery_soc` | Hold battery at its current SoC (block charge + discharge) | `duration_minutes` (required) |
+| `power_sync.set_self_consumption` | Pure self-consumption mode (ignore TOU pricing) | None (persistent toggle) |
+| `power_sync.restore_normal` | Cancel any active force mode and return to autonomous operation | None |
 
-> **Brand coverage:** The generic `force_charge` / `force_discharge` / `restore_normal` services dispatch to the correct brand-specific handler automatically — Tesla, Sigenergy, Sungrow, FoxESS, GoodWe, and AlphaESS are all supported. Each call auto-releases after `duration_minutes` via a timer that schedules `restore_normal` on expiry.
+> **Brand coverage:** All five services dispatch to the correct brand-specific handler automatically — Tesla, Sigenergy, Sungrow, FoxESS, GoodWe, and AlphaESS are supported. `force_charge` / `force_discharge` / `hold_battery_soc` auto-release after `duration_minutes` via a timer that schedules `restore_normal` on expiry.
+>
+> **`hold_battery_soc` caveats:** Tesla and AlphaESS can't strictly lock the battery — the service call returns a `warning` field explaining that solar excess may still charge the battery. Sigenergy / Sungrow / FoxESS / GoodWe have native standby primitives and lock cleanly.
+>
+> **`restore_normal` per brand:** the service name describes *intent* ("go back to autonomous"), but implementation varies. Tesla also restores any saved TOU tariff + operation mode + backup reserve. Modbus brands (Sigenergy / Sungrow / FoxESS / GoodWe / AlphaESS) clear their respective forced-dispatch registers and return to self-consumption. Both paths end in the same user-visible state.
+>
+> **Manual vs optimizer state:** all force-mode services accept an internal `source` parameter. When the LP optimizer calls them (`source: "optimizer"`), the handler executes the hardware write but does NOT populate the user-facing state dicts, start a countdown timer, or emit mobile dispatcher events. Manual activity (mobile buttons, Developer Tools calls, automations) is the only thing that appears on the Controls screen countdown; optimizer activity is visible separately on the Smart Optimization screen.
 
 ## Tesla Powerwall Settings
 
