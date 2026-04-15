@@ -427,15 +427,16 @@ Single-phase and three-phase variants share the same register map.
 ### Quirks to be aware of
 
 - **Battery power sign** — AlphaESS reports `− = charge, + = discharge` in register `0x0126`, which already matches the PowerSync convention. No sign flip applied.
-- **SOC scale differs between read and write** — `0x0102` is 0.1 %/bit (so raw 955 = 95.5 %) but the dispatch target `0x0728` is 0.4 %/bit (so 100 % = raw 250). PowerSync handles this for you.
-- **Dispatch active power offset** — Register `0x0723` uses an offset of +32000. Charge values are `< 32000`, discharge values are `> 32000`, idle is exactly `32000`. Logged in debug mode for visibility.
-- **No auto-revert** — Once `0x0722 = 1` is written, the inverter stays in forced dispatch until explicitly released. PowerSync releases dispatch (`0x0722 = 0`) on integration unload and on every `restore_normal` call, so the battery never stays locked after an HA restart.
+- **SOC scale differs between read and write** — read register `0x0102` is 0.1 %/bit (raw 955 = 95.5 %) but the dispatch cutoff SOC at `0x0886` is percent × 2.5 (100 % → raw 250). PowerSync handles this internally.
+- **Dispatch active power uses a +32000 offset** — register `0x0881` is written as `raw = 32000 + (watts × multiplier)`, where multiplier = −1 for charge and +1 for discharge. For example 5 kW charge writes 27000, 5 kW discharge writes 37000. Taken directly from the Alpha2MQTT reference implementation (Note29 in the PDF is misleading on this point).
+- **Write order matters** — the sequence is start → power → time → SOC → **mode LAST**. Writing the mode register (`0x0885 = 2`) last is what commits the configuration; any other ordering leaves the inverter in a partial state that halts motion but refuses to execute the commanded direction.
+- **Auto-timeout** — the Dispatch Time register (`0x0887`, seconds) drops the inverter back to autonomous mode when it elapses, so unattended sessions never run away. PowerSync also writes `Para1 = 0` on integration unload as a belt-and-braces release.
 - **Single connection limit** — AlphaESS firmware allows only one active Modbus TCP session. Don't run `alphaess_modbus` or `Alpha2MQTT` in parallel on the same inverter.
 - **Flash wear** — System-config registers (`0x0800`+) live in flash; PowerSync reads them once at startup and only writes `0x0800` (export limit) when curtailment state actually changes, to protect flash lifetime.
 
 ### Status
 
-AlphaESS support was introduced in PowerSync 2.12.47 and is currently **experimental** — the integration is validated against the official AlphaESS register map but two Modbus enum fields (`Note5` inverter work mode, `Note7` dispatch mode) are still being mapped against live hardware. Please report deltas in [Discord](https://discord.gg/eaWDWxEWE3) or [GitHub issue #39](https://github.com/bolagnaise/PowerSync/issues/39).
+AlphaESS support was introduced in PowerSync 2.12.47 and validated end-to-end against a live SMILE system in 2.12.57. The dispatch encoding (register `0x0881` with +32000 offset, mode-register-last write ordering) matches the [Alpha2MQTT](https://github.com/dxoverdy/Alpha2MQTT) reference implementation. Report any issues in [Discord](https://discord.gg/eaWDWxEWE3) or on [GitHub](https://github.com/bolagnaise/PowerSync/issues).
 
 ---
 
