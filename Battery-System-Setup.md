@@ -382,6 +382,63 @@ Support for Solax hybrid inverters via Modbus TCP or HA entity fallback. Covers 
 
 ---
 
+## AlphaESS
+
+Support for AlphaESS SMILE and Storion hybrid inverter-battery systems via Modbus TCP, with optional Cloud API fallback when Modbus is unreachable. Implemented against the official AlphaESS Modbus parameter address table.
+
+### Supported Models
+
+- SMILE5, SMILE-Hi5, SMILE-Hi10 (residential)
+- SMILE-B3, SMILE-T10, SMILE-G3
+- Storion-T30
+
+Single-phase and three-phase variants share the same register map.
+
+### Prerequisites
+
+- **Ethernet cable** between your AlphaESS inverter and your LAN. Wi-Fi-only setups work via Ethernet-port repeaters but the inverter accepts **only one** active Modbus TCP session.
+- **Modbus TCP enabled** on the inverter (usually default; check with your installer if unsure).
+- Optional: an AlphaESS Open API App ID + App Secret from [open.alphaess.com](https://open.alphaess.com) for cloud fallback.
+
+### Connection
+
+| Parameter | Value |
+|-----------|-------|
+| **Protocol** | Modbus TCP |
+| **Port** | 502 |
+| **Slave ID** | **85 (0x55)** — AlphaESS factory default. **Not 1 or 247** like other brands. |
+| **Timeout** | 10 s |
+
+### Features
+
+- **LP-driven dispatch** — PowerSync's built-in optimizer writes the dispatch block (registers `0x0722`–`0x0728`) every 5 minutes to schedule charge / discharge against price forecasts.
+- **Force charge / discharge / release** — Standard `power_sync.force_charge` / `force_discharge` / `restore_normal` HA services work for AlphaESS. Force-mode auto-restore timers apply as with every other brand.
+- **DC Solar Curtailment** — When feed-in price drops below 1 c/kWh, PowerSync writes `0x0800 = 0` (0 % MAX feed-into-grid) to block grid export. Solar keeps powering the house and charging the battery.
+- **Battery Health** — SOC (`0x0102`), SOH (`0x011B`), rated capacity (`0x0119`), and BMS charge/discharge current limits are exposed as sensors.
+- **Cloud Fallback** — If Modbus goes unreachable, the coordinator polls `openapi.alphaess.com` (SHA-512 signature auth) for telemetry. Control via cloud is schedule-based and coarser than Modbus.
+
+### AlphaESS Configuration
+
+1. Select **AlphaESS** as your battery system during PowerSync setup.
+2. Enter the inverter's **host / IP**, **port** (default 502), and **slave ID** (default 85). The setup flow reads the battery SOC register as a connection probe before accepting the entry.
+3. Optionally configure **export safety cap (kW)** to limit grid export during force-discharge operations.
+4. On the next step, optionally enter **Open API App ID + App Secret + serial number** for cloud fallback. Leave blank to use Modbus only — cloud is not required.
+
+### Quirks to be aware of
+
+- **Battery power sign** — AlphaESS reports `− = charge, + = discharge` in register `0x0126`, which already matches the PowerSync convention. No sign flip applied.
+- **SOC scale differs between read and write** — `0x0102` is 0.1 %/bit (so raw 955 = 95.5 %) but the dispatch target `0x0728` is 0.4 %/bit (so 100 % = raw 250). PowerSync handles this for you.
+- **Dispatch active power offset** — Register `0x0723` uses an offset of +32000. Charge values are `< 32000`, discharge values are `> 32000`, idle is exactly `32000`. Logged in debug mode for visibility.
+- **No auto-revert** — Once `0x0722 = 1` is written, the inverter stays in forced dispatch until explicitly released. PowerSync releases dispatch (`0x0722 = 0`) on integration unload and on every `restore_normal` call, so the battery never stays locked after an HA restart.
+- **Single connection limit** — AlphaESS firmware allows only one active Modbus TCP session. Don't run `alphaess_modbus` or `Alpha2MQTT` in parallel on the same inverter.
+- **Flash wear** — System-config registers (`0x0800`+) live in flash; PowerSync reads them once at startup and only writes `0x0800` (export limit) when curtailment state actually changes, to protect flash lifetime.
+
+### Status
+
+AlphaESS support was introduced in PowerSync 2.12.47 and is currently **experimental** — the integration is validated against the official AlphaESS register map but two Modbus enum fields (`Note5` inverter work mode, `Note7` dispatch mode) are still being mapped against live hardware. Please report deltas in [Discord](https://discord.gg/eaWDWxEWE3) or [GitHub issue #39](https://github.com/bolagnaise/PowerSync/issues/39).
+
+---
+
 ### Sungrow with Globird VPP
 
 Globird's VPP program pays premium rates during AEMO price spikes ($3000/MWh or above). PowerSync can automatically participate:

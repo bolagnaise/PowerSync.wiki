@@ -11,9 +11,11 @@
 
 | Service | Description | Parameters |
 |---------|-------------|------------|
-| `power_sync.force_charge` | Force charge from grid | `duration_minutes` (required) |
-| `power_sync.force_discharge` | Force discharge to grid | `duration_minutes` (required) |
+| `power_sync.force_charge` | Force charge from grid | `duration_minutes` (required), `power_w` (optional) |
+| `power_sync.force_discharge` | Force discharge to grid | `duration_minutes` (required), `power_w` (optional) |
 | `power_sync.restore_normal` | Restore normal battery operation | None |
+
+> **Brand coverage:** The generic `force_charge` / `force_discharge` / `restore_normal` services dispatch to the correct brand-specific handler automatically — Tesla, Sigenergy, Sungrow, FoxESS, GoodWe, and AlphaESS are all supported. Each call auto-releases after `duration_minutes` via a timer that schedules `restore_normal` on expiry.
 
 ## Tesla Powerwall Settings
 
@@ -88,4 +90,4 @@ These can be used in automations — for example, disable the optimizer during a
 | Service | Description | Parameters |
 |---------|-------------|------------|
 | `power_sync.get_calendar_history` | Get energy history (for mobile app) | `start_date`, `end_date` |
-| `power_sync.sync_battery_health` | Sync battery health data (Tesla TEDAPI / blueprint). Not needed for Sungrow, Sigenergy, or GoodWe — SOH is read automatically. | None |
+| `power_sync.sync_battery_health` | Sync battery health data (Tesla TEDAPI / blueprint). Not needed for Sungrow, Sigenergy, GoodWe, or AlphaESS — SOH is read automatically. | None |
