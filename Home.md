@@ -17,6 +17,7 @@ Welcome to the PowerSync wiki. This is the detailed reference for setting up and
 - [Smart Optimization](Smart-Optimization)
 - [EV Smart Charging](EV-Smart-Charging)
 - [Advanced Features](Advanced-Features)
+- [AC-Coupled Inverter Curtailment](AC-Inverter-Curtailment)
 
 ## Reference
 
@@ -36,7 +37,7 @@ New to PowerSync? Try **Demo Mode** in the mobile app to explore the interface w
 <p align="center">
   <img src="images/app-hero.png" alt="Dashboard — live energy flow" width="200"/>
   <img src="images/app-optimization.png" alt="Smart Optimization summary" width="200"/>
-  <img src="images/app-action-plan.png" alt="24-hour LP action plan" width="200"/>
+  <img src="images/app-action-plan.png" alt="24-hour action plan" width="200"/>
 </p>
 
 ## License

@@ -1,6 +1,6 @@
 # Dashboard Setup
 
-PowerSync includes an **auto-generated Lovelace dashboard** that adapts to your configuration. The dashboard uses a strategy pattern — it checks which entities exist at render time and only builds cards for features you have set up.
+PowerSync includes an **auto-generated Lovelace dashboard** that adapts to your configuration. The dashboard checks which entities exist and only builds cards for features you have set up.
 
 ## Required HACS Frontend Cards
 
@@ -26,7 +26,7 @@ If the tesla-style card is not installed, the dashboard falls back to `power-flo
 
 The dashboard is auto-created when PowerSync loads. It appears in your sidebar as **PowerSync**.
 
-**No manual YAML configuration is required.** The dashboard strategy JS is registered automatically and builds all cards dynamically based on your configured entities.
+**No manual YAML configuration is required.** All cards are built dynamically based on your configured entities.
 
 If you don't see it:
 1. Ensure the required HACS cards above are installed
@@ -37,15 +37,15 @@ If you don't see it:
 
 The dashboard includes up to 16 sections, each shown only when the relevant entities exist:
 
-| Section | Gate Entity / Condition |
-|---------|----------------------|
+| Section | When It Appears |
+|---------|-----------------|
 | Price Gauges | Price sensors exist |
 | Battery Controls | Battery system configured |
 | Smart Optimizer | Optimizer enabled |
 | Power Flow | Core power sensors |
 | Price Chart | Dynamic pricing provider |
 | TOU Schedule | TOU tariff synced |
-| LP Forecast Summary | LP optimizer active |
+| LP Forecast Summary | Smart Optimizer active |
 | LP Solar/Load Chart | Forecast sensors exist |
 | LP Price Chart | Price forecast sensors exist |
 | Solar Curtailment | Curtailment configured |
@@ -58,15 +58,15 @@ The dashboard includes up to 16 sections, each shown only when the relevant enti
 
 ## Duration Selectors
 
-The Force Charge and Force Discharge duration selectors (`select.power_sync_force_charge_duration` and `select.power_sync_force_discharge_duration`) are created automatically by the integration. No manual helper setup is required.
+The Force Charge and Force Discharge duration selectors are created automatically by the integration. No manual helper setup is required.
 
 ## Battery Health
 
 The Battery Health sensor (`sensor.power_sync_battery_health`) shows your battery's state of health as a percentage. How it gets populated depends on your battery system:
 
-- **Sungrow, Sigenergy, GoodWe** — SOH is read automatically from the inverter. No setup required, it just works.
+- **Sungrow, Sigenergy, GoodWe** — State of health is read automatically from the inverter. No setup required.
 - **Tesla** — Use either the mobile app TEDAPI scan or the capacity sensor blueprint below.
-- **FoxESS** — No SOH register is available, so the sensor shows "Unknown".
+- **FoxESS** — Not available; the sensor shows "Unknown".
 
 See [Sensors](Sensors#battery-health) for full details.
 
@@ -74,9 +74,9 @@ See [Sensors](Sensors#battery-health) for full details.
 
 ### Battery Health from Capacity Sensor (Tesla)
 
-If your battery system exposes a capacity sensor (e.g. Tesla Powerwall), you can use this blueprint to sync battery health data into PowerSync. It reads the current capacity, calculates degradation against the manufacturer spec, and calls `power_sync.sync_battery_health` every 6 hours.
+If your Tesla Powerwall exposes a capacity sensor, you can use this blueprint to sync battery health data into PowerSync. It reads the current capacity, calculates degradation against the manufacturer spec, and calls `power_sync.sync_battery_health` every 6 hours.
 
-> **Note:** Sungrow, Sigenergy, and GoodWe users don't need this blueprint — SOH is read directly from the inverter.
+> **Note:** Sungrow, Sigenergy, and GoodWe users don't need this blueprint — state of health is read directly from the inverter.
 
 **Import:**
 

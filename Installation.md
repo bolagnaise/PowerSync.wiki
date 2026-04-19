@@ -4,7 +4,7 @@
 
 - Home Assistant installed and running
 - [HACS](https://hacs.xyz/) (Home Assistant Community Store) installed
-- A supported battery system with network/API access
+- A supported battery system with network access
 - Electricity provider API credentials if required (see [Electricity Providers](Electricity-Providers))
 
 ## Install via HACS
@@ -36,12 +36,12 @@
 
 ## Verify Setup
 
-Check that sensors appear after setup:
+After setup, go to **Settings > Devices & Services > PowerSync**. You should see your battery and energy sensors listed under the integration. Key sensors to check:
 
-- `sensor.current_electricity_price`
-- `sensor.solar_power`
-- `sensor.grid_power`
-- `sensor.battery_power`
-- `sensor.home_load`
-- `sensor.battery_level`
-- `switch.auto_sync_tou_schedule`
+- `sensor.power_sync_solar_power`
+- `sensor.power_sync_grid_power`
+- `sensor.power_sync_battery_power`
+- `sensor.power_sync_home_load`
+- `sensor.power_sync_battery_level`
+
+If sensors are missing, check **Settings > System > Logs** for errors from `custom_components.power_sync`.

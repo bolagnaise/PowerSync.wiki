@@ -26,49 +26,37 @@ Dynamic pricing with 5-minute and 30-minute resolution. Current prices update ev
 
 ### Amber Forecast Type
 
-Amber provides three price forecasts for each interval. PowerSync uses this to build the TOU tariff that gets uploaded to your battery system and fed into the LP optimizer.
+Amber provides three price forecasts for each interval. PowerSync uses these to build the time-of-use schedule that gets sent to your battery and to plan the optimization schedule.
 
-| Setting | Amber API Field | Description | Effect on Optimizer |
-|---------|----------------|-------------|---------------------|
-| **Predicted** (Default) | `advancedPrice.predicted` | Amber's best estimate of the actual price | Balanced — charges and exports based on most likely prices |
-| **Low** | `advancedPrice.low` | Lower bound (P10) — prices expected to be low | Optimizer sees cheap future prices → current prices look relatively better → more willing to export now, less eager to charge |
-| **High** | `advancedPrice.high` | Upper bound (P90) — prices expected to be high | Optimizer sees expensive future prices → holds charge for anticipated peaks → more conservative with exports, more eager to charge at current prices |
-
-**How it works:**
-
-Amber's API returns an `advancedPrice` object for each forecast interval with three values:
-- `predicted` — Amber's central forecast
-- `low` — lower bound (P10 estimate)
-- `high` — upper bound (P90 estimate)
-
-The forecast type setting determines which value PowerSync uses when:
-- Building the TOU tariff schedule sent to your battery system (Tesla, Sigenergy, FoxESS, GoodWe, Sungrow)
-- Feeding prices into the LP optimizer for charge/discharge scheduling
-- Calculating cost projections and savings estimates
+| Setting | Description | Effect on Optimizer |
+|---------|-------------|---------------------|
+| **Predicted** (Default) | Amber's best estimate of the actual price | Balanced — charges and exports based on most likely prices |
+| **Low** | Lower bound estimate — prices expected to be low | Optimizer sees cheap future prices → more willing to export now, less eager to charge |
+| **High** | Upper bound estimate — prices expected to be high | Optimizer sees expensive future prices → holds charge for anticipated peaks |
 
 **When to change it:**
 
-- If the optimizer is **not exporting during peaks** (holding battery when it should sell), try **Low** — it sees lower future prices, making current peak prices look better by comparison, encouraging export now
-- If the optimizer is **exporting too early** (selling before peak arrives), try **High** — it sees higher future prices, so it holds charge expecting even better prices later
-- If you're happy with the optimizer's decisions, leave it on **Predicted**
+- If the optimizer is **not exporting during peaks** (holding battery when it should sell), try **Low** — it sees lower future prices, making current peak prices look better by comparison
+- If the optimizer is **exporting too early** (selling before peak arrives), try **High** — it holds charge expecting even better prices later
+- If you're happy with how the optimizer behaves, leave it on **Predicted**
 
 Configure in: **Settings > Electricity Provider > Amber > Amber Forecast Type**
 
 ### Switching Forecast Type via Automations
 
-You can use PowerSync automations to switch the Amber forecast type automatically based on time of day. This is useful for adapting your strategy to different conditions:
+You can use PowerSync automations to switch the Amber forecast type automatically based on time of day.
 
 **Example: Hold charge during solar, export aggressively at peak**
 
 Create two automations in the mobile app:
 
 1. **Morning switch to High** — Trigger: Time 7:00 AM → Action: Set Amber Forecast Type → High
-   - During solar hours, the optimizer sees future peak prices as high, so it holds battery charge from solar rather than exporting at low midday prices. This builds up stored energy for the evening peak.
+   - During solar hours, the optimizer expects high future prices and holds battery charge from solar rather than exporting at low midday prices.
 
 2. **Afternoon switch to Low** — Trigger: Time 3:00 PM → Action: Set Amber Forecast Type → Low
-   - Before evening peak, the optimizer now sees future prices as low, making the current peak prices look relatively more attractive. This encourages the optimizer to export stored energy now rather than holding for later.
+   - Before evening peak, the optimizer now sees future prices as low, making the current peak look relatively more attractive — encouraging export now.
 
-The forecast type change takes effect immediately — PowerSync triggers a TOU sync after updating the setting, so your battery system receives the new pricing within seconds.
+The forecast type change takes effect immediately. PowerSync triggers a schedule sync after updating the setting, so your battery receives the new pricing within seconds.
 
 Action: **Automations > Add Action > Amber Forecast Type** → select Predicted, Low, or High
 
@@ -76,7 +64,7 @@ Action: **Automations > Add Action > Amber Forecast Type** → select Predicted,
 
 ## Localvolts (Australia)
 
-Real-time wholesale pricing with native 5-minute NEM interval resolution. Localvolts provides marginal import and export prices (`costsFlexUp` / `earningsFlexUp`) with up to 24 hours of forward forecast data.
+Real-time wholesale pricing with native 5-minute resolution. Localvolts provides marginal import and export prices with up to 24 hours of forward forecast data.
 
 **Setup:**
 1. Obtain your **API Key** and **Partner ID** from Localvolts
@@ -95,33 +83,27 @@ Real-time wholesale pricing with native 5-minute NEM interval resolution. Localv
 ### How It Works
 
 - Prices are fetched every 5 minutes from the Localvolts API
-- Import prices come from the `costsFlexUp` field (c/kWh)
-- Export prices come from the `earningsFlexUp` field (c/kWh)
-- Data is converted to Amber-compatible format internally, so all features work seamlessly:
-  - Smart Optimization (LP optimizer) with native 5-min resolution
-  - TOU tariff sync to Tesla/Sigenergy/FoxESS/GoodWe/Sungrow
-  - Battery export curtailment at negative prices
-  - Export boost and chip mode
-- Forward forecast is limited to ~24 hours (the LP optimizer pads beyond this with the last known price)
+- All features work seamlessly: Smart Optimization, TOU sync to Tesla/Sigenergy/FoxESS/GoodWe/Sungrow, curtailment at negative prices, export boost, and chip mode
+- Forward forecast is limited to ~24 hours (the optimizer pads beyond this with the last known price)
 - AEMO spike detection can be configured independently for price spike exports
 
 ### Notes
 
-- Localvolts does not provide Amber's `spikeStatus` field. If you want automatic battery discharge during NEM price spikes, enable the **AEMO Spike Detection** feature separately.
-- `'N/A'` values in the API response (e.g. when no imports/exports in a forecast period) are treated as 0.0 c/kWh.
+- Localvolts does not include Amber's spike status field. To get automatic battery discharge during NEM price spikes, enable **AEMO Spike Detection** separately.
+- If no import or export activity occurred in a forecast period, the price is treated as 0.0 c/kWh.
 
 ---
 
 ## Flow Power / AEMO (Australia)
 
-Uses AEMO wholesale pricing directly — no API token required. Prices update every 5 minutes from the AEMO NEM dispatch feed. You can optionally provide an Amber API token as an alternative price source.
+Uses AEMO wholesale pricing directly — no API token required. Prices update every 5 minutes from the AEMO dispatch feed. You can optionally provide an Amber API token as an alternative price source.
 
 ### Price Sources
 
 | Source | Description |
 |--------|-------------|
-| **AEMO Direct** (default) | Fetches wholesale prices directly from AEMO NEMWeb. No API key needed. |
-| **Amber API** | Uses your Amber Electric API token for pricing data. Useful if you also have an Amber account. |
+| **AEMO Direct** (default) | Fetches wholesale prices directly from AEMO. No API key needed. |
+| **Amber API** | Uses your Amber Electric API token for pricing data. |
 
 ### Supported Regions
 
@@ -142,50 +124,28 @@ PEA adjusts your rate based on when you consume relative to wholesale prices:
 - **Average wholesale** → PEA near zero → you pay roughly the base rate
 - **Expensive wholesale** (e.g. evening peak) → positive PEA → you pay more than the base rate
 
-#### V2 Formula (with Network Tariff)
+#### With Network Tariff (recommended)
 
-When a network tariff is configured (recommended), the full PEA formula accounts for GST and network charges:
+When a network tariff is configured, PowerSync calculates PEA accurately using the current wholesale price, your network's time-of-use charge, the 30-day wholesale average (TWAP), and the 1.7 c/kWh benchmark adjustment (BPEA) — all including GST. This matches how Flow Power calculates your actual bill.
 
-```
-PEA = GST × Spot + Tariff - GST × TWAP - AvgDailyTariff - BPEA
-Final Rate = Base Rate + PEA
-```
+#### Without Network Tariff
 
-Where:
-- **GST** = 1.1 (10%)
-- **Spot** = Current wholesale price (c/kWh) from AEMO or Amber
-- **Tariff** = Current period's network charge from your DNSP (c/kWh)
-- **TWAP** = 30-day Time Weighted Average Price (c/kWh)
-- **AvgDailyTariff** = 24-hour average network tariff (c/kWh)
-- **BPEA** = Benchmark Performance Efficiency Adjustment (1.7 c/kWh)
+If no network tariff is configured, PowerSync uses a simplified version based only on the wholesale price, TWAP, and BPEA. Less accurate but still gives the optimizer a useful price signal.
 
-#### V1 Legacy Formula (without Network Tariff)
+#### TWAP
 
-If no network tariff is configured, the simpler legacy formula is used:
-
-```
-PEA = Spot - TWAP - BPEA
-Final Rate = Base Rate + PEA
-```
-
-#### TWAP Tracking
-
-PowerSync calculates the TWAP dynamically from actual wholesale prices using a rolling 30-day window. Samples are recorded every 4 minutes (with deduplication) and persisted to storage so the history survives HA restarts.
-
-On a fresh install, TWAP falls back to 8.0 c/kWh until enough data is collected (~1 hour / 12 samples). You can also set a manual TWAP override in the options flow if you know your current TWAP from your Flow Power bill.
+PowerSync tracks the 30-day time-weighted average wholesale price automatically. On a fresh install it uses 8.0 c/kWh as a starting estimate until enough data is collected (about an hour). If you know your current TWAP from your Flow Power bill, you can set it manually in the options flow to skip the warmup period.
 
 ### Export Pricing (Happy Hour)
 
-Flow Power pays a fixed export rate during **Happy Hour** (5:30pm - 7:30pm daily). Outside Happy Hour, export is valued at 0 c/kWh.
-
-The optimizer uses these rates automatically — it will prefer to export battery power during the Happy Hour window and avoid exporting at other times.
+Flow Power pays a fixed export rate during **Happy Hour** (5:30pm - 7:30pm daily). Outside Happy Hour, export is valued at 0 c/kWh. The optimizer uses these rates automatically.
 
 ### Network Tariff Configuration
 
-PowerSync can look up your DNSP network tariff rates automatically using the `aemo_to_tariff` library. This is used for:
+PowerSync can look up your network tariff rates automatically. This is used for:
 - The v2 PEA formula (more accurate pricing)
-- The Network Tariff sensor (shows current TOU network charge)
-- The Amber Comparison sensor (see below)
+- The Network Tariff sensor (shows current time-of-use network charge)
+- The Amber Comparison sensor
 
 During setup, select your DNSP (Distribution Network Service Provider) and tariff code:
 
@@ -197,13 +157,13 @@ During setup, select your DNSP (Distribution Network Service Provider) and tarif
 | VIC1 | Powercor, CitiPower, AusNet, Jemena, United |
 | TAS1 | TasNetworks |
 
-If your tariff isn't available in the library, you can enter manual rates (flat or TOU) with peak/shoulder/off-peak periods and other fees.
+If your tariff isn't available, you can enter manual rates (flat or time-of-use) with peak/shoulder/off-peak periods and other fees.
 
 ### Portal Integration (Optional)
 
 Connect your Flow Power kWatch portal account to get actual billing metrics directly from Flow Power. This requires your portal email, password, and SMS MFA verification.
 
-Once connected, PowerSync creates sensors for your actual account PEA, LWAP, TWAP, demand, and DLF — updated every 30 minutes from the portal.
+Once connected, PowerSync creates sensors for your actual account PEA, LWAP, TWAP, demand, and DLF — updated every 30 minutes.
 
 **Setup:**
 1. In PowerSync options, select **Connect Flow Power Portal**
@@ -211,17 +171,11 @@ Once connected, PowerSync creates sensors for your actual account PEA, LWAP, TWA
 3. Enter the SMS MFA code sent to your phone
 4. Portal data will appear as sensors within a few minutes
 
-Portal sessions are persisted across HA restarts. If the session expires, you'll need to re-authenticate via the options flow.
+Portal sessions persist across HA restarts. If the session expires, re-authenticate via the options flow.
 
 ### Amber Comparison Sensor
 
-When network tariff is configured, PowerSync creates an Amber Comparison sensor that shows what you would be paying on Amber Electric for the same wholesale price:
-
-```
-Amber Equivalent = GST × Spot + Tariff + Markup
-```
-
-The default markup varies by region (NSW: 4.2c, QLD: 4.0c, SA: 4.2c, VIC: 4.0c) and can be customised in the options flow.
+When network tariff is configured, PowerSync creates an Amber Comparison sensor showing what you would pay on Amber Electric for the same wholesale price. The default markup varies by region (NSW: 4.2c, QLD: 4.0c, SA: 4.2c, VIC: 4.0c) and can be customised in the options flow.
 
 ### Configuration Options
 
@@ -246,10 +200,8 @@ The default markup varies by region (NSW: 4.2c, QLD: 4.0c, SA: 4.2c, VIC: 4.0c) 
 | **Flow Power Import Price** | $/kWh | Current import rate (Base Rate + PEA) |
 | **Flow Power Export Price** | $/kWh | Export rate — Happy Hour rate or 0 |
 | **Flow Power TWAP 30-Day Average** | c/kWh | Rolling 30-day wholesale average |
-| **Flow Power Network Tariff** | c/kWh | Current TOU network charge (v2 only) |
+| **Flow Power Network Tariff** | c/kWh | Current time-of-use network charge (v2 only) |
 | **Flow Power Amber Comparison** | $/kWh | Equivalent Amber Electric price (v2 only) |
-
-The TWAP sensor includes attributes: `days_of_data`, `sample_count`, `using_fallback`, and `twap_dollars`.
 
 #### Portal Account Sensors (Optional)
 
@@ -285,8 +237,6 @@ Static pricing with AEMO spike detection for VPP participation. No API token req
 ## New Zealand TOU
 
 Static time-of-use pricing for NZ electricity retailers. No API token required — rates are entered during setup from your plan details. All rates in NZD cents per kWh.
-
-NZ TOU pricing follows the Electricity Authority's mandated TOU structure: 3-tier pricing (Peak, Shoulder, Off-Peak) with weekday-only peaks and weekends typically off-peak or shoulder.
 
 ### Supported Retailers
 
@@ -333,8 +283,8 @@ Standard NZ TOU periods (used by most retailers):
 
 ### How It Works
 
-- Rates are stored as a TOU tariff schedule — the same format used by all other providers
-- The **LP optimizer** uses your TOU rates to calculate optimal charge/discharge schedules, with weekday-only peaks handled automatically
+- Rates are stored as a time-of-use tariff schedule
+- The **Smart Optimizer** uses your TOU rates to calculate optimal charge/discharge schedules, with weekday-only peaks handled automatically
 - If you have a Tesla Powerwall, the TOU schedule is synced to the Powerwall for native tariff-aware behaviour
 - Rates can be updated anytime via the integration options flow (Settings > Devices & Services > PowerSync > Configure)
 
@@ -384,20 +334,16 @@ Hourly day-ahead electricity pricing for European markets. Uses the free [EPEX P
 ### How It Works
 
 - Prices are fetched every 30 minutes from the EPEX Predictor API
-- The API applies surcharges and tax server-side, so returned prices are the final consumer price
-- Hourly intervals are automatically expanded to 5-minute resolution for the LP optimizer
-- Data is converted to the standard internal format, so all features work seamlessly:
-  - Smart Optimization (LP optimizer) with full 24-48 hour forecast
-  - TOU tariff sync to Tesla/Sigenergy/FoxESS/GoodWe/Sungrow
-  - Battery export curtailment at negative prices
-  - Export boost and chip mode
+- Surcharges and tax are included in the returned prices — no manual calculation needed
+- Hourly intervals are automatically expanded to 5-minute resolution for the optimizer
+- All features work seamlessly: Smart Optimization, TOU sync, curtailment at negative prices, export boost, chip mode
 
 ### Notes
 
 - Day-ahead prices are typically published around 12:00-13:00 CET for the following day
-- The API includes both known (published) and predicted prices — predictions are updated as new data becomes available
+- The API includes both published and predicted prices — predictions update as new data becomes available
 - If you have a fixed feed-in tariff from your energy supplier, enter it as the **Fixed Export Rate** so the optimizer accurately values exports
-- All prices are in **euro cents per kWh** (ct/kWh), which maps directly to the internal pricing format
+- All prices are in **euro cents per kWh** (ct/kWh)
 - This provider does not include AEMO spike detection (that is an Australian NEM feature)
 
 ---
@@ -418,13 +364,13 @@ Full support for UK users with Octopus Energy dynamic tariffs.
 | **Octopus Tracker** | Daily wholesale price tracking |
 
 ### Features
-- Half-hourly pricing (same 30-minute resolution as Amber)
+- Half-hourly pricing
 - Automatic TOU sync to all supported battery systems
 - Regional pricing via GSP (Grid Supply Point) selection
 - Negative price handling
 - Export rates: auto-discovered from your Octopus account, or uses Outgoing Octopus as default
 - **BottlecapDave integration bridge (v2.4.1+):** When [HomeAssistant-OctopusEnergy](https://github.com/BottlecapDave/HomeAssistant-OctopusEnergy) is installed, PowerSync reads rates directly from it — avoiding double API calls and getting your actual export tariff automatically
-- **Saving Sessions auto-join (v2.4.6+):** Works with both Direct API mode and BottlecapDave's integration. When using Dave's integration, PowerSync calls his `join_octoplus_saving_session_event` service automatically
+- **Saving Sessions auto-join (v2.4.6+):** Works with both Direct API mode and BottlecapDave's integration
 
 ### Configuration
 1. Select **Octopus Energy (UK)** as your electricity provider

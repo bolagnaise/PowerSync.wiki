@@ -1,37 +1,14 @@
 # EV Smart Charging
 
-PowerSync coordinates EV charging alongside battery optimization using dynamic power sharing. The EV charging plan is fed into the battery optimizer's load forecast so both systems plan around each other.
+PowerSync coordinates EV charging alongside battery optimization. The EV charging plan is included in the battery optimizer's schedule so both systems plan around each other — the EV won't compete with the battery for grid import at the worst time.
 
 ## How It Works
 
-The EV coordinator calculates available power for charging based on:
-1. Grid capacity limit
-2. Current battery charging power
-3. Solar surplus (production minus home load minus battery absorption)
+PowerSync shares your available grid capacity between the battery and the EV. When the battery is charging hard overnight, the EV gets what's left over. As the battery tapers off, more power flows to the EV automatically.
 
-The planned EV charging windows are overlaid onto the optimizer's load forecast, so the LP solver sees the expected EV load and adjusts battery scheduling accordingly.
+During the day, excess solar that can't go into the battery or power the house gets directed to the EV first before being exported.
 
-```
-Example: 2am cheap period, 7kW grid capacity
-
-Battery schedule: Charge at 5kW
-Available for EV: 7kW - 5kW = 2kW
-EV charging amps: 2000W / 240V = 8A
-
-If battery reduces to 3kW:
-Available for EV: 7kW - 3kW = 4kW
-EV charging amps: 4000W / 240V = 16A
-```
-
-During solar surplus:
-```
-Solar production: 8kW
-Home load: 2kW
-Battery charging: 4kW
-Excess solar: 8kW - 2kW - 4kW = 2kW
-Grid capacity still available: 7kW
-Total for EV: 2kW + 7kW = 9kW (capped at charger max)
-```
+Both the battery and EV plans update every 5 minutes.
 
 ## Charging Modes
 
@@ -48,19 +25,17 @@ Total for EV: 2kW + 7kW = 9kW (capped at charger max)
 
 | Charger Type | Control Method | Notes |
 |--------------|----------------|-------|
-| **Tesla Wall Connector** | Tesla BLE integration | Requires [Tesla BLE](https://github.com/tesla-local-control/tesla_ble_mqtt_docker) |
-| **OCPP Chargers** | OCPP HA integration | Via `ocpp.set_charge_rate`, `ocpp.start_transaction`, `ocpp.stop_transaction` |
-| **Wallbox** | Wallbox HA integration | Via `wallbox.set_charging_current` service |
-| **Easee** | Easee HA integration | Via `easee.set_charger_dynamic_limit` service |
-| **Generic** | Switch + Number entity | Any charger with on/off switch and amps control |
+| **Tesla Wall Connector** | Tesla BLE | Requires the Tesla BLE MQTT integration |
+| **OCPP Chargers** | OCPP integration | Works with any charger that uses the OCPP protocol |
+| **Wallbox** | Wallbox integration | — |
+| **Easee** | Easee integration | — |
+| **Generic** | Switch + Number entity | Any charger with a simple on/off switch and current control |
 
 > If your charger's HA integration uses different service names or entity patterns, it may not work automatically. Please report issues on Discord.
 
 ### OCPP Chargers
 
-OCPP (Open Charge Point Protocol) chargers are controlled via the HA OCPP integration. PowerSync can start/stop charging sessions and set charge rates.
-
-The mobile app includes OCPP charger management: view connected chargers, start/stop charging, and monitor status. Charger state is cached and refreshed periodically.
+OCPP chargers connect via the Home Assistant OCPP integration. PowerSync can start/stop charging sessions and adjust the charge rate through it. The mobile app includes an OCPP charger management screen — view connected chargers, start/stop, and monitor status.
 
 ### EV Sensors (v2.6.5+)
 
@@ -69,9 +44,9 @@ When EV charging is configured, PowerSync creates dedicated EV sensors:
 | Sensor | Entity ID | Description |
 |--------|-----------|-------------|
 | EV Power | `sensor.power_sync_ev_power` | Current charging power (kW) |
-| EV Battery Level | `sensor.power_sync_ev_battery_level` | EV battery SOC (%) |
+| EV Battery Level | `sensor.power_sync_ev_battery_level` | EV battery state of charge (%) |
 
-These sensors are used by the tesla-style-energy-flow dashboard card and are available for automations.
+These sensors are used by the dashboard power flow card and are available for automations.
 
 ## Configuration
 
@@ -98,9 +73,9 @@ These sensors are used by the tesla-style-energy-flow dashboard card and are ava
 ## Optimizer Integration
 
 When EV integration is enabled, the optimizer automatically:
-1. Reads the AutoScheduleExecutor's planned charging windows
-2. Overlays the expected EV power draw onto the household load forecast
-3. Runs the LP solver with the combined load (household + EV)
-4. The battery schedule accounts for EV charging — e.g., charges battery earlier to avoid competing for grid import during EV windows
+1. Reads the planned EV charging windows
+2. Adds the expected EV power draw to the household load forecast
+3. Runs with the combined load (household + EV)
+4. Adjusts the battery schedule — for example, charges the battery earlier to avoid competing for grid import during EV charging windows
 
-This uses one-step delayed feedback (previous cycle's EV plan). Since both systems run every 5 minutes, this converges within 2-3 cycles.
+The battery and EV plans update together every 5 minutes.

@@ -13,17 +13,15 @@
 |---------|-------------|------------|
 | `power_sync.force_charge` | Force charge from grid | `duration_minutes` (required), `power_w` (optional) |
 | `power_sync.force_discharge` | Force discharge to grid | `duration_minutes` (required), `power_w` (optional) |
-| `power_sync.hold_battery_soc` | Hold battery at its current SoC (block charge + discharge) | `duration_minutes` (required) |
+| `power_sync.hold_battery_soc` | Hold battery at its current level (block charge + discharge) | `duration_minutes` (required) |
 | `power_sync.set_self_consumption` | Pure self-consumption mode (ignore TOU pricing) | None (persistent toggle) |
-| `power_sync.restore_normal` | Cancel any active force mode and return to autonomous operation | None |
+| `power_sync.restore_normal` | Cancel any active force mode and return to normal operation | None |
 
-> **Brand coverage:** All five services dispatch to the correct brand-specific handler automatically — Tesla, Sigenergy, Sungrow, FoxESS, GoodWe, and AlphaESS are supported. `force_charge` / `force_discharge` / `hold_battery_soc` auto-release after `duration_minutes` via a timer that schedules `restore_normal` on expiry.
+> **Brand coverage:** All five services work automatically for Tesla, Sigenergy, Sungrow, FoxESS, GoodWe, and AlphaESS. Force modes auto-release after `duration_minutes` via a timer.
 >
-> **`hold_battery_soc` caveats:** Tesla and AlphaESS can't strictly lock the battery — the service call returns a `warning` field explaining that solar excess may still charge the battery. Sigenergy / Sungrow / FoxESS / GoodWe have native standby primitives and lock cleanly.
+> **`hold_battery_soc` note:** Tesla and AlphaESS can't strictly lock the battery — solar excess may still charge it. Sigenergy, Sungrow, FoxESS, and GoodWe have native standby modes and lock cleanly. The service returns a `warning` field explaining any limitation.
 >
-> **`restore_normal` per brand:** the service name describes *intent* ("go back to autonomous"), but implementation varies. Tesla also restores any saved TOU tariff + operation mode + backup reserve. Modbus brands (Sigenergy / Sungrow / FoxESS / GoodWe / AlphaESS) clear their respective forced-dispatch registers and return to self-consumption. Both paths end in the same user-visible state.
->
-> **Manual vs optimizer state:** all force-mode services accept an internal `source` parameter. When the LP optimizer calls them (`source: "optimizer"`), the handler executes the hardware write but does NOT populate the user-facing state dicts, start a countdown timer, or emit mobile dispatcher events. Manual activity (mobile buttons, Developer Tools calls, automations) is the only thing that appears on the Controls screen countdown; optimizer activity is visible separately on the Smart Optimization screen.
+> **Manual vs optimizer activity:** Force modes triggered manually (mobile app, automations, Developer Tools) appear on the Controls screen countdown. Actions taken by the optimizer appear separately on the Smart Optimization screen.
 
 ## Tesla Powerwall Settings
 
@@ -60,29 +58,29 @@
 | Service | Description | Parameters |
 |---------|-------------|------------|
 | `power_sync.sigenergy_force_charge` | Force charge battery from grid | `duration_minutes` (optional) |
-| `power_sync.sigenergy_force_discharge` | Force discharge battery to grid (ESS mode) | `duration_minutes` (optional) |
-| `power_sync.sigenergy_restore_normal` | Restore Maximum Self Consumption mode | None |
+| `power_sync.sigenergy_force_discharge` | Force discharge battery to grid | `duration_minutes` (optional) |
+| `power_sync.sigenergy_restore_normal` | Restore normal self-consumption mode | None |
 
-> **Note:** Force discharge uses Remote EMS DISCHARGE_ESS mode with active power targeting for full grid export. Backup reserve is saved before force modes and restored on `restore_normal`.
+> **Note:** Backup reserve is saved before force modes and restored automatically when `restore_normal` is called.
 
 ## FoxESS Control (v2.5.0+)
 
 | Service | Description | Parameters |
 |---------|-------------|------------|
-| `power_sync.foxess_force_charge` | Force charge from grid via remote control | `duration_minutes` (optional), `power_w` (optional) |
-| `power_sync.foxess_force_discharge` | Force discharge to grid via remote control | `duration_minutes` (optional), `power_w` (optional) |
-| `power_sync.foxess_restore_normal` | Clear remote control, restore work mode | None |
+| `power_sync.foxess_force_charge` | Force charge from grid | `duration_minutes` (optional), `power_w` (optional) |
+| `power_sync.foxess_force_discharge` | Force discharge to grid | `duration_minutes` (optional), `power_w` (optional) |
+| `power_sync.foxess_restore_normal` | Restore normal operation | None |
 | `power_sync.foxess_set_work_mode` | Set inverter work mode | `mode` (self_use, feed_in, backup) |
 | `power_sync.foxess_set_min_soc` | Set minimum SOC / backup reserve | `percent` (0-100) |
 
-> **Note:** The `power_w` parameter sets the force mode power setpoint. If omitted, the inverter's maximum charge/discharge current is used. H3-Pro/Smart use Grid targeting (0x0009) for force discharge.
+> **Note:** The `power_w` parameter sets the force mode power level. If omitted, the inverter's configured maximum is used.
 
 ## Optimizer Control (v2.5.0+)
 
 | Service | Description | Parameters |
 |---------|-------------|------------|
-| `power_sync.enable_optimizer` | Enable the LP optimizer | None |
-| `power_sync.disable_optimizer` | Disable the LP optimizer | None |
+| `power_sync.enable_optimizer` | Enable the Smart Optimizer | None |
+| `power_sync.disable_optimizer` | Disable the Smart Optimizer | None |
 
 These can be used in automations — for example, disable the optimizer during a manual force charge and re-enable it afterwards.
 
@@ -98,4 +96,4 @@ These can be used in automations — for example, disable the optimizer during a
 | Service | Description | Parameters |
 |---------|-------------|------------|
 | `power_sync.get_calendar_history` | Get energy history (for mobile app) | `start_date`, `end_date` |
-| `power_sync.sync_battery_health` | Sync battery health data (Tesla TEDAPI / blueprint). Not needed for Sungrow, Sigenergy, GoodWe, or AlphaESS — SOH is read automatically. | None |
+| `power_sync.sync_battery_health` | Sync battery health data (Tesla). Not needed for Sungrow, Sigenergy, GoodWe, or AlphaESS — state of health is read automatically. | None |

@@ -31,13 +31,13 @@ Accumulated energy totals that reset at local midnight. Available for **all batt
 | Daily Battery Discharge | `sensor.power_sync_daily_battery_discharge` | kWh | Battery discharge energy today |
 | Daily Home Consumption | `sensor.power_sync_daily_load` | kWh | Home energy consumption today |
 
-All daily energy sensors use `state_class: total_increasing` and are compatible with the HA Energy Dashboard.
+All daily energy sensors are compatible with the Home Assistant Energy Dashboard.
 
 ---
 
 ## EV Sensors (v2.6.5+)
 
-Created automatically when EV charging is configured. These sensors feed into the tesla-style-energy-flow card and power flow visualizations.
+Created automatically when EV charging is configured. These sensors feed into the power flow card and power flow visualizations.
 
 | Sensor | Entity ID | Unit | Description |
 |--------|-----------|------|-------------|
@@ -48,7 +48,7 @@ Created automatically when EV charging is configured. These sensors feed into th
 
 ## PV Array Sensors (v2.6.5+)
 
-Created automatically for systems that report individual PV string data via Modbus.
+Created automatically for systems that report individual solar string data.
 
 ### Sigenergy
 
@@ -65,13 +65,13 @@ See [FoxESS Sensors](#foxess-sensors) below for PV1/PV2 string sensors.
 
 ## FoxESS Sensors
 
-FoxESS users get additional sensors from the Modbus data PowerSync already reads. These replace the need for a separate Modbus integration:
+FoxESS users get additional sensors from data PowerSync already reads from the inverter. These replace the need for a separate integration:
 
 | Sensor | Entity ID | Unit | Description |
 |--------|-----------|------|-------------|
 | PV1 Power | `sensor.power_sync_pv1_power` | kW | DC string 1 power |
 | PV2 Power | `sensor.power_sync_pv2_power` | kW | DC string 2 power |
-| CT2 Power | `sensor.power_sync_ct2_power` | kW | AC-coupled inverter (e.g. Solis behind FoxESS) |
+| CT2 Power | `sensor.power_sync_ct2_power` | kW | AC-coupled inverter power (e.g. Solis behind FoxESS) |
 | Inverter Work Mode | `sensor.power_sync_work_mode` | — | Self Use / Feed-in / Backup |
 | Minimum SOC | `sensor.power_sync_min_soc` | % | Backup reserve setting |
 | Daily Battery Charge | `sensor.power_sync_daily_battery_charge_foxess` | kWh | Today's charge energy |
@@ -81,7 +81,7 @@ FoxESS users get additional sensors from the Modbus data PowerSync already reads
 
 ## Battery Health
 
-Available for **all battery systems**. The data source depends on your system:
+Available for **all battery systems**:
 
 | Sensor | Entity ID | Unit | Description |
 |--------|-----------|------|-------------|
@@ -91,13 +91,11 @@ Available for **all battery systems**. The data source depends on your system:
 
 | System | Source | Setup Required |
 |--------|--------|----------------|
-| Sungrow | SOH read automatically from inverter via Modbus | None — works out of the box |
-| Sigenergy | SOH read automatically from inverter via Modbus | None — works out of the box |
-| GoodWe | SOH read automatically from inverter | None — works out of the box |
+| Sungrow | Read automatically from inverter | None — works out of the box |
+| Sigenergy | Read automatically from inverter | None — works out of the box |
+| GoodWe | Read automatically from inverter | None — works out of the box |
 | Tesla | TEDAPI scan via mobile app, or capacity sensor blueprint | See [Blueprint](#battery-health-blueprint) below |
-| FoxESS | No SOH register available | Shows "Unknown" |
-
-For systems that read SOH automatically, the sensor updates every coordinator poll cycle. The `source` attribute indicates where the data comes from (`inverter_modbus` or `mobile_app_tedapi`).
+| FoxESS | Not available | Shows "Unknown" |
 
 ---
 
@@ -110,4 +108,4 @@ When [Smart Optimization](Smart-Optimization) is enabled, these sensors are crea
 | Optimizer Current Action | `sensor.power_sync_optimization_status` | Current action: idle, charge, discharge, export, self_consumption. Attributes: `power_w`, `status` |
 | Optimizer Next Action | `sensor.power_sync_optimization_next_action` | Next scheduled action. Attributes: `time` (ISO timestamp), `power_w` |
 
-> **Note:** LP price forecast sensors (`powersync_price_import_forecast`, `powersync_price_export_forecast`) are only created for dynamic pricing providers (Amber, Octopus Agile/Flux, AEMO, Flow Power, Localvolts). They are skipped for fixed-price providers like GloBird and NZ TOU where prices are already known.
+> **Note:** Price forecast sensors (`powersync_price_import_forecast`, `powersync_price_export_forecast`) are only created for dynamic pricing providers (Amber, Octopus Agile/Flux, AEMO, Flow Power, Localvolts). They are skipped for fixed-price providers like GloBird and NZ TOU where prices are already known.
