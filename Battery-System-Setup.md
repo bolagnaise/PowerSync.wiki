@@ -223,6 +223,12 @@ Full support for GoodWe hybrid inverters. Local connection only — no cloud API
 - Requires a GoodWe LAN dongle (WLA0000-01-00P V2.0)
 - More reliable for installations with poor WiFi
 
+**TCP via Modbus Gateway (EMS Mode)**
+- Some installations connect GoodWe through a third-party Modbus TCP gateway
+- In this setup the inverter's UDP port 8899 is unreachable, so operation mode registers cannot be written directly
+- PowerSync works around this by relaying force charge/discharge commands through the [GoodWe Home Assistant integration](https://github.com/mletenay/home-assistant-goodwe-inverter)'s EMS entities, which use registers that accept TCP writes
+- See [Modbus TCP Gateway Setup](#modbus-tcp-gateway-setup) below
+
 ### GoodWe Setup
 
 1. **Find the inverter's IP address** — check your router's device list for the WiFi or LAN dongle
@@ -234,13 +240,29 @@ Full support for GoodWe hybrid inverters. Local connection only — no cloud API
 
 > **Note:** If setup reports "no battery support", your inverter is a grid-only model (DT/MS/XS series) which does not have battery control capabilities.
 
+### Modbus TCP Gateway Setup
+
+If your GoodWe inverter is connected via a Modbus TCP gateway (rather than a direct WiFi/LAN dongle), force charge and force discharge require an extra configuration step. GoodWe's operation mode registers only accept writes over the proprietary UDP protocol on port 8899 — TCP writes are silently ignored.
+
+**Prerequisites:**
+- The [GoodWe Home Assistant integration](https://github.com/mletenay/home-assistant-goodwe-inverter) must be installed and working
+- This integration must be providing `select.<prefix>_ems_mode` and `number.<prefix>_ems_power_limit` entities (where `<prefix>` is typically `goodwe`)
+
+**Steps:**
+1. Go to **Settings → Devices & Services → PowerSync → Configure**
+2. Open **GoodWe Connection Settings**
+3. Set **EMS Entity Prefix** to the entity prefix used by the GoodWe integration — typically `goodwe`
+4. Save
+
+PowerSync will now route force charge, force discharge, and normal operation commands through the EMS mode entities instead of writing directly to operation mode registers. EMS mode options used: `buy_power` (force charge), `sell_power` (force discharge), `auto` (normal/idle).
+
 ### Operation Modes
 
 | Mode | Description |
 |------|-------------|
-| General | Normal self-consumption operation |
-| ECO Charge | Force charge from grid |
-| ECO Discharge | Force discharge to grid |
+| General / Auto | Normal self-consumption operation |
+| ECO Charge / Buy Power | Force charge from grid |
+| ECO Discharge / Sell Power | Force discharge to grid |
 
 ### Backup Reserve
 
