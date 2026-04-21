@@ -2,7 +2,9 @@
 
 ## Tesla Powerwall
 
-PowerSync supports three methods for accessing your Tesla Powerwall. **Choose one** — you don't need all three.
+> **Don't want to run Home Assistant?** [PowerSync Cloud](https://powersync.cc/#cloud) is a fully hosted alternative ($4.99/month) for Tesla Powerwall users on Amber, GloBird, or Energy Locals. No local server needed — sign in with Tesla, pick your retailer, and PowerSync handles negative-price protection and AEMO spike export automatically. Includes iOS/Android apps and a real-time web dashboard.
+
+PowerSync supports three methods for accessing your Tesla Powerwall via the Home Assistant integration. **Choose one** — you don't need all three.
 
 ### Option 1: PowerSync (Recommended — Free)
 
