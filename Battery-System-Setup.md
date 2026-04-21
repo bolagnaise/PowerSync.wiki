@@ -347,27 +347,88 @@ In an off-grid scenario, the primary inverter needs headroom in its battery to a
 
 ---
 
-## Solax
+## Solax Hybrid (Battery System)
 
-Support for Solax hybrid inverters via direct local connection. Covers all generations (GEN2 through GEN6).
+Full battery system support for Solax Hybrid inverters. PowerSync connects via the [wills106/homeassistant-solax-modbus](https://github.com/wills106/homeassistant-solax-modbus) integration as a companion — that integration handles all direct Modbus communication, and PowerSync bridges through its HA entities for real-time telemetry and battery control. No direct Modbus connection is opened by PowerSync, so your existing solax_modbus setup keeps running untouched.
 
-### Connection Options
+### Supported Models
 
-| Method | Description |
-|--------|-------------|
-| **Modbus TCP (Standalone)** | Direct connection to the inverter. No additional HA integration required. |
-| **HA Entity Fallback** | Uses entities from the [homeassistant-solax-modbus](https://github.com/wills106/homeassistant-solax-modbus) integration |
+All models supported by the wills106 solax_modbus integration are supported:
+
+| Family | Type |
+|--------|------|
+| **X1-Hybrid Gen4** | Single phase hybrid |
+| **X1-Hybrid Gen5** | Single phase hybrid |
+| **X1-Hybrid Gen6** | Single phase hybrid |
+| **X3-Hybrid Gen4/5/6** | Three phase hybrid |
+| **X1/X3 AC Retro-Fit** | AC-coupled battery |
+
+> **Gen2/Gen3:** These generations use a different control model (Force Time Use schedule windows) and do not expose the Manual Mode select entity. They will show a "missing entity" error at setup. Use the AC-coupled curtailment path instead if you have a Gen2/Gen3 inverter without battery control needs.
+
+### Prerequisites
+
+- The **[Solax Modbus integration](https://github.com/wills106/homeassistant-solax-modbus)** installed in Home Assistant via HACS. This integration manages the Modbus connection and creates the HA entities PowerSync reads.
+- Your Solax inverter paired and online in the solax_modbus integration before adding PowerSync.
+
+> **No extra credentials needed in PowerSync.** All authentication and Modbus communication is handled by the solax_modbus integration. PowerSync reads and writes its entities.
 
 ### Features
 
-- **AC-Coupled Inverter Curtailment** — During negative prices, export is limited. When prices recover, the original export limit is restored.
-- **Load-Following Curtailment** — When home load data is available, curtailment tracks actual consumption to allow solar self-use while blocking grid export.
+- **Smart Optimization** — PowerSync's built-in LP optimizer runs full charge/discharge scheduling based on price forecasts, solar generation, and home load.
+- **Force Charge/Discharge** — Charges or discharges the battery on demand via Manual Mode. An HA-side timer automatically restores Self Use mode when the window expires.
+- **Backup Reserve** — Configurable minimum state of charge (clamped to 15–100%).
+- **Grid Export Limit** — Configurable export power cap via the `export_control_user_limit` entity.
+- **Operation Mode Control** — Supports Self Use, Feed-in Priority, Back Up, and Smart Schedule modes.
+- **AEMO Spike Export** — Automatically forces discharge during AEMO price spikes. Supported for all Australian retailers via the generic spike manager.
+- **Live Telemetry** — Solar (PV1 + PV2), grid, battery, and load power; battery state of charge and temperature; daily energy totals.
 
-### Solax Configuration
+### Setup
 
-1. Select **Solax** as your battery system or AC inverter
-2. Enter the inverter's **IP address** and **port** (default: 502)
-3. If using HA entity fallback, select the appropriate entities from the Solax Modbus integration
+1. Install the **Solax Modbus integration** from HACS and confirm your inverter entities are appearing (e.g. `sensor.solax_battery_capacity`).
+2. Add (or reconfigure) the **PowerSync integration** and select **Solax Hybrid** as your battery system.
+3. Enter the **entity prefix** used by your solax_modbus installation — this is the prefix in front of all entity names. The default is `solax`.
+4. Enter your battery's **nominal voltage** (default 51.2 V for LFP T-BAT packs; use 102.4 V for HV packs).
+5. Enter your **battery capacity (kWh)** and maximum charge/discharge current limits (A).
+6. PowerSync validates that all required entities exist and then saves the configuration.
+
+> **Finding your entity prefix:** In Home Assistant, go to Settings > Devices & Services > Solax Modbus. Click on your device and look at the entity IDs — the part before `_battery_capacity` is your prefix (e.g. if the entity is `sensor.solax_x1_battery_capacity`, the prefix is `solax_x1`).
+
+### Entities Used
+
+PowerSync reads and writes the following solax_modbus entities (shown with default prefix `solax`):
+
+| Entity | Role |
+|--------|------|
+| `sensor.solax_battery_capacity` | State of charge (%) |
+| `sensor.solax_battery_power_charge` | Battery power (W) — positive = charging |
+| `sensor.solax_measured_power` | Grid power (W) — positive = importing |
+| `sensor.solax_pv_power_1` + `sensor.solax_pv_power_2` | Solar generation (W) |
+| `sensor.solax_inverter_power` | Home load (W) |
+| `sensor.solax_battery_temperature` | Battery temperature (°C) |
+| `select.solax_charger_use_mode` | Operating mode |
+| `select.solax_manual_mode` | Manual mode command (Stop / Force Charge / Force Discharge) |
+| `number.solax_battery_charge_max_current` | Maximum charge current (A) |
+| `number.solax_battery_discharge_max_current` | Maximum discharge current (A) |
+| `number.solax_battery_minimum_capacity` | Backup reserve (%) |
+| `number.solax_export_control_user_limit` | Grid export limit (W) |
+
+### Reconfiguring
+
+Go to **Settings > Devices & Services > PowerSync > Configure > Solax connection** to update the entity prefix, battery voltage, capacity, or current limits.
+
+### Status
+
+Solax Hybrid battery system support was introduced in PowerSync 2.12.113. Report issues on [Discord](https://discord.gg/eaWDWxEWE3).
+
+---
+
+## Solax (AC-Coupled Inverter Curtailment)
+
+For installations where a Solax inverter is used as an **AC-coupled solar inverter** (not for battery control), PowerSync supports export curtailment — limiting grid export during negative prices while still powering the home.
+
+This path does **not** require the solax_modbus HACS integration. It connects directly via Modbus TCP and writes the `export_control_user_limit` register (0x42).
+
+See [AC-Coupled Inverter Curtailment](AC-Inverter-Curtailment) for setup instructions.
 
 ---
 
