@@ -79,6 +79,18 @@ FoxESS users get additional sensors from data PowerSync already reads from the i
 
 ---
 
+## ESY Sunhome Sensors
+
+ESY Sunhome users get three additional sensors sourced from the BMS and inverter:
+
+| Sensor | Entity ID | Unit | Description |
+|--------|-----------|------|-------------|
+| Inverter Temperature | `sensor.power_sync_esy_inverter_temperature` | °C | Inverter heat sink temperature |
+| Battery Status | `sensor.power_sync_esy_battery_status` | — | Operating state text from firmware (e.g. "Charging") |
+| Battery Health (SOH) | `sensor.power_sync_esy_battery_soh` | % | State of health reported by the BMS |
+
+---
+
 ## Battery Health
 
 Available for **all battery systems**:
@@ -96,6 +108,7 @@ Available for **all battery systems**:
 | GoodWe | Read automatically from inverter | None — works out of the box |
 | Tesla | TEDAPI scan via mobile app, or capacity sensor blueprint | See [Blueprint](#battery-health-blueprint) below |
 | FoxESS | Not available | Shows "Unknown" |
+| ESY Sunhome | Read from BMS via ESY Sunhome integration | None — works out of the box |
 
 ---
 

@@ -419,6 +419,67 @@ AlphaESS support was introduced in PowerSync 2.12.47 and validated end-to-end ag
 
 ---
 
+## ESY Sunhome
+
+Full support for ESY Sunhome HM-series hybrid inverter-battery systems. PowerSync connects via the [ESY Sunhome](https://github.com/branko-lazarevic/esysunhome) integration as a companion — that integration handles the cloud connection, and PowerSync bridges through it for real-time telemetry and battery control.
+
+### Prerequisites
+
+- The **ESY Sunhome integration** installed in Home Assistant via HACS (search "ESY Sunhome"). This integration manages the ESY cloud connection and creates the HA entities PowerSync reads.
+- Your ESY Sunhome device paired and online in the ESY Sunhome integration before adding PowerSync.
+
+> **No extra credentials needed in PowerSync.** All authentication is handled by the ESY Sunhome integration. PowerSync just reads its entities.
+
+### Features
+
+- **Smart Optimization** — PowerSync's built-in LP optimizer runs full charge/discharge scheduling based on price forecasts, solar generation, and home load.
+- **AEMO Spike Export** — Automatically forces discharge during AEMO price spikes ($3000/MWh+). Supported for all Australian retailers via the generic spike manager.
+- **Saving Sessions** — Participates in grid demand-response events.
+- **Live Telemetry** — Solar, grid, battery, and load power; battery state of charge; daily energy totals.
+- **Mode Control** — LP optimizer commands map to ESY's native operating modes:
+
+| PowerSync Action | ESY Mode |
+|-----------------|----------|
+| Force charge | Emergency Mode |
+| Force discharge | Electricity Sell Mode |
+| Restore normal / Idle / Self-consumption | Regular Mode |
+
+> **Mode-only control:** ESY Sunhome does not expose W-level charge/discharge setpoints. The optimizer issues charge/discharge commands, but the actual power level is determined by the battery firmware. `set_backup_reserve` is a no-op (logged, not sent).
+
+### ESY Sunhome Setup
+
+1. Install the **ESY Sunhome integration** from HACS and complete device pairing.
+2. Add the **PowerSync integration** and select **ESY Sunhome** as your battery system.
+3. PowerSync will auto-select the ESY entry if only one exists, or show a picker if you have multiple.
+4. Setup completes automatically — no IP address or API key required in PowerSync.
+
+### Extra Sensors
+
+In addition to the standard PowerSync energy sensors, ESY Sunhome users get:
+
+| Sensor | Description |
+|--------|-------------|
+| Inverter Temperature | Inverter heat sink temperature (°C) |
+| Battery Status | Operating state text from firmware (e.g. "Charging", "Discharging") |
+| Battery Health (SOH) | State of health percentage reported by the BMS |
+
+### Reconfiguring the ESY Entry
+
+If you re-add or replace your ESY Sunhome integration entry, go to **Settings > Devices & Services > PowerSync > Configure > ESY Sunhome connection** to re-bind PowerSync to the new entry.
+
+### Known Limitations
+
+- No W-level power setpoints — charge/discharge rate is firmware-managed.
+- No backup reserve control (`set_backup_reserve` is a logged no-op).
+- No DC solar curtailment support.
+- Requires the ESY Sunhome integration to be installed, running, and connected to the ESY cloud. If the ESY cloud goes offline, entities become unavailable and PowerSync falls back to last-known data.
+
+### Status
+
+ESY Sunhome support was introduced in PowerSync 2.12.112. Report issues on [Discord](https://discord.gg/eaWDWxEWE3).
+
+---
+
 ### Sungrow with Globird VPP
 
 Globird's VPP program pays premium rates during AEMO price spikes ($3000/MWh or above). PowerSync can automatically participate:
