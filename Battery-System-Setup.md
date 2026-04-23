@@ -541,6 +541,65 @@ ESY Sunhome support was introduced in PowerSync 2.12.112. Report issues on [Disc
 
 ---
 
+## SAJ H2 / HS2
+
+Full support for SAJ H2 and HS2 hybrid inverter-battery systems. PowerSync connects via the [SAJ H2 Modbus](https://github.com/stanus74/home-assistant-saj-h2-modbus) integration as a companion — that integration handles the Modbus connection, and PowerSync bridges through it for real-time telemetry and battery control.
+
+### Prerequisites
+
+- The **SAJ H2 Modbus integration** installed in Home Assistant via HACS (search "SAJ H2"). This integration creates the HA entities PowerSync reads and writes.
+- Your SAJ H2/HS2 inverter paired and online in the SAJ H2 Modbus integration before adding PowerSync.
+
+> **No extra credentials needed in PowerSync.** All Modbus authentication is handled by the SAJ H2 Modbus integration. PowerSync reads and controls its entities.
+
+### Supported Models
+
+SAJ H2 and HS2 series hybrid inverters are supported. Both single-phase and three-phase variants work, subject to the entities the upstream SAJ H2 Modbus integration provides.
+
+### Features
+
+- **Smart Optimization** — PowerSync's built-in LP optimizer runs full charge/discharge scheduling based on price forecasts, solar generation, and home load.
+- **Force Charge / Discharge** — Charges from grid or discharges to grid on demand. Power level is set proportionally using the inverter's own rated maximum.
+- **AEMO Spike Export** — Automatically forces discharge during AEMO price spikes ($3000/MWh+). Supported for all Australian retailers via the generic spike manager.
+- **Live Telemetry** — Solar, grid, battery, and load power; battery state of charge; battery temperature; daily energy totals.
+
+### SAJ H2 Setup
+
+1. Install the **SAJ H2 Modbus integration** from HACS and complete device pairing.
+2. Add the **PowerSync integration** and select **SAJ H2/HS2** as your battery system.
+3. PowerSync will auto-select the SAJ entry if only one exists, or show a picker if you have multiple.
+4. Enter your **battery capacity (kWh)** — used by the LP optimizer for scheduling accuracy. Default is 10 kWh.
+5. PowerSync validates that all required entities exist and setup completes.
+
+### Battery Capacity
+
+Setting the correct battery capacity helps the LP optimizer make accurate scheduling decisions. Find the rated capacity in your inverter's datasheet or the SAJ app. If you're unsure, leave the default (10 kWh) — the optimizer will still work, just with a less precise model.
+
+### How Control Works
+
+PowerSync controls the SAJ H2 in **passive mode** using the number and switch entities exposed by the SAJ H2 Modbus integration:
+
+| Action | Entities used |
+|--------|---------------|
+| Force charge | `passive_bat_charge_power` (number) + `passive_charge_control` (switch on) |
+| Force discharge | `passive_bat_discharge_power` (number) + `passive_discharge_control` (switch on) |
+| Restore normal | Both `passive_charge_control` and `passive_discharge_control` switched off |
+
+Power is specified as a percentage of the inverter's rated maximum (0–1000 scale internally). PowerSync converts the requested watts proportionally using `BatChargePower` / `BatDischargePower` entities.
+
+### Known Limitations
+
+- No W-level power setpoints in absolute terms — power is set as a fraction of inverter-rated maximum.
+- No backup reserve control (`set_backup_reserve` is a no-op).
+- No DC solar curtailment support.
+- Requires the SAJ H2 Modbus integration to be installed, running, and connected to the inverter. If the Modbus connection drops, entities become unavailable and PowerSync falls back to last-known data.
+
+### Status
+
+SAJ H2 support is available in the current release. Report issues on [Discord](https://discord.gg/eaWDWxEWE3).
+
+---
+
 ### Sungrow with Globird VPP
 
 Globird's VPP program pays premium rates during AEMO price spikes ($3000/MWh or above). PowerSync can automatically participate:
