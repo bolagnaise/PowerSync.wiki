@@ -120,5 +120,6 @@ When [Smart Optimization](Smart-Optimization) is enabled, these sensors are crea
 |--------|-----------|-------------|
 | Optimizer Current Action | `sensor.power_sync_optimization_status` | Current action: idle, charge, discharge, export, self_consumption. Attributes: `power_w`, `status` |
 | Optimizer Next Action | `sensor.power_sync_optimization_next_action` | Next scheduled action. Attributes: `time` (ISO timestamp), `power_w` |
+| Optimizer Force Charge Windows | `sensor.power_sync_optimization_force_charge_windows` | Upcoming LP-planned grid charge windows as compact time ranges (e.g. `02:30-04:15`). Attributes: `count`, `total_minutes`, `windows` (list with `start_time`, `end_time`, `power_w`, `soc` per window) |
 
 > **Note:** Price forecast sensors (`powersync_price_import_forecast`, `powersync_price_export_forecast`) are only created for dynamic pricing providers (Amber, Octopus Agile/Flux, AEMO, Flow Power, Localvolts). They are skipped for fixed-price providers like GloBird and NZ TOU where prices are already known.

@@ -92,6 +92,26 @@ This ensures the optimizer can see that midday at 15c is genuinely cheaper than 
 
 > **Note:** Confidence decay is not applied to static TOU providers (GloBird, custom tariffs) where prices are known and fixed.
 
+## Away Mode (v2.12.156+)
+
+When you return home from a holiday, the load forecaster has a problem: the last 7 days of power consumption history are near-zero (no one was home), so it predicts minimal house load going forward. This causes the optimizer to under-plan for house consumption — holding back on charging that would otherwise be scheduled to cover evening loads.
+
+**Away Mode** fixes this by telling the load forecaster to skip the most recent 7 days of history and instead use the 28 days before that — your normal pre-vacation usage patterns.
+
+### How to Use
+
+Enable the switch in Home Assistant:
+
+```
+switch.power_sync_away_mode
+```
+
+It appears under your PowerSync device in **Settings → Devices & Services → PowerSync → Configuration**. Turn it on before you leave or when you return and notice the optimizer isn't planning correctly. Turn it off once a few days of normal usage history have accumulated again.
+
+> **Note:** Away mode affects the **load forecast** only. Solar forecasting uses weather/irradiance data and is not affected.
+
+---
+
 ## Hardware Backup Reserve (v2.5.0+)
 
 The **hardware backup reserve** is a floor that the battery hardware enforces independently of the optimizer. This is useful as a safety net — even if the optimizer schedules a full discharge, the hardware won't go below this level.
