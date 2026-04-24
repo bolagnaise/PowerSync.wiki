@@ -1,5 +1,8 @@
 # Smart Optimization
 
+> [!WARNING]
+> **The built-in optimizer is actively under development.** Expect occasional bugs, unexpected schedules, and behaviour that doesn't match your expectations — especially on less common tariffs, battery configurations, or edge-case scenarios. If the optimizer does something you didn't expect, please report it on [Discord](https://discord.gg/eaWDWxEWE3) or open a [GitHub issue](https://github.com/bolagnaise/PowerSync/issues) with your tariff details and the action plan it generated. Your reports directly improve the algorithm.
+
 > **Important:** Solar forecasting must be configured for accurate scheduling — either install the [Solcast Solar HA integration](https://github.com/BJReplay/ha-solcast-solar) (recommended, PowerSync auto-detects it) or enter your Solcast API key directly in PowerSync's Weather & Solar Forecast settings. Without solar forecast data, the optimizer cannot see when solar will be available and will make purely price-based decisions — which can result in unnecessary grid imports even when solar is available.
 
 PowerSync includes a built-in optimizer that calculates the optimal battery charge/discharge schedule based on electricity prices, solar forecasts, and load patterns. No external tools or additional HACS integrations are required.
@@ -70,7 +73,7 @@ Without adjustment, the optimizer might charge overnight at 20c for a "spike" 18
 
 | Parameter | Value | Description |
 |-----------|-------|-------------|
-| **Horizon** | 4 hours | Prices within 4h are trusted completely (no decay) |
+| **Horizon** | 6 hours | Prices within 6h are trusted completely (no decay) |
 | **Decay rate** | 0.15 | How quickly speculative prices are discounted beyond the horizon |
 
 ### Example
@@ -79,9 +82,9 @@ With an average of 21c/kWh and a raw forecast price of 30c/kWh:
 
 | Hours ahead | Decayed price |
 |-------------|---------------|
-| 5h (just outside horizon) | **30.0c** (no decay yet) |
-| 8h | **27.7c** |
-| 12h | **24.7c** |
+| 7h (just outside horizon) | **28.8c** |
+| 10h | **25.9c** |
+| 14h | **23.7c** |
 | 24h | **21.6c** (nearly at average) |
 
 ### Asymmetric Decay
@@ -130,6 +133,31 @@ While recovering, `sensor.power_sync_load_forecast_today` exposes these attribut
 | `away_disabled_at` | ISO timestamp of return |
 
 > **Note:** Away mode affects the **load forecast** only. Solar forecasting uses weather/irradiance data and is unaffected.
+
+---
+
+## Profit Maximisation Mode (v2.12.158+)
+
+By default, the LP optimizer keeps some charge in reserve for post-horizon needs — if recharging overnight looks expensive, it won't drain the battery completely during Happy Hour in case the solar forecast is wrong. This is conservative and reduces the risk of expensive overnight grid imports.
+
+**Profit Maximisation Mode** tells the LP to value today's export revenue more than future recharge insurance. It does this by adjusting two internal settings:
+
+| Setting | Default | Profit Max |
+|---------|---------|------------|
+| Terminal value weight | 1.0 | 0.3 — end-of-horizon SOC valued at 30% of replacement cost |
+| Confidence decay horizon | 6 hours | 12 hours — far-future Happy Hour spikes trusted longer |
+
+**Who this is for:** users on dynamic tariffs with strong, predictable export windows — Flow Power Happy Hour (45c/kWh 17:30–19:30), Amber/Octopus spike periods, or any tariff where evening export prices reliably exceed daytime import prices by a wide margin.
+
+**Trade-off:** the LP will discharge more aggressively toward the end of an export window, which means if solar underperforms the next day or prices are higher than forecast overnight, you may import more from the grid than the conservative mode would have required.
+
+```
+switch.power_sync_profit_maximisation_mode
+```
+
+It appears under your PowerSync device in **Settings → Devices & Services → PowerSync → Configuration**.
+
+> **Note:** This switch has near-zero effect on flat-rate TOU tariffs (GloBird, custom tariffs) where terminal valuation isn't the binding constraint. It is intended for dynamic pricing providers.
 
 ---
 
