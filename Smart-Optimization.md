@@ -92,23 +92,44 @@ This ensures the optimizer can see that midday at 15c is genuinely cheaper than 
 
 > **Note:** Confidence decay is not applied to static TOU providers (GloBird, custom tariffs) where prices are known and fixed.
 
-## Away Mode (v2.12.156+)
+## Away Mode (v2.12.157+)
 
-When you return home from a holiday, the load forecaster has a problem: the last 7 days of power consumption history are near-zero (no one was home), so it predicts minimal house load going forward. This causes the optimizer to under-plan for house consumption — holding back on charging that would otherwise be scheduled to cover evening loads.
+The LP optimizer learns your home's load patterns from the last 7 days of history. If you go on holiday, those 7 days fill with near-zero consumption data. When you return, the LP thinks you barely use any power and under-plans charging for evening loads.
 
-**Away Mode** fixes this by telling the load forecaster to skip the most recent 7 days of history and instead use the 28 days before that — your normal pre-vacation usage patterns.
+Away Mode solves this in two stages:
+
+**Stage 1 — Enable before you leave**
+While the switch is on, the LP continues using normal recent history. As the house sits empty, recent history naturally shows low loads, which biases the LP toward exports rather than reserving battery for non-existent home load. No manual intervention is needed during the trip.
+
+**Stage 2 — Disable when you get home**
+Turning the switch off starts a 7-day *recovery window*. During this time the LP automatically excludes the entire vacation period from its history and backfills with the 7 days before you left — your normal pre-departure patterns. As each new day of real post-return usage accumulates, it slots into the reference window and gradually replaces the pre-vacation data. After 7 days the recovery window closes automatically and normal operation resumes.
+
+> If you accidentally toggle the switch on and off within an hour, it is treated as a no-op and no recovery window starts.
 
 ### How to Use
-
-Enable the switch in Home Assistant:
 
 ```
 switch.power_sync_away_mode
 ```
 
-It appears under your PowerSync device in **Settings → Devices & Services → PowerSync → Configuration**. Turn it on before you leave or when you return and notice the optimizer isn't planning correctly. Turn it off once a few days of normal usage history have accumulated again.
+It appears under your PowerSync device in **Settings → Devices & Services → PowerSync → Configuration**.
 
-> **Note:** Away mode affects the **load forecast** only. Solar forecasting uses weather/irradiance data and is not affected.
+1. **Before leaving:** turn the switch ON
+2. **When you get home:** turn the switch OFF — recovery starts automatically
+3. **After ~7 days:** the switch can be left off; normal history has fully repopulated
+
+### Recovery Status
+
+While recovering, `sensor.power_sync_load_forecast_today` exposes these attributes:
+
+| Attribute | Description |
+|---|---|
+| `away_in_recovery` | `true` during the 7-day recovery window |
+| `away_recovery_remaining_hours` | Hours until the window closes automatically |
+| `away_enabled_at` | ISO timestamp of departure |
+| `away_disabled_at` | ISO timestamp of return |
+
+> **Note:** Away mode affects the **load forecast** only. Solar forecasting uses weather/irradiance data and is unaffected.
 
 ---
 
