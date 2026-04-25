@@ -6,6 +6,22 @@
 
 Welcome to the PowerSync wiki. This is the detailed reference for setting up and configuring PowerSync.
 
+## Supported Battery Systems
+
+| System | Connection |
+|--------|-----------|
+| **Tesla Powerwall** | PowerSync.cc, Fleet API, or Teslemetry |
+| **Sigenergy** | Cloud API + local Modbus TCP |
+| **Sungrow SH-series** | Local Modbus TCP |
+| **FoxESS** (H1, H3, H3-Pro, H3 Smart, KH) | Modbus TCP or RS485 |
+| **GoodWe hybrid** (ET/EH/BT/BH/ES/EM/BP) | UDP or TCP (local), or Modbus TCP gateway |
+| **AlphaESS** (SMILE/Storion) | Local Modbus TCP + optional Cloud API |
+| **ESY Sunhome** (HM series) | Via ESY Sunhome companion integration (HACS) |
+| **Solax Hybrid** (X1/X3 Gen4–Gen6, AC Retro-Fit) | Via Solax Modbus companion integration (HACS) |
+| **SAJ H2 / HS2** | Via SAJ H2 Modbus companion integration (HACS) |
+
+See [Battery System Setup](Battery-System-Setup) for connection guides and capability details.
+
 ## Getting Started
 
 - [Installation](Installation)

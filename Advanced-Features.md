@@ -11,7 +11,7 @@ When prices exceed your configured threshold (e.g., $300/MWh):
 2. Uploads a spike tariff to trigger battery export
 3. Restores original operation mode and tariff when the spike ends
 
-### All Other Battery Systems (FoxESS, Sungrow, GoodWe, Solax)
+### All Other Battery Systems (Sigenergy, FoxESS, Sungrow, GoodWe, AlphaESS, Solax Hybrid, ESY Sunhome, SAJ H2/HS2)
 
 Works with any battery system that supports force charge/discharge:
 
@@ -20,8 +20,6 @@ Works with any battery system that supports force charge/discharge:
 3. Sends push notification when spike starts
 4. Restores normal operation when spike ends
 5. Sends push notification when spike ends
-
-> **Note:** Sigenergy users on Globird don't need this feature as Globird natively supports Sigenergy for spike exports.
 
 **Monitoring Frequency:** Checks AEMO prices every 1 minute.
 

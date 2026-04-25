@@ -64,9 +64,9 @@ The Force Charge and Force Discharge duration selectors are created automaticall
 
 The Battery Health sensor (`sensor.power_sync_battery_health`) shows your battery's state of health as a percentage. How it gets populated depends on your battery system:
 
-- **Sungrow, Sigenergy, GoodWe** — State of health is read automatically from the inverter. No setup required.
+- **Sungrow, Sigenergy, GoodWe, AlphaESS, ESY Sunhome, FoxESS H3 Smart** — State of health is read automatically. No setup required.
 - **Tesla** — Use either the mobile app TEDAPI scan or the capacity sensor blueprint below.
-- **FoxESS** — Not available; the sensor shows "Unknown".
+- **FoxESS (H1/H3/H3-Pro/KH), Solax Hybrid, SAJ H2/HS2** — Not available; the sensor shows "Unknown".
 
 See [Sensors](Sensors#battery-health) for full details.
 
@@ -76,7 +76,7 @@ See [Sensors](Sensors#battery-health) for full details.
 
 If your Tesla Powerwall exposes a capacity sensor, you can use this blueprint to sync battery health data into PowerSync. It reads the current capacity, calculates degradation against the manufacturer spec, and calls `power_sync.sync_battery_health` every 6 hours.
 
-> **Note:** Sungrow, Sigenergy, and GoodWe users don't need this blueprint — state of health is read directly from the inverter.
+> **Note:** Sungrow, Sigenergy, GoodWe, AlphaESS, ESY Sunhome, and FoxESS H3 Smart users don't need this blueprint — state of health is read directly from the inverter.
 
 **Import:**
 

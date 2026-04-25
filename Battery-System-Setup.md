@@ -1,5 +1,21 @@
 # Battery System Setup
 
+## At a Glance
+
+| System | Connection | Key Limitations |
+|--------|-----------|-----------------|
+| **Tesla Powerwall** | PowerSync.cc (recommended), Fleet API, or Teslemetry | — |
+| **FoxESS** (H1, H3, H3-Pro, H3 Smart, KH) | Modbus TCP or RS485 | — |
+| **Sigenergy** | Cloud API + local Modbus TCP | Requires installer-enabled local Modbus access |
+| **GoodWe hybrid** (ET/EH/BT/BH/ES/EM/BP) | UDP or TCP (local), or Modbus TCP gateway | Grid-only models (DT/MS/XS) not supported |
+| **Sungrow SH-series** | Local Modbus TCP | SG-series: AC curtailment only (no battery control) |
+| **AlphaESS** (SMILE/Storion) | Local Modbus TCP + optional Cloud API | One active local connection at a time |
+| **Solax Hybrid** (X1/X3 Gen4–Gen6, AC Retro-Fit) | Via [Solax Modbus](https://github.com/wills106/homeassistant-solax-modbus) integration (HACS) | Gen2/Gen3 not supported |
+| **ESY Sunhome** (HM series) | Via [ESY Sunhome](https://github.com/branko-lazarevic/esysunhome) integration (HACS) | No W-level power setpoints; no backup reserve control |
+| **SAJ H2 / HS2** | Via [SAJ H2 Modbus](https://github.com/stanus74/home-assistant-saj-h2-modbus) integration (HACS) | No backup reserve control |
+
+---
+
 ## Tesla Powerwall
 
 > **Don't want to run Home Assistant?** [PowerSync Cloud](https://powersync.cc/#cloud) is a fully hosted alternative ($4.99/month) for Tesla Powerwall users on Amber, GloBird, or Energy Locals. No local server needed — sign in with Tesla, pick your retailer, and PowerSync handles negative-price protection and AEMO spike export automatically. Includes iOS/Android apps and a real-time web dashboard.

@@ -106,9 +106,13 @@ Available for **all battery systems**:
 | Sungrow | Read automatically from inverter | None — works out of the box |
 | Sigenergy | Read automatically from inverter | None — works out of the box |
 | GoodWe | Read automatically from inverter | None — works out of the box |
-| Tesla | TEDAPI scan via mobile app, or capacity sensor blueprint | See [Blueprint](#battery-health-blueprint) below |
-| FoxESS | Not available | Shows "Unknown" |
+| AlphaESS | Read automatically from inverter | None — works out of the box |
 | ESY Sunhome | Read from BMS via ESY Sunhome integration | None — works out of the box |
+| FoxESS H3 Smart | Read automatically from inverter | None — works out of the box |
+| Tesla | TEDAPI scan via mobile app, or capacity sensor blueprint | See [Blueprint](#battery-health-blueprint) below |
+| FoxESS (H1/H3/H3-Pro/KH) | Not available | Shows "Unknown" |
+| Solax Hybrid | Not available | Shows "Unknown" |
+| SAJ H2 / HS2 | Not available | Shows "Unknown" |
 
 ---
 

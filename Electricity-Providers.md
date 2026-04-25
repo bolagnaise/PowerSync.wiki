@@ -83,7 +83,7 @@ Real-time wholesale pricing with native 5-minute resolution. Localvolts provides
 ### How It Works
 
 - Prices are fetched every 5 minutes from the Localvolts API
-- All features work seamlessly: Smart Optimization, TOU sync to Tesla/Sigenergy/FoxESS/GoodWe/Sungrow, curtailment at negative prices, export boost, and chip mode
+- All features work seamlessly: Smart Optimization, TOU schedule sync (where supported by your battery system), curtailment at negative prices, export boost, and chip mode
 - Forward forecast is limited to ~24 hours (the optimizer pads beyond this with the last known price)
 - AEMO spike detection can be configured independently for price spike exports
 

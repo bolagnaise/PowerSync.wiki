@@ -17,7 +17,7 @@
 | `power_sync.set_self_consumption` | Pure self-consumption mode (ignore TOU pricing) | None (persistent toggle) |
 | `power_sync.restore_normal` | Cancel any active force mode and return to normal operation | None |
 
-> **Brand coverage:** All five services work automatically for Tesla, Sigenergy, Sungrow, FoxESS, GoodWe, and AlphaESS. Force modes auto-release after `duration_minutes` via a timer.
+> **Brand coverage:** All services work for Tesla, Sigenergy, Sungrow, FoxESS, GoodWe, AlphaESS, Solax Hybrid, ESY Sunhome, and SAJ H2/HS2. Force modes auto-release after `duration_minutes` via a timer. ESY Sunhome and SAJ H2/HS2 do not support `set_backup_reserve` (logged as no-op). ESY Sunhome uses mode-only control — charge/discharge power level is firmware-managed.
 >
 > **`hold_battery_soc` note:** Tesla and AlphaESS can't strictly lock the battery — solar excess may still charge it. Sigenergy, Sungrow, FoxESS, and GoodWe have native standby modes and lock cleanly. The service returns a `warning` field explaining any limitation.
 >
@@ -96,4 +96,4 @@ These can be used in automations — for example, disable the optimizer during a
 | Service | Description | Parameters |
 |---------|-------------|------------|
 | `power_sync.get_calendar_history` | Get energy history (for mobile app) | `start_date`, `end_date` |
-| `power_sync.sync_battery_health` | Sync battery health data (Tesla). Not needed for Sungrow, Sigenergy, GoodWe, or AlphaESS — state of health is read automatically. | None |
+| `power_sync.sync_battery_health` | Sync battery health data (Tesla). Not needed for Sungrow, Sigenergy, GoodWe, AlphaESS, ESY Sunhome, or FoxESS H3 Smart — state of health is read automatically for these systems. | None |
