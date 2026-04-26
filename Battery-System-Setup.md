@@ -466,6 +466,19 @@ Single-phase and three-phase variants are both supported.
 - **Local control enabled** on the inverter (usually default; check with your installer if unsure).
 - Optional: an AlphaESS Open API App ID + App Secret from [open.alphaess.com](https://open.alphaess.com) for cloud fallback.
 
+#### DC Curtailment firmware requirement
+
+> **If you want DC curtailment, you must enable Modbus export control in your AlphaESS firmware before it will have any physical effect.**
+
+AlphaESS firmware has a separate setting that controls whether the inverter honours export-limit commands sent over Modbus. Without it, PowerSync can write the register and the value will change, but the inverter will not physically throttle PV output.
+
+To enable it:
+1. Open the **AlphaESS app** → **Settings** → **Grid** → **Export Limit**
+2. Set the export limit mode to **Modbus** or enable **External Control** (exact label varies by firmware version)
+3. Save and confirm
+
+If you cannot find this setting, your firmware version may not support it — check for a firmware update or contact AlphaESS support.
+
 ### Connection Settings
 
 | Setting | Value |
@@ -477,7 +490,7 @@ Single-phase and three-phase variants are both supported.
 
 - **Smart Optimization** — PowerSync's built-in optimizer writes charge/discharge plans every 5 minutes based on price forecasts.
 - **Force charge / discharge / release** — Standard `power_sync.force_charge`, `force_discharge`, and `restore_normal` services work for AlphaESS.
-- **DC Solar Curtailment** — When feed-in price drops below 1 c/kWh, PowerSync blocks grid export. Solar keeps powering the house and charging the battery.
+- **DC Solar Curtailment** — When feed-in price drops below 1 c/kWh, PowerSync blocks grid export. Solar keeps powering the house and charging the battery. Requires firmware setting — see above.
 - **Battery Health** — State of charge, state of health, rated capacity, and current limits are exposed as sensors.
 - **Cloud Fallback** — If the local connection goes unreachable, PowerSync polls AlphaESS's cloud API for data. Cloud-based control is coarser than local.
 
@@ -486,9 +499,16 @@ Single-phase and three-phase variants are both supported.
 1. Select **AlphaESS** as your battery system during PowerSync setup.
 2. Enter the inverter's **host/IP**, **port** (default 502), and **slave ID** (default 85).
 3. Optionally configure an **export safety cap (kW)** to limit grid export during force-discharge operations.
-4. On the next step, optionally enter **Open API App ID + App Secret + serial number** for cloud fallback. Leave blank to use local connection only.
+4. Toggle **Enable DC curtailment** if you want zero-export protection when feed-in prices are low. **Only enable this after completing the firmware step above** — enabling it without the firmware setting will have no effect.
+5. On the next step, optionally enter **Open API App ID + App Secret + serial number** for cloud fallback. Leave blank to use local connection only.
 
 > **Single connection limit:** AlphaESS firmware allows only one active local connection at a time. Don't run other AlphaESS integrations on the same inverter in parallel.
+
+### Troubleshooting: curtailment enabled but export continues
+
+1. **Check the firmware setting first** — Modbus export control must be enabled in the AlphaESS app (see [DC Curtailment firmware requirement](#dc-curtailment-firmware-requirement) above). This is the most common cause.
+2. Check PowerSync logs for `AlphaESS export limit set to 0%` — if absent, the write is not being attempted (DC curtailment toggle may be off).
+3. If the log shows `0%` written but export continues, the inverter firmware is not enforcing it — the firmware setting is the fix.
 
 ### Status
 
