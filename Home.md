@@ -46,7 +46,7 @@ See [Battery System Setup](Battery-System-Setup) for connection guides and capab
 
 Remote monitoring and control via iOS and Android.
 
-**iOS:** [Join TestFlight](https://testflight.apple.com/join/FhnUtSFy) | **Android:** [Join Beta](https://play.google.com/apps/testing/com.powersync.mobile)
+**iOS:** [Join TestFlight](https://testflight.apple.com/join/FhnUtSFy) | **Android:** [Google Play](https://play.google.com/store/apps/details?id=com.powersync.mobile)
 
 New to PowerSync? Try **Demo Mode** in the mobile app to explore the interface with simulated data — no Home Assistant connection required.
 
