@@ -44,9 +44,9 @@ It runs every 5 minutes, updating the plan as prices and solar forecasts change.
 
 ## Off-Grid Curtailment in the Optimizer (v2.12.0+)
 
-When enabled in Battery Setup > Local Control, the optimizer can physically disconnect the Powerwall from the grid during negative export price periods. This is a stronger curtailment method — the grid connection physically opens, guaranteeing zero export.
+When enabled in Battery Setup > Local Control, the optimizer can physically disconnect the Powerwall from the grid during low-value export periods. This is a stronger curtailment method — the grid connection physically opens, guaranteeing zero export.
 
-The optimizer identifies eligible periods and groups them into runs of at least 15 minutes to avoid rapid reconnection cycling. A reconnect window is automatically inserted before any upcoming charge period.
+The optimizer identifies eligible periods where export value is below 1 c/kWh and projected SOC is near full, then groups them into runs of at least 15 minutes to avoid rapid reconnection cycling. A reconnect window is automatically inserted before any upcoming charge period.
 
 **Requirements:**
 - Tesla Powerwall with completed gateway pairing
@@ -55,6 +55,7 @@ The optimizer identifies eligible periods and groups them into runs of at least 
 
 **Safety gates:**
 - SOC floor (default 40%) — won't go off-grid below this battery level
+- Near-full battery gate — optimizer overlay only schedules off-grid curtailment when projected SOC is at least 98%
 - Daily duration cap (default 6 hours)
 
 When the optimizer is enabled, the independent curtailment loop is bypassed to prevent conflicts. If the optimizer is disabled, the independent curtailment loop still works.
@@ -163,12 +164,13 @@ It appears under your PowerSync device in **Settings → Devices & Services → 
 
 ## Hardware Backup Reserve (v2.5.0+)
 
-The **hardware backup reserve** is a floor that the battery hardware enforces independently of the optimizer. This is useful as a safety net — even if the optimizer schedules a full discharge, the hardware won't go below this level.
+The **hardware backup reserve** is a floor that supported battery hardware enforces independently of the optimizer. This is useful as a safety net — even if the optimizer schedules a full discharge, the hardware should not go below this level.
 
 - Set via the mobile app: **Settings > Optimization > Reserve Levels > Hardware Backup Reserve**
-- This value is written directly to the battery hardware
+- This value is written through `power_sync.set_backup_reserve` using the `percent` field
 - The optimizer's backup reserve is a separate, software-level floor used during schedule planning
 - Typically set the hardware reserve a few percent below the optimizer reserve as a safety margin
+- ESY Sunhome and SAJ H2/HS2 do not expose backup reserve writes, so this hardware floor is not available on those systems
 
 ## Enable/Disable Optimizer
 
@@ -189,43 +191,24 @@ Configure one of:
 5. In the mobile app: **Controls** > toggle **Enable** on the Smart Optimization card
 6. View the schedule by tapping **View Full Schedule**
 
-### Via Automation (v2.5.0+)
+### Via PowerSync Automations
 
-Use the `power_sync.enable_optimizer` and `power_sync.disable_optimizer` services in HA automations. For example, disable the optimizer during a manual force charge window and re-enable it afterwards:
-
-```yaml
-automation:
-  - alias: "Disable optimizer for manual charge"
-    trigger:
-      - platform: state
-        entity_id: input_boolean.manual_charge
-        to: "on"
-    action:
-      - service: power_sync.disable_optimizer
-      - service: power_sync.force_charge
-        data:
-          duration_minutes: 60
-  - alias: "Re-enable optimizer after manual charge"
-    trigger:
-      - platform: state
-        entity_id: input_boolean.manual_charge
-        to: "off"
-    action:
-      - service: power_sync.enable_optimizer
-```
+Use the mobile app's **Automations** screen to add **Enable Optimizer** and **Disable Optimizer** actions. These are PowerSync automation actions, not Home Assistant Developer Tools services. For Home Assistant YAML automations, call `power_sync.force_charge`, `power_sync.force_discharge`, or `power_sync.restore_normal` as needed, and use the PowerSync app control to change the optimizer state.
 
 ## Forecast Sensors
 
 PowerSync creates forecast sensors for dashboard visibility:
 
-| Sensor | Description | Unit |
-|--------|-------------|------|
-| `sensor.powersync_price_import_forecast` | Grid import price forecast | $/kWh |
-| `sensor.powersync_price_export_forecast` | Feed-in/export price forecast | $/kWh |
-| `sensor.powersync_solar_forecast` | Solar PV generation forecast | W |
-| `sensor.powersync_load_forecast` | Home consumption forecast | W |
+| Sensor | Description | Unit / Attributes |
+|--------|-------------|-------------------|
+| `sensor.power_sync_lp_import_price_forecast` | Average grid import price over the optimizer horizon | $/kWh; attributes include `min_price`, `max_price`, `price_values` |
+| `sensor.power_sync_lp_export_price_forecast` | Average export/feed-in value over the optimizer horizon | $/kWh; attributes include `min_price`, `max_price`, `price_values` |
+| `sensor.power_sync_lp_solar_forecast` | Total forecast solar energy over the optimizer horizon | kWh; attributes include `peak_kw`, `forecast_values_kw` |
+| `sensor.power_sync_lp_load_forecast` | Total forecast home load over the optimizer horizon | kWh; attributes include `peak_kw`, `forecast_values_kw` |
+| `sensor.power_sync_load_forecast_today_remaining` | Remaining load forecast for today | kWh; includes Away Mode recovery attributes when active |
+| `sensor.power_sync_load_forecast_tomorrow` | Tomorrow's load forecast | kWh |
 
-Each sensor includes a `forecast` attribute with up to 576 data points (48 hours at 5-minute intervals).
+Forecast arrays can contain up to 576 data points (48 hours at 5-minute intervals).
 
 ## Understanding the Schedule
 

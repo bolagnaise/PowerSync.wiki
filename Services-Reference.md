@@ -1,99 +1,81 @@
 # Services Reference
 
+PowerSync services are battery-agnostic where possible. Brand-specific control is routed through the configured coordinator, so most automations should use the generic `power_sync.*` services instead of brand names.
+
 ## Core Services
 
 | Service | Description | Parameters |
 |---------|-------------|------------|
-| `power_sync.sync_tou_schedule` | Manually sync TOU tariff to battery | None |
-| `power_sync.sync_now` | Refresh data from provider and battery | None |
+| `power_sync.sync_tou_schedule` | Manually sync the current tariff/schedule to supported battery systems | None |
+| `power_sync.sync_now` | Refresh provider and battery data immediately | None |
 
 ## Battery Control
 
 | Service | Description | Parameters |
 |---------|-------------|------------|
-| `power_sync.force_charge` | Force charge from grid | `duration_minutes` (required), `power_w` (optional) |
-| `power_sync.force_discharge` | Force discharge to grid | `duration_minutes` (required), `power_w` (optional) |
-| `power_sync.hold_battery_soc` | Hold battery at its current level (block charge + discharge) | `duration_minutes` (required) |
-| `power_sync.set_self_consumption` | Pure self-consumption mode (ignore TOU pricing) | None (persistent toggle) |
-| `power_sync.restore_normal` | Cancel any active force mode and return to normal operation | None |
+| `power_sync.force_charge` | Force battery charge from grid for a timed window | `duration` optional, minutes, default 30; `power_w` optional, 0/omitted uses the inverter default |
+| `power_sync.force_discharge` | Force battery discharge/export for a timed window | `duration` optional, minutes, default 30; `power_w` optional, 0/omitted uses the inverter default |
+| `power_sync.hold_battery_soc` | Hold the battery around its current SOC and block normal charge/discharge where the hardware supports it | `duration` optional, minutes, default 30 |
+| `power_sync.set_self_consumption` | Put the battery into self-consumption mode | None |
+| `power_sync.restore_normal` | Cancel force/hold/self-consumption overrides and return to normal operation | None |
 
-> **Brand coverage:** All services work for Tesla, Sigenergy, Sungrow, FoxESS, GoodWe, AlphaESS, Solax Hybrid, ESY Sunhome, and SAJ H2/HS2. Force modes auto-release after `duration_minutes` via a timer. ESY Sunhome and SAJ H2/HS2 do not support `set_backup_reserve` (logged as no-op). ESY Sunhome uses mode-only control — charge/discharge power level is firmware-managed.
->
-> **`hold_battery_soc` note:** Tesla and AlphaESS can't strictly lock the battery — solar excess may still charge it. Sigenergy, Sungrow, FoxESS, and GoodWe have native standby modes and lock cleanly. The service returns a `warning` field explaining any limitation.
->
-> **Manual vs optimizer activity:** Force modes triggered manually (mobile app, automations, Developer Tools) appear on the Controls screen countdown. Actions taken by the optimizer appear separately on the Smart Optimization screen.
+**Coverage notes:**
+
+- Force charge/discharge routes through Tesla, Sigenergy, Sungrow, FoxESS, GoodWe, AlphaESS, Solax Hybrid, ESY Sunhome, and SAJ H2/HS2 where the configured hardware supports the action.
+- `power_w` is best-effort. ESY Sunhome is mode-only, and SAJ H2/HS2 uses a percentage of rated power through the upstream SAJ integration.
+- `hold_battery_soc` is strongest on Modbus systems with a standby/backup mode. Tesla and AlphaESS are best-effort; solar surplus can still move SOC.
+
+## Backup Reserve
+
+| Service | Description | Parameters |
+|---------|-------------|------------|
+| `power_sync.set_backup_reserve` | Set the hardware backup reserve / minimum SOC | `percent` required, 0-100 |
+
+Supported reserve writes: Tesla Powerwall, Sigenergy, Sungrow, FoxESS, GoodWe, and Solax Hybrid. ESY Sunhome and SAJ H2/HS2 do not expose backup reserve control, so the call is logged as a no-op for those systems.
+
+Tesla currently rejects reserve values from 81-99%; PowerSync clamps those requests to 100%.
 
 ## Tesla Powerwall Settings
 
 | Service | Description | Parameters |
 |---------|-------------|------------|
-| `power_sync.set_backup_reserve` | Set backup reserve percentage | `backup_reserve` (0-100) |
-| `power_sync.set_operation_mode` | Set operation mode | `mode` (autonomous, self_consumption, backup) |
-| `power_sync.set_grid_export` | Set grid export behaviour | `export` (everything, pv_only, never) |
-| `power_sync.set_grid_charging` | Enable/disable grid charging | `enabled` (true/false) |
+| `power_sync.set_operation_mode` | Set Powerwall operation mode | `mode`: `autonomous`, `self_consumption`, or `backup` |
+| `power_sync.set_grid_export` | Set Powerwall grid export rule | `rule`: `never`, `pv_only`, or `battery_ok` |
+| `power_sync.set_grid_charging` | Enable or disable grid charging | `enabled` boolean |
+| `power_sync.set_storm_watch` | Enable or disable Storm Watch when the site supports it | `enabled` boolean |
+| `power_sync.set_off_grid_ev_reserve` | Set the battery percentage reserved for EV charging during an outage | `percent` required, 0-100 |
+| `power_sync.set_vpp_enrollment` | Enroll or unenroll from a Tesla grid-services program | `program_id`, `enrolled` boolean |
+| `power_sync.schedule_max_backup` | Raise backup reserve to 100% for a fixed window, then restore the previous reserve | `duration_minutes` required, 1-1440 |
+| `power_sync.refresh_calibration` | Clear PowerSync's local Powerwall calibration guard after a calibration cycle | None |
 
 ## Tesla Powerwall Local Control
 
 | Service | Description | Parameters |
 |---------|-------------|------------|
-| `power_sync.powerwall_go_off_grid` | Physically disconnect from grid (open contactor) | None |
-| `power_sync.powerwall_reconnect_grid` | Reconnect to grid (close contactor) | None |
+| `power_sync.powerwall_go_off_grid` | Physically disconnect from grid using local Powerwall control | `bypass_soc_check` optional boolean; `mode` optional advanced TEDAPI mode override |
+| `power_sync.powerwall_reconnect_grid` | Reconnect to grid | None |
+| `power_sync.powerwall_verify_pairing` | Verify the stored local pairing key | None |
 
-> Requires completed gateway pairing. Available for Powerwall 3 (uses signed cloud commands) and Powerwall 2 (uses local REST API).
-
-## Sungrow Battery Control
-
-| Service | Description | Parameters |
-|---------|-------------|------------|
-| `power_sync.sungrow_force_charge` | Force charge from grid | `duration_minutes` (optional) |
-| `power_sync.sungrow_force_discharge` | Force discharge to grid | `duration_minutes` (optional) |
-| `power_sync.sungrow_restore_normal` | Restore self-consumption mode | None |
-| `power_sync.sungrow_set_backup_reserve` | Set backup reserve percentage | `percent` (0-100) |
-| `power_sync.sungrow_set_charge_rate` | Set max charge rate | `kw` (kilowatts) |
-| `power_sync.sungrow_set_discharge_rate` | Set max discharge rate | `kw` (kilowatts) |
-| `power_sync.sungrow_set_export_limit` | Set grid export limit | `watts` (0 to disable) |
-
-## Sigenergy Control (v2.5.0+)
-
-| Service | Description | Parameters |
-|---------|-------------|------------|
-| `power_sync.sigenergy_force_charge` | Force charge battery from grid | `duration_minutes` (optional) |
-| `power_sync.sigenergy_force_discharge` | Force discharge battery to grid | `duration_minutes` (optional) |
-| `power_sync.sigenergy_restore_normal` | Restore normal self-consumption mode | None |
-
-> **Note:** Backup reserve is saved before force modes and restored automatically when `restore_normal` is called.
-
-## FoxESS Control (v2.5.0+)
-
-| Service | Description | Parameters |
-|---------|-------------|------------|
-| `power_sync.foxess_force_charge` | Force charge from grid | `duration_minutes` (optional), `power_w` (optional) |
-| `power_sync.foxess_force_discharge` | Force discharge to grid | `duration_minutes` (optional), `power_w` (optional) |
-| `power_sync.foxess_restore_normal` | Restore normal operation | None |
-| `power_sync.foxess_set_work_mode` | Set inverter work mode | `mode` (self_use, feed_in, backup) |
-| `power_sync.foxess_set_min_soc` | Set minimum SOC / backup reserve | `percent` (0-100) |
-
-> **Note:** The `power_w` parameter sets the force mode power level. If omitted, the inverter's configured maximum is used.
-
-## Optimizer Control (v2.5.0+)
-
-| Service | Description | Parameters |
-|---------|-------------|------------|
-| `power_sync.enable_optimizer` | Enable the Smart Optimizer | None |
-| `power_sync.disable_optimizer` | Disable the Smart Optimizer | None |
-
-These can be used in automations — for example, disable the optimizer during a manual force charge and re-enable it afterwards.
+Local off-grid control requires completed gateway pairing. Powerwall 3 uses signed TEDAPI commands; Powerwall 2 uses the local gateway path.
 
 ## AC Inverter Curtailment
 
 | Service | Description | Parameters |
 |---------|-------------|------------|
-| `power_sync.curtail_inverter` | Manually curtail AC inverter to zero export | None |
-| `power_sync.restore_inverter` | Restore AC inverter to normal operation | None |
+| `power_sync.curtail_inverter` | Manually curtail the configured AC-coupled inverter | `mode` optional: `load_following` default or `shutdown` |
+| `power_sync.restore_inverter` | Restore the configured AC-coupled inverter to normal operation | None |
+
+Automatic curtailment uses the configured AC inverter settings and current price/load data. Manual `load_following` mode passes home load to controllers that support it; unsupported paths fall back to zero export or native curtailment behavior.
 
 ## Data Services
 
 | Service | Description | Parameters |
 |---------|-------------|------------|
-| `power_sync.get_calendar_history` | Get energy history (for mobile app) | `start_date`, `end_date` |
-| `power_sync.sync_battery_health` | Sync battery health data (Tesla). Not needed for Sungrow, Sigenergy, GoodWe, AlphaESS, ESY Sunhome, or FoxESS H3 Smart — state of health is read automatically for these systems. | None |
+| `power_sync.get_calendar_history` | Return battery energy history for the mobile app | `period` optional: `day`, `week`, `month`, or `year` |
+| `power_sync.sync_battery_health` | Update Tesla battery-health data from a mobile TEDAPI scan or capacity blueprint | `original_capacity_wh`, `current_capacity_wh`, `degradation_percent`; optional `battery_count`, `scanned_at` |
+
+`get_calendar_history` supports service responses in Home Assistant versions that expose response data from service calls.
+
+## PowerSync Automation Actions
+
+The mobile app's Automations engine also exposes actions such as Enable Optimizer, Disable Optimizer, AEMO spike export, EV charging actions, and grid-status workflows. These are PowerSync automation actions, not separate Home Assistant Developer Tools services.

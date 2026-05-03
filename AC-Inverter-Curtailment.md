@@ -4,9 +4,11 @@ PowerSync can directly control a separate AC-coupled solar inverter to stop grid
 
 ## How It Works
 
-When the grid export price drops to or below 0 c/kWh, PowerSync limits the solar inverter's output so that it covers home load and battery charging but exports nothing to the grid. When prices recover, the inverter is restored to full output.
+PowerSync curtails AC-coupled solar when exporting would lose money or when negative import pricing makes grid import preferable. In practice this means curtailment can trigger when import price is below 0 c/kWh, or when the site is exporting and export earnings are negative or near-zero. When prices recover, the inverter is restored to full output.
 
-**Load-Following Mode:** All supported brands track your real-time home load. Instead of shutting the inverter down to zero, the output limit is set to match your current consumption — solar keeps powering the house and charging the battery, only the grid export is blocked. A fast 30-second update timer re-applies the limit as your load changes throughout the day. If home load data is unavailable, the inverter falls back to zero export.
+**Load-Following Mode:** Most supported brands can track your real-time home load. Instead of shutting the inverter down to zero, the output limit is set to match your current consumption — solar keeps powering the house and charging the battery, only the grid export is blocked. A fast 30-second update timer re-applies the limit as your load changes throughout the day. If home load data is unavailable, the inverter falls back to zero export.
+
+Some hardware paths are zero-export only: Sigenergy and AlphaESS rely on their inverter export-limit registers, and Enphase grid-profile fallback can only switch to a configured zero-export profile. Fronius defaults to using the inverter's preconfigured export limit unless Load-Following Mode is enabled in PowerSync.
 
 **Restore SOC Threshold:** If curtailment is active but your battery level drops below this value (default 98%), the inverter is restored to full output so the battery can charge. Raise this if you want curtailment to hold longer; lower it if you want the battery to have more room before restoration kicks in.
 
@@ -230,13 +232,13 @@ Curtailment via the grid export limit. Use this when a third-party AC-coupled in
 | Port | 502 |
 | Slave ID | 247 |
 
-> **Note:** In this mode, curtailment always sets zero export. Load-following is not supported — solar continues powering the house and charging the battery, only grid export is blocked.
+> **Note:** In this mode, curtailment sets zero export. Load-following is not supported — solar continues powering the house and charging the battery, only grid export is blocked.
 
 ---
 
 ## AlphaESS
 
-Curtailment uses the same local connection as the battery system setup.
+Curtailment uses the same local connection as the battery system setup and writes the AlphaESS export-limit register. It is zero-export control, not dynamic load following.
 
 ### Prerequisites
 

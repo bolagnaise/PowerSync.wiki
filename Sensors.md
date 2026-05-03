@@ -109,7 +109,7 @@ Available for **all battery systems**:
 | AlphaESS | Read automatically from inverter | None — works out of the box |
 | ESY Sunhome | Read from BMS via ESY Sunhome integration | None — works out of the box |
 | FoxESS H3 Smart | Read automatically from inverter | None — works out of the box |
-| Tesla | TEDAPI scan via mobile app, or capacity sensor blueprint | See [Blueprint](#battery-health-blueprint) below |
+| Tesla | TEDAPI scan via mobile app, or capacity sensor blueprint | See [Dashboard Setup](Dashboard-Setup#battery-health-from-capacity-sensor-tesla) |
 | FoxESS (H1/H3/H3-Pro/KH) | Not available | Shows "Unknown" |
 | Solax Hybrid | Not available | Shows "Unknown" |
 | SAJ H2 / HS2 | Not available | Shows "Unknown" |
@@ -126,4 +126,17 @@ When [Smart Optimization](Smart-Optimization) is enabled, these sensors are crea
 | Optimizer Next Action | `sensor.power_sync_optimization_next_action` | Next scheduled action. Attributes: `time` (ISO timestamp), `power_w` |
 | Optimizer Force Charge Windows | `sensor.power_sync_optimization_force_charge_windows` | Upcoming LP-planned grid charge windows as compact time ranges (e.g. `02:30-04:15`). Attributes: `count`, `total_minutes`, `windows` (list with `start_time`, `end_time`, `power_w`, `soc` per window) |
 
-> **Note:** Price forecast sensors (`powersync_price_import_forecast`, `powersync_price_export_forecast`) are only created for dynamic pricing providers (Amber, Octopus Agile/Flux, AEMO, Flow Power, Localvolts). They are skipped for fixed-price providers like GloBird and NZ TOU where prices are already known.
+### Forecast Sensors
+
+When the LP optimizer is running, PowerSync also creates forecast sensors:
+
+| Sensor | Entity ID | Unit | Key Attributes |
+|--------|-----------|------|----------------|
+| Solar Forecast | `sensor.power_sync_lp_solar_forecast` | kWh | `peak_kw`, `forecast_values_kw` |
+| Load Forecast | `sensor.power_sync_lp_load_forecast` | kWh | `peak_kw`, `forecast_values_kw` |
+| Import Price Forecast | `sensor.power_sync_lp_import_price_forecast` | $/kWh | `min_price`, `max_price`, `price_values` |
+| Export Price Forecast | `sensor.power_sync_lp_export_price_forecast` | $/kWh | `min_price`, `max_price`, `price_values` |
+| Load Forecast Today Remaining | `sensor.power_sync_load_forecast_today_remaining` | kWh | Away Mode recovery attributes when active |
+| Load Forecast Tomorrow | `sensor.power_sync_load_forecast_tomorrow` | kWh | `hourly_forecast` |
+
+> **Note:** Price forecast sensors are most useful for dynamic pricing providers (Amber, Octopus Agile/Flux, AEMO, Flow Power, Localvolts, EPEX). Fixed-price providers still use known tariff periods for optimization.

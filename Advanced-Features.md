@@ -27,18 +27,22 @@ Works with any battery system that supports force charge/discharge:
 
 ## Solar Curtailment
 
-Prevents paying to export solar during negative pricing periods (price at or below 0c/kWh).
+Prevents paying to export solar during negative or near-zero export-value periods.
 
 | Battery System | Behavior |
 |----------------|----------|
 | **Tesla** | Sets export to "never", restores to normal when prices recover |
-| **Sigenergy** | Sets export limit to 0kW (load-following mode) |
-| **FoxESS** | Limits inverter output to zero export, restores on positive prices |
+| **Sigenergy** | Sets the Modbus export limit to zero export |
+| **FoxESS** | Limits inverter output to zero export, restores when export value recovers |
+| **GoodWe** | Sets the hybrid inverter export limit to zero export |
+| **AlphaESS** | Writes the Modbus export-limit register; requires firmware export control enabled |
+| **AC-coupled inverter** | Uses the configured AC inverter controller, usually load-following when home-load data is available |
 
-**Load-Following Mode (Sigenergy/FoxESS):**
+**Load-Following Mode (AC inverter controllers):**
 - Solar continues powering the house
 - Battery still charges from solar
 - Only grid export is blocked during negative prices
+- Sigenergy and AlphaESS DC curtailment are zero-export paths rather than dynamic load following
 
 ---
 
@@ -159,7 +163,7 @@ Enable in Settings > Battery Setup > Local Control > Off-Grid Curtailment.
 
 Safety gates:
 - **Minimum SOC floor** — won't go off-grid below this battery level (default 20%)
-- **Daily duration cap** — limits total off-grid time per day (default 4 hours)
+- **Daily duration cap** — limits total off-grid time per day (default 6 hours)
 - Automatic reconnection when prices recover
 
 ### HA Services
@@ -247,7 +251,9 @@ For Tesla Powerwall users, **Apply artificial price during peak** pushes a $2/kW
 | `sensor.power_sync_in_demand_charge_period` | — | `True` when the current time is inside the configured demand window |
 | `sensor.power_sync_peak_demand_this_cycle` | kW | Highest grid import recorded so far this billing cycle |
 | `sensor.power_sync_demand_charge_cost` | $ | Estimated demand charge for the cycle (`peak_kW × rate`) |
-| `sensor.power_sync_days_until_demand_reset` | days | Days until the billing cycle resets |
+| `sensor.power_sync_daily_supply_charge_cost` | $ | Daily supply charges accumulated so far this month |
+| `sensor.power_sync_monthly_supply_charge` | $ | Fixed monthly supply charge configured for the plan |
+| `sensor.power_sync_total_monthly_cost` | $ | Demand charge + supply-charge estimate for the current cycle |
 
 The `peak_demand_this_cycle` sensor only tracks **grid imports** (exports don't count unless Apply to includes "Sell Only" or "Both").
 

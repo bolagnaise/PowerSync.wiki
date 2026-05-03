@@ -287,7 +287,9 @@ PowerSync will now route force charge, force discharge, and normal operation com
 GoodWe controls backup reserve using depth of discharge (how deeply the battery is allowed to deplete). PowerSync converts automatically:
 - Setting backup reserve to 20% → battery allowed to deplete to 20%
 - Setting backup reserve to 100% → battery kept fully charged (full backup)
-- Maximum depletion is capped at 89% (minimum 11% always reserved)
+- Internally this is written as DOD = 100 - reserve percentage
+
+When leaving force-charge or force-discharge modes, PowerSync restores General / Auto operation before applying the reserve floor so the inverter is no longer stuck in ECO Charge or ECO Discharge while the DOD setting is updated.
 
 ---
 

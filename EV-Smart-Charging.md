@@ -25,13 +25,12 @@ Both the battery and EV plans update every 5 minutes.
 
 | Charger Type | Control Method | Notes |
 |--------------|----------------|-------|
-| **Tesla Wall Connector** | Tesla BLE | Requires the Tesla BLE MQTT integration |
-| **OCPP Chargers** | OCPP integration | Works with any charger that uses the OCPP protocol |
-| **Wallbox** | Wallbox integration | — |
-| **Easee** | Easee integration | — |
-| **Generic** | Switch + Number entity | Any charger with a simple on/off switch and current control |
+| **Tesla vehicle charging** | Tesla Fleet API, Teslemetry, Tesla BLE, or combined cloud + local fallback | Vehicle SOC/location/plug state is read from the selected Tesla EV provider |
+| **OCPP Chargers** | Built-in OCPP central system or HACS OCPP entities | Works with chargers that expose OCPP status/start/stop/current control |
+| **Zaptec** | Zaptec HA integration entity or direct Zaptec Cloud API | Standalone Zaptec Cloud mode does not require the Zaptec HA integration |
+| **Generic** | Switch + Number entity, with optional status and SOC sensors | Use for any charger that exposes simple on/off and current-control entities |
 
-> If your charger's HA integration uses different service names or entity patterns, it may not work automatically. Please report issues on Discord.
+> If your charger's HA integration uses different service names or entity patterns, configure it as a Generic charger or report the entity pattern on Discord.
 
 ### OCPP Chargers
 

@@ -13,8 +13,8 @@ Welcome to the PowerSync wiki. This is the detailed reference for setting up and
 | **Tesla Powerwall** | PowerSync.cc, Fleet API, or Teslemetry |
 | **Sigenergy** | Cloud API + local Modbus TCP |
 | **Sungrow SH-series** | Local Modbus TCP |
-| **FoxESS** (H1, H3, H3-Pro, H3 Smart, KH) | Modbus TCP or RS485 |
-| **GoodWe hybrid** (ET/EH/BT/BH/ES/EM/BP) | UDP or TCP (local), or Modbus TCP gateway |
+| **FoxESS** (H1, H3, H3-Pro, H3 Smart, KH + OEM rebrands) | Modbus TCP or RS485 |
+| **GoodWe hybrid** (ET/EH/BT/BH/ES/EM/BP) | UDP or TCP (local), or Modbus TCP gateway via EMS mode |
 | **AlphaESS** (SMILE/Storion) | Local Modbus TCP + optional Cloud API |
 | **ESY Sunhome** (HM series) | Via ESY Sunhome companion integration (HACS) |
 | **Solax Hybrid** (X1/X3 Gen4–Gen6, AC Retro-Fit) | Via Solax Modbus companion integration (HACS) |
@@ -41,6 +41,10 @@ See [Battery System Setup](Battery-System-Setup) for connection guides and capab
 - [Services Reference](Services-Reference)
 - [Dashboard Setup](Dashboard-Setup)
 - [Troubleshooting](Troubleshooting)
+
+## Automation & Controls
+
+PowerSync exposes Home Assistant services for force charge/discharge, Hold SOC, backup reserve, Tesla off-grid/reconnect, AC inverter curtailment, and battery-health sync. The mobile app also includes PowerSync automation actions for optimizer toggles, AEMO spike handling, EV charging, and grid-status workflows.
 
 ## Mobile App
 
