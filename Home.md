@@ -6,6 +6,12 @@
 
 Welcome to the PowerSync wiki. This is the detailed reference for setting up and configuring PowerSync.
 
+## Getting Started
+
+- [Installation](Installation)
+- [Electricity Providers](Electricity-Providers)
+- [Battery System Setup](Battery-System-Setup)
+
 ## Supported Battery Systems
 
 | System | Connection |
@@ -22,12 +28,6 @@ Welcome to the PowerSync wiki. This is the detailed reference for setting up and
 | **Neovolt / Bytewatt** | Via Neovolt Modbus companion integration (HACS) |
 
 See [Battery System Setup](Battery-System-Setup) for connection guides and capability details.
-
-## Getting Started
-
-- [Installation](Installation)
-- [Battery System Setup](Battery-System-Setup)
-- [Electricity Providers](Electricity-Providers)
 
 ## Features
 

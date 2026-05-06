@@ -186,11 +186,14 @@ Configure one of:
 ### Manual
 
 1. **Install Solcast Solar** (see prerequisites above)
-2. Go to **Settings > Devices & Services > PowerSync > Configure**
-3. Select **Smart Optimization (Built-in LP)** as your optimization provider
-4. Set your **backup reserve** percentage
-5. In the mobile app: **Controls** > toggle **Enable** on the Smart Optimization card
-6. View the schedule by tapping **View Full Schedule**
+2. During initial PowerSync setup, choose your electricity provider and battery system first
+3. On the **Optimization Provider** step, select **Smart Optimization (Built-in LP)**
+4. Set battery capacity, maximum charge/discharge power, and the optimizer backup reserve
+5. Complete the battery connection step for your battery system
+6. In the mobile app: **Controls** > toggle **Enable** on the Smart Optimization card
+7. View the schedule by tapping **View Full Schedule**
+
+For existing installations, go to **Settings > Devices & Services > PowerSync > Configure > Optimization**.
 
 ### Via PowerSync Automations
 

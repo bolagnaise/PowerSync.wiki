@@ -199,11 +199,13 @@ Leave this field blank — Sigenergy no longer requires a Device ID for authenti
 
 ### Sigenergy Configuration
 
-1. Select **Sigenergy** as your battery system
-2. Enter Cloud credentials (email, password)
-3. Select your station from the list
-4. Enter your inverter's **IP address**
-5. Optionally enable DC solar curtailment
+1. In initial setup, choose your electricity provider first
+2. Select **Sigenergy** as your battery system
+3. Select your optimization provider
+4. Enter Cloud credentials (email, password)
+5. Select your station from the list
+6. Enter your inverter's **IP address**
+7. After setup, use **Configure > Solar Curtailment** if you want Sigenergy DC curtailment or AC inverter curtailment
 
 ---
 

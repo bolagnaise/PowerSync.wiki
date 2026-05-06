@@ -27,17 +27,43 @@
 
 ## Configure
 
+The initial Home Assistant setup flow follows this order:
+
 1. Select your **electricity provider**:
    - **Australia:** Amber Electric, Localvolts, Flow Power, Globird, AEMO VPP
    - **UK:** Octopus Energy
    - **Europe:** EPEX Day-Ahead
    - **New Zealand:** NZ TOU
-2. Enter credentials if required:
-   - Amber Electric: API token
+2. Complete the provider-specific pricing step:
+   - Amber Electric: API token, then site/NMI selection
+   - Flow Power: NEM region and base rate, then network tariff
    - Localvolts: API key, Partner ID, and NMI
-   - Flow Power portal and Octopus Saving Sessions: optional account/API details
-3. Select your **battery system** (Tesla Powerwall, FoxESS, Sigenergy, GoodWe, Sungrow SH-series, AlphaESS, Solax Hybrid, ESY Sunhome, SAJ H2/HS2, or Neovolt/Bytewatt)
-4. Enter battery connection details (see [Battery System Setup](Battery-System-Setup))
+   - Octopus Energy: product and GSP region
+   - EPEX: market region and VAT/tax settings
+   - Globird, AEMO VPP, Other/Custom TOU, and NZ TOU: static tariff / AEMO / retailer details
+3. Select your **battery system**:
+   - Tesla Powerwall, FoxESS, Sigenergy, GoodWe, Sungrow SH-series, AlphaESS, Solax Hybrid, ESY Sunhome, SAJ H2/HS2, or Neovolt/Bytewatt
+4. Select your **optimization provider**:
+   - Smart Optimization (PowerSync LP), or the battery's native/built-in optimizer
+5. If Smart Optimization is selected, enter optimizer basics:
+   - battery capacity, maximum charge/discharge power, and optimizer backup reserve
+6. Enter battery connection details (see [Battery System Setup](Battery-System-Setup))
+
+Initial setup ends after the battery connection step. Fine-tuning is done afterwards from **Settings > Devices & Services > PowerSync > Configure** or from the mobile app.
+
+The **Configure** button opens a menu in this order:
+
+1. Electricity provider options
+2. Battery connection settings for your selected battery system
+3. Optimization settings
+4. AC inverter settings
+5. Solar curtailment settings
+6. Demand charge settings
+7. EV charging settings
+8. Weather and solar forecast settings
+9. Auto-update settings
+
+If you enter through **Electricity provider options** and continue through the full provider path, PowerSync then chains through demand charges, curtailment, optional AC inverter connection, weather/solar forecast, and EV charging.
 
 ## Verify Setup
 

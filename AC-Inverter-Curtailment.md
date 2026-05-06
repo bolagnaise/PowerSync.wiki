@@ -15,8 +15,8 @@ Some hardware paths are zero-export only: Sigenergy and AlphaESS rely on their i
 ## Setup
 
 1. Go to **Settings > Devices & Services > PowerSync > Configure**
-2. Select **AC-Coupled Inverter Curtailment**
-3. Enable curtailment and choose your inverter brand
+2. Select **Solar Curtailment** and enable AC inverter curtailment, or select **AC Inverter** if you are editing an existing inverter connection
+3. Choose your inverter brand
 4. Enter the brand-specific connection details (see below)
 5. Set the **Restore SOC Threshold** (default 98%)
 
