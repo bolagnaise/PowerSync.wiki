@@ -19,6 +19,7 @@ Welcome to the PowerSync wiki. This is the detailed reference for setting up and
 | **ESY Sunhome** (HM series) | Via ESY Sunhome companion integration (HACS) |
 | **Solax Hybrid** (X1/X3 Gen4–Gen6, AC Retro-Fit) | Via Solax Modbus companion integration (HACS) |
 | **SAJ H2 / HS2** | Via SAJ H2 Modbus companion integration (HACS) |
+| **Neovolt / Bytewatt** | Via Neovolt Modbus companion integration (HACS) |
 
 See [Battery System Setup](Battery-System-Setup) for connection guides and capability details.
 
@@ -44,7 +45,9 @@ See [Battery System Setup](Battery-System-Setup) for connection guides and capab
 
 ## Automation & Controls
 
-PowerSync exposes Home Assistant services for force charge/discharge, Hold SOC, backup reserve, Tesla off-grid/reconnect, AC inverter curtailment, and battery-health sync. The mobile app also includes PowerSync automation actions for optimizer toggles, AEMO spike handling, EV charging, and grid-status workflows.
+PowerSync exposes Home Assistant services for force charge/discharge, Hold SOC, backup reserve, Tesla off-grid/reconnect, AC inverter curtailment, and battery-health sync. It also creates control entities for common actions, including duration selectors, power targets, monitoring mode, auto-update, Away Mode, Profit Max mode, Tesla grid charging/export controls, and Powerwall local pairing/off-grid controls where supported.
+
+The mobile app also includes PowerSync automation actions for optimizer toggles, AEMO spike handling, EV charging, and grid-status workflows.
 
 ## Mobile App
 

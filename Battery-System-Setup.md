@@ -13,6 +13,7 @@
 | **Solax Hybrid** (X1/X3 Gen4–Gen6, AC Retro-Fit) | Via [Solax Modbus](https://github.com/wills106/homeassistant-solax-modbus) integration (HACS) | Gen2/Gen3 not supported |
 | **ESY Sunhome** (HM series) | Via [ESY Sunhome](https://github.com/branko-lazarevic/esysunhome) integration (HACS) | No W-level power setpoints; no backup reserve control |
 | **SAJ H2 / HS2** | Via [SAJ H2 Modbus](https://github.com/stanus74/home-assistant-saj-h2-modbus) integration (HACS) | No backup reserve control |
+| **Neovolt / Bytewatt** | Via Neovolt Modbus integration (HACS) | Requires dispatch entities from the upstream integration |
 
 ---
 
@@ -635,6 +636,59 @@ Power is specified as a percentage of the inverter's rated maximum (0–1000 sca
 ### Status
 
 SAJ H2 support is available in the current release. Report issues on [Discord](https://discord.gg/eaWDWxEWE3).
+
+---
+
+## Neovolt / Bytewatt
+
+Full support for Neovolt / Bytewatt battery systems via the upstream Neovolt Modbus Home Assistant integration. PowerSync does not open a second Modbus session; it discovers the entities created by the Neovolt integration and sends commands through Home Assistant services.
+
+### Prerequisites
+
+- The **Neovolt Modbus integration** installed and working in Home Assistant.
+- The upstream integration must expose the required telemetry sensors and dispatch controls before PowerSync setup.
+
+### Required Entities
+
+PowerSync auto-discovers common Neovolt entity names from the selected Neovolt config entry.
+
+| Purpose | Typical Entity Suffix |
+|---------|-----------------------|
+| Battery power | `combined_battery_power` or `battery_power` |
+| Battery SOC | `combined_battery_soc` or `battery_soc` |
+| Grid power | `grid_total_active_power` or `grid_power_total` |
+| Home load | `combined_house_load` or `total_house_load` |
+| Solar power | `combined_pv_power`, `pv_total_active_power`, or `pv_power_total` |
+| Dispatch mode | `dispatch_mode` select |
+| Dispatch power | `dispatch_power` number |
+| Dispatch duration | `dispatch_duration` number |
+| Charge target SOC | `dispatch_charge_target_soc` or `dispatch_charge_soc` number |
+| Discharge cutoff SOC | `dispatch_discharge_cutoff_soc` or `dispatch_discharge_soc` number |
+
+Optional entities include battery capacity, battery SOH, default discharging cutoff SOC, and a stop-dispatch button.
+
+### Features
+
+- **Smart Optimization** — PowerSync's built-in LP optimizer runs charge/discharge scheduling using Neovolt telemetry and dispatch controls.
+- **Force Charge / Discharge** — Uses Neovolt dispatch mode, power, duration, and target/cutoff SOC entities.
+- **Restore Normal** — Returns dispatch mode to Normal, or presses the stop-dispatch button if available.
+- **Backup Reserve** — Writes the default discharging cutoff SOC when the upstream entity exists.
+- **AEMO Spike Export** — Supported through the generic spike manager for Australian dynamic or VPP setups.
+- **Live Telemetry** — Solar, grid, battery, load, SOC, battery capacity, SOH, and BMS max charge/discharge power where available.
+
+### Setup
+
+1. Install and configure the Neovolt Modbus integration in Home Assistant.
+2. Confirm the required Neovolt entities are present and updating.
+3. Add the **PowerSync** integration and select **Neovolt / Bytewatt** as your battery system.
+4. Select the Neovolt config entry if you have more than one.
+5. Enter maximum charge power, maximum discharge power, and minimum SOC. These are used for dispatch defaults and optimizer modelling.
+
+### Known Limitations
+
+- PowerSync depends on the upstream Neovolt integration's entity names and service behavior.
+- If required dispatch entities are missing, setup aborts with a missing-entities error.
+- DC solar curtailment is not a separate Neovolt path; use Smart Optimization or AC inverter curtailment if your site needs export control.
 
 ---
 

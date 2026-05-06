@@ -36,7 +36,7 @@
    - Amber Electric: API token
    - Localvolts: API key, Partner ID, and NMI
    - Flow Power portal and Octopus Saving Sessions: optional account/API details
-3. Select your **battery system** (Tesla Powerwall, FoxESS, Sigenergy, GoodWe, Sungrow SH-series, AlphaESS, Solax Hybrid, ESY Sunhome, or SAJ H2/HS2)
+3. Select your **battery system** (Tesla Powerwall, FoxESS, Sigenergy, GoodWe, Sungrow SH-series, AlphaESS, Solax Hybrid, ESY Sunhome, SAJ H2/HS2, or Neovolt/Bytewatt)
 4. Enter battery connection details (see [Battery System Setup](Battery-System-Setup))
 
 ## Verify Setup

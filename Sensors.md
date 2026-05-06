@@ -15,6 +15,47 @@ All battery systems get these real-time power sensors:
 | Battery Power | `sensor.power_sync_battery_power` | kW | Charge (+) / discharge (-) |
 | Home Load | `sensor.power_sync_home_load` | kW | Home consumption |
 | Battery Level | `sensor.power_sync_battery_level` | % | State of charge |
+| Battery Max Charge Power | `sensor.power_sync_battery_max_charge_power` | kW | BMS or configured maximum charge power used by force modes and app sliders |
+| Battery Max Discharge Power | `sensor.power_sync_battery_max_discharge_power` | kW | BMS or configured maximum discharge power used by force modes and app sliders |
+| Battery Mode | `sensor.power_sync_battery_mode` | — | Current PowerSync mode: normal, force charge, force discharge, hold SOC, or self-consumption |
+
+---
+
+## Price and Tariff Sensors
+
+PowerSync creates price sensors based on your electricity provider.
+
+| Sensor | Entity ID | Unit | Description |
+|--------|-----------|------|-------------|
+| Current Import Price | `sensor.power_sync_current_import_price` | $/kWh | Current grid import price after provider-specific adjustments |
+| Current Export Price | `sensor.power_sync_current_export_price` | $/kWh | Current feed-in/export value |
+| TOU Schedule | `sensor.power_sync_tariff_schedule` | — | Current tariff schedule used for display, Tesla tariff sync, static TOU providers, and EV planning |
+| AEMO Price | `sensor.power_sync_aemo_price` | $/MWh | Current AEMO dispatch price when AEMO spike detection is configured |
+| AEMO Spike Status | `sensor.power_sync_aemo_spike_status` | — | Spike detector state and current threshold status |
+
+### Flow Power Sensors
+
+Created for Flow Power users.
+
+| Sensor | Entity ID | Unit | Description |
+|--------|-----------|------|-------------|
+| Flow Power Import Price | `sensor.power_sync_flow_power_price` | $/kWh | Import rate after PEA adjustment |
+| Flow Power Export Price | `sensor.power_sync_flow_power_export_price` | $/kWh | Happy Hour export rate or 0 |
+| Flow Power TWAP 30-Day Average | `sensor.power_sync_flow_power_twap` | c/kWh | Rolling 30-day wholesale average |
+| Flow Power Network Tariff | `sensor.power_sync_flow_power_network_tariff` | c/kWh | Current network tariff rate when configured |
+| Flow Power Amber Comparison | `sensor.power_sync_flow_power_amber_comparison` | $/kWh | Equivalent Amber-style rate for comparison |
+
+When the optional Flow Power portal connection is configured, extra account sensors are also created for actual PEA, BPEA, CPEA, LWAP, TWAP, DLF, and demand values.
+
+### Octopus Saving Session Sensors
+
+Created when Octopus Saving Sessions are enabled.
+
+| Sensor | Entity ID | Description |
+|--------|-----------|-------------|
+| Saving Session Active | `sensor.power_sync_saving_session_active` | Whether a saving session is currently active |
+| Next Saving Session | `sensor.power_sync_next_saving_session` | Next known saving session window |
+| Saving Session Rate | `sensor.power_sync_saving_session_rate` | Reward rate converted from Octopoints when available |
 
 ---
 
@@ -32,6 +73,30 @@ Accumulated energy totals that reset at local midnight. Available for **all batt
 | Daily Home Consumption | `sensor.power_sync_daily_load` | kWh | Home energy consumption today |
 
 All daily energy sensors are compatible with the Home Assistant Energy Dashboard.
+
+---
+
+## Cost Sensors
+
+PowerSync calculates daily and month-to-date costs from the live price feed and measured energy.
+
+| Sensor | Entity ID | Unit | Description |
+|--------|-----------|------|-------------|
+| Daily Import Cost | `sensor.power_sync_daily_import_cost` | currency | Cost of grid imports today |
+| Daily Export Earnings | `sensor.power_sync_daily_export_earnings` | currency | Export earnings today |
+| Daily Average Cost per kWh | `sensor.power_sync_daily_avg_cost_per_kwh` | currency/kWh | Net daily average energy cost |
+| Month-to-Date Average Cost per kWh | `sensor.power_sync_mtd_avg_cost_per_kwh` | currency/kWh | Month-to-date net average energy cost |
+
+### Amber Usage Sensors
+
+For Amber users with usage tracking enabled, PowerSync also creates metered bill sensors from Amber usage data:
+
+| Sensor | Entity ID | Unit | Description |
+|--------|-----------|------|-------------|
+| Yesterday Billed Cost | `sensor.power_sync_amber_usage_yesterday_cost` | currency | Actual metered cost for yesterday |
+| Yesterday Battery Savings | `sensor.power_sync_amber_usage_yesterday_savings` | currency | Estimated savings attributable to battery behavior yesterday |
+| Month To Date Billed Cost | `sensor.power_sync_amber_usage_month_cost` | currency | Actual metered month-to-date cost |
+| Month To Date Battery Savings | `sensor.power_sync_amber_usage_month_savings` | currency | Estimated month-to-date battery savings |
 
 ---
 
@@ -113,6 +178,53 @@ Available for **all battery systems**:
 | FoxESS (H1/H3/H3-Pro/KH) | Not available | Shows "Unknown" |
 | Solax Hybrid | Not available | Shows "Unknown" |
 | SAJ H2 / HS2 | Not available | Shows "Unknown" |
+| Neovolt / Bytewatt | Read from Neovolt integration when exposed | None if the upstream entity exists |
+
+---
+
+## Tesla Extended and Local Sensors
+
+Tesla Powerwall users may receive additional cloud energy-history sensors and local TEDAPI sensors.
+
+### Tesla Cloud Extended Sensors
+
+| Sensor | Entity ID | Description |
+|--------|-----------|-------------|
+| Firmware | `sensor.power_sync_firmware` | Gateway or system firmware version |
+| Lifetime Solar Energy | `sensor.power_sync_lifetime_solar_energy` | Lifetime solar generation |
+| Lifetime Grid Import | `sensor.power_sync_lifetime_grid_import` | Lifetime grid imports |
+| Lifetime Grid Export | `sensor.power_sync_lifetime_grid_export` | Lifetime grid exports |
+| Lifetime Battery Charged | `sensor.power_sync_lifetime_battery_charged` | Lifetime battery charge energy |
+| Lifetime Battery Discharged | `sensor.power_sync_lifetime_battery_discharged` | Lifetime battery discharge energy |
+| Lifetime Home Consumption | `sensor.power_sync_lifetime_home_consumption` | Lifetime site load |
+| Backup Time Remaining | `sensor.power_sync_backup_time_remaining` | Estimated backup runtime |
+| Total Pack Energy | `sensor.power_sync_total_pack_energy` | Total energy stored across packs |
+| Energy Left | `sensor.power_sync_energy_left` | Estimated stored energy remaining |
+| Grid Services Power | `sensor.power_sync_grid_services_power` | Current grid-services dispatch power when applicable |
+
+### Tesla Local TEDAPI Sensors
+
+Created after Powerwall local pairing is completed.
+
+| Sensor | Entity ID Pattern | Description |
+|--------|-------------------|-------------|
+| System Island State | `sensor.power_sync_pw_system_island_state` | Local grid/island status |
+| Powerwall Count | `sensor.power_sync_pw_count` | Number of detected Powerwall blocks |
+| Active Alerts | `sensor.power_sync_pw_active_alerts` | Count and attributes for local gateway alerts |
+| Per-pack SOC | `sensor.powerwall_1_soc`, `sensor.powerwall_2_soc`, ... | State of charge by Powerwall pack |
+| Per-pack Capacity | `sensor.powerwall_1_capacity`, ... | Energy capacity by pack |
+| Per-pack Voltage | `sensor.powerwall_1_voltage`, ... | Pack voltage |
+| Per-pack Temperature | `sensor.powerwall_1_temperature`, ... | Pack temperature |
+| Per-pack SOH | `sensor.powerwall_1_soh`, ... | State of health by pack |
+
+---
+
+## Solar Curtailment and Inverter Status
+
+| Sensor | Entity ID | Description |
+|--------|-----------|-------------|
+| DC Solar Curtailment | `sensor.power_sync_solar_curtailment` | Current DC curtailment state and reason |
+| Inverter Status | `sensor.power_sync_inverter_status` | AC-coupled inverter curtailment state and last action |
 
 ---
 

@@ -22,8 +22,10 @@ PowerSync services are battery-agnostic where possible. Brand-specific control i
 **Coverage notes:**
 
 - Force charge/discharge routes through Tesla, Sigenergy, Sungrow, FoxESS, GoodWe, AlphaESS, Solax Hybrid, ESY Sunhome, and SAJ H2/HS2 where the configured hardware supports the action.
+- Neovolt / Bytewatt is also supported when the upstream Neovolt integration exposes dispatch mode, power, duration, charge target, and discharge cutoff entities.
 - `power_w` is best-effort. ESY Sunhome is mode-only, and SAJ H2/HS2 uses a percentage of rated power through the upstream SAJ integration.
 - `hold_battery_soc` is strongest on Modbus systems with a standby/backup mode. Tesla and AlphaESS are best-effort; solar surplus can still move SOC.
+- Force charge/discharge state is persisted across Home Assistant restarts. If a timed force mode is still valid after restart, PowerSync restores the mode and its expiry timer; if it expired during downtime, PowerSync restores normal operation.
 
 ## Backup Reserve
 
@@ -31,7 +33,7 @@ PowerSync services are battery-agnostic where possible. Brand-specific control i
 |---------|-------------|------------|
 | `power_sync.set_backup_reserve` | Set the hardware backup reserve / minimum SOC | `percent` required, 0-100 |
 
-Supported reserve writes: Tesla Powerwall, Sigenergy, Sungrow, FoxESS, GoodWe, and Solax Hybrid. ESY Sunhome and SAJ H2/HS2 do not expose backup reserve control, so the call is logged as a no-op for those systems.
+Supported reserve writes: Tesla Powerwall, Sigenergy, Sungrow, FoxESS, GoodWe, Solax Hybrid, and Neovolt / Bytewatt when the upstream reserve/cutoff entity exists. ESY Sunhome and SAJ H2/HS2 do not expose backup reserve control, so the call is logged as a no-op for those systems.
 
 Tesla currently rejects reserve values from 81-99%; PowerSync clamps those requests to 100%.
 
@@ -41,6 +43,7 @@ Tesla currently rejects reserve values from 81-99%; PowerSync clamps those reque
 |---------|-------------|------------|
 | `power_sync.set_operation_mode` | Set Powerwall operation mode | `mode`: `autonomous`, `self_consumption`, or `backup` |
 | `power_sync.set_grid_export` | Set Powerwall grid export rule | `rule`: `never`, `pv_only`, or `battery_ok` |
+| `power_sync.set_grid_export_auto` | Restore Tesla's grid export rule from PowerSync's preferred automatic behavior | None |
 | `power_sync.set_grid_charging` | Enable or disable grid charging | `enabled` boolean |
 | `power_sync.set_storm_watch` | Enable or disable Storm Watch when the site supports it | `enabled` boolean |
 | `power_sync.set_off_grid_ev_reserve` | Set the battery percentage reserved for EV charging during an outage | `percent` required, 0-100 |
@@ -57,6 +60,16 @@ Tesla currently rejects reserve values from 81-99%; PowerSync clamps those reque
 | `power_sync.powerwall_verify_pairing` | Verify the stored local pairing key | None |
 
 Local off-grid control requires completed gateway pairing. Powerwall 3 uses signed TEDAPI commands; Powerwall 2 uses the local gateway path.
+
+### Powerwall Local Control Entities
+
+When a Tesla site is configured, PowerSync also exposes helper entities for local control:
+
+| Entity | Purpose |
+|--------|---------|
+| Pair Powerwall Gateway button | Starts local Powerwall gateway pairing. Re-pairing requires a second press within 30 seconds. |
+| Unpair Powerwall Gateway button | Clears the stored local key after a two-press confirmation. |
+| `switch.power_sync_off_grid` | Calls local off-grid / reconnect services and reflects the actual island state when local data is available. |
 
 ## AC Inverter Curtailment
 
@@ -75,6 +88,22 @@ Automatic curtailment uses the configured AC inverter settings and current price
 | `power_sync.sync_battery_health` | Update Tesla battery-health data from a mobile TEDAPI scan or capacity blueprint | `original_capacity_wh`, `current_capacity_wh`, `degradation_percent`; optional `battery_count`, `scanned_at` |
 
 `get_calendar_history` supports service responses in Home Assistant versions that expose response data from service calls.
+
+## Control Entities
+
+These are Home Assistant entities, not Developer Tools services, but they are part of PowerSync's control surface:
+
+| Entity | Description |
+|--------|-------------|
+| `select.power_sync_force_charge_duration` | Default duration used by force-charge controls |
+| `select.power_sync_force_discharge_duration` | Default duration used by force-discharge controls |
+| `number.power_sync_force_power_kw` | Preferred manual force charge/discharge power target in kW; 0 uses inverter/BMS maximum |
+| `switch.power_sync_monitoring_mode` | Blocks all battery and inverter write commands when enabled |
+| `switch.power_sync_auto_update` | Enables PowerSync's HACS update automation |
+| `switch.power_sync_away_mode` | Makes the load forecaster recover from holiday/low-load periods |
+| `switch.power_sync_profit_max_mode` | Uses the more aggressive LP terminal value profile for strong export windows |
+
+Tesla sites also expose number/select/switch entities for backup reserve, off-grid EV reserve, operation mode, grid export rule, grid charging, Storm Watch, and VPP program enrollment when the site supports them.
 
 ## PowerSync Automation Actions
 

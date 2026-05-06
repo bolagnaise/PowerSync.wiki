@@ -60,6 +60,14 @@
 | Curtailment not restoring | Verify Modbus write permissions are enabled on the inverter |
 | Using HA entity fallback | Ensure the [homeassistant-solax-modbus](https://github.com/wills106/homeassistant-solax-modbus) integration is installed and entities are available |
 
+## Neovolt / Bytewatt
+
+| Issue | Solution |
+|-------|----------|
+| Setup aborts with missing entities | Confirm the Neovolt Modbus integration is installed and exposes dispatch mode, dispatch power, dispatch duration, charge target SOC, discharge cutoff SOC, battery power, battery SOC, grid power, load, and solar sensors |
+| Force charge/discharge fails | Check that the Neovolt `dispatch_mode` select accepts `Force Charge`, `Force Discharge`, and `Normal`, and that the dispatch number entities are writable |
+| Backup reserve write fails | The upstream Neovolt integration must expose `discharging_cutoff_soc_default` or `discharging_cutoff_soc`; otherwise PowerSync logs the call as unsupported |
+
 ## OCPP Chargers
 
 | Issue | Solution |
@@ -75,6 +83,15 @@
 | Prices not loading | Verify GSP region code (A-P) matches your Octopus bill |
 | Wrong product | Ensure product code matches your actual tariff |
 | Limited price data | Octopus publishes next-day prices after 4pm UK time |
+| Saving Sessions not appearing | Check whether Direct API mode has an Octopus API key/account number, or whether the BottlecapDave entity source is selected and the source entity is updating |
+
+## EPEX Day-Ahead
+
+| Issue | Solution |
+|-------|----------|
+| Prices are shifted or missing | Confirm the selected bidding zone matches your market and that the EPEX Predictor API has published data for the day |
+| Import prices look too low | Check surcharge and tax percentage in the provider settings; both are applied on top of the day-ahead wholesale price |
+| Export value is wrong | Set a fixed export rate if your feed-in tariff is fixed; leave it at 0 only if you want wholesale export valuation |
 
 ## Smart Optimization
 

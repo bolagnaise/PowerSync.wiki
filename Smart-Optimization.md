@@ -36,7 +36,7 @@ It runs every 5 minutes, updating the plan as prices and solar forecasts change.
 | 48-Hour Planning | Plans battery actions for the next 48 hours |
 | 5-Minute Resolution | Fine-grained control throughout the day |
 | Solar Integration | Uses Solcast forecast data for solar predictions |
-| Price Integration | Works with Amber, Localvolts, Octopus, Flow Power, AEMO, and TOU tariffs |
+| Price Integration | Works with Amber, Localvolts, Octopus, Flow Power, EPEX, AEMO, NZ TOU, and custom TOU tariffs |
 | EV Load Awareness | Incorporates planned EV charging into the load forecast |
 | Daily Cost Tracking | Actual cost (midnight to now) + predicted cost (now to midnight) |
 | Zero Setup | Built-in — no external integrations needed beyond Solcast |
@@ -66,7 +66,7 @@ Solar continues producing while off-grid — it charges the battery and powers t
 
 ## Confidence Decay (Dynamic Pricing Only)
 
-When using dynamic pricing (Amber, AEMO, Octopus Agile/Flux, Flow Power), the optimizer receives price forecasts up to 48 hours ahead. Near-term prices are accurate but far-future forecasts are speculative — a predicted 40c/kWh spike at 2am tomorrow might settle at 22c.
+When using dynamic pricing (Amber, Localvolts, AEMO, Octopus Agile/Flux, Flow Power, EPEX), the optimizer receives price forecasts up to 48 hours ahead. Near-term prices are accurate but far-future forecasts are speculative — a predicted 40c/kWh spike at 2am tomorrow might settle at 22c.
 
 Without adjustment, the optimizer might charge overnight at 20c for a "spike" 18 hours away that never materialises, when cheaper midday solar charging is available in between.
 
@@ -153,7 +153,7 @@ By default, the LP optimizer keeps some charge in reserve for post-horizon needs
 **Trade-off:** the LP will discharge more aggressively toward the end of an export window, which means if solar underperforms the next day or prices are higher than forecast overnight, you may import more from the grid than the conservative mode would have required.
 
 ```
-switch.power_sync_profit_maximisation_mode
+switch.power_sync_profit_max_mode
 ```
 
 It appears under your PowerSync device in **Settings → Devices & Services → PowerSync → Configuration**.
@@ -171,6 +171,7 @@ The **hardware backup reserve** is a floor that supported battery hardware enfor
 - The optimizer's backup reserve is a separate, software-level floor used during schedule planning
 - Typically set the hardware reserve a few percent below the optimizer reserve as a safety margin
 - ESY Sunhome and SAJ H2/HS2 do not expose backup reserve writes, so this hardware floor is not available on those systems
+- Neovolt / Bytewatt exposes this when the upstream Neovolt integration provides the default discharging cutoff SOC entity
 
 ## Enable/Disable Optimizer
 

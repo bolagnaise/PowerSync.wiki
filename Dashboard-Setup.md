@@ -33,9 +33,15 @@ If you don't see it:
 2. Restart Home Assistant
 3. Check Settings > Dashboards — "PowerSync" should appear
 
+## Built-In PowerSync Panel
+
+The integration also registers a built-in PowerSync panel served from the integration frontend. It provides PowerSync-native views for live status, controls, optimizer settings, tariff/price charts, EV charging, and the animated energy-flow scene. The panel uses the same entities and HTTP endpoints as the mobile app, so sections appear only when the matching feature is configured.
+
+For the energy-flow scene, optional weather and PV string entities are auto-detected where possible. Tesla local pairing adds off-grid controls and Powerwall block health details when available.
+
 ### Dashboard Sections
 
-The dashboard includes up to 16 sections, each shown only when the relevant entities exist:
+The dashboard includes feature sections that are shown only when the relevant entities exist:
 
 | Section | When It Appears |
 |---------|-----------------|
@@ -55,6 +61,9 @@ The dashboard includes up to 16 sections, each shown only when the relevant enti
 | Energy Charts | Daily energy sensors |
 | Demand Charge | Demand tracking enabled |
 | AEMO Spike | Spike detection configured |
+| Amber Usage | Amber metered usage tracking enabled |
+| Tesla Local | Powerwall local pairing configured |
+| EV Charging | EV smart charging configured |
 
 ## Duration Selectors
 
@@ -64,7 +73,7 @@ The Force Charge and Force Discharge duration selectors are created automaticall
 
 The Battery Health sensor (`sensor.power_sync_battery_health`) shows your battery's state of health as a percentage. How it gets populated depends on your battery system:
 
-- **Sungrow, Sigenergy, GoodWe, AlphaESS, ESY Sunhome, FoxESS H3 Smart** — State of health is read automatically. No setup required.
+- **Sungrow, Sigenergy, GoodWe, AlphaESS, ESY Sunhome, FoxESS H3 Smart, Neovolt/Bytewatt when exposed by the upstream integration** — State of health is read automatically. No setup required.
 - **Tesla** — Use either the mobile app TEDAPI scan or the capacity sensor blueprint below.
 - **FoxESS (H1/H3/H3-Pro/KH), Solax Hybrid, SAJ H2/HS2** — Not available; the sensor shows "Unknown".
 

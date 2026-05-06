@@ -8,7 +8,7 @@
 | **Localvolts** | Australia | Dynamic 5-min (real-time wholesale) | API Key + Partner ID |
 | **Flow Power** | Australia | AEMO Wholesale | No |
 | **Globird / AEMO VPP** | Australia | Static + Spike Detection | No |
-| **Octopus Energy** | UK | Dynamic 30-min | No (public API) |
+| **Octopus Energy** | UK | Dynamic 30-min | No for public price API; optional API key/account for Saving Sessions |
 | **EPEX Day-Ahead** | EU (DE, AT, BE, NL, DK, SE) | Hourly day-ahead | No (free API) |
 | **NZ TOU** | New Zealand | Static TOU (3-tier) | No |
 
@@ -41,6 +41,10 @@ Amber provides three price forecasts for each interval. PowerSync uses these to 
 - If you're happy with how the optimizer behaves, leave it on **Predicted**
 
 Configure in: **Settings > Electricity Provider > Amber > Amber Forecast Type**
+
+### Amber Usage Tracking
+
+PowerSync can also track actual metered Amber usage costs when usage tracking is enabled. This creates sensors for yesterday's billed cost, yesterday's estimated battery savings, month-to-date billed cost, and month-to-date battery savings. These values come from Amber usage data rather than the live price forecast, so they are useful for reconciling the daily cost estimate against your bill.
 
 ### Switching Forecast Type via Automations
 
@@ -91,6 +95,7 @@ Real-time wholesale pricing with native 5-minute resolution. Localvolts provides
 
 - Localvolts does not include Amber's spike status field. To get automatic battery discharge during NEM price spikes, enable **AEMO Spike Detection** separately.
 - If no import or export activity occurred in a forecast period, the price is treated as 0.0 c/kWh.
+- Localvolts is a NEM provider, so PowerSync can still use AEMO dispatch events as the settlement trigger for schedule refreshes.
 
 ---
 
@@ -371,6 +376,7 @@ Full support for UK users with Octopus Energy dynamic tariffs.
 - Export rates: auto-discovered from your Octopus account, or uses Outgoing Octopus as default
 - **BottlecapDave integration bridge (v2.4.1+):** When [HomeAssistant-OctopusEnergy](https://github.com/BottlecapDave/HomeAssistant-OctopusEnergy) is installed, PowerSync reads rates directly from it — avoiding double API calls and getting your actual export tariff automatically
 - **Saving Sessions auto-join (v2.4.6+):** Works with both Direct API mode and BottlecapDave's integration
+- Saving Session sensors expose whether an event is active, the next known session, and the converted reward rate.
 
 ### Configuration
 1. Select **Octopus Energy (UK)** as your electricity provider
