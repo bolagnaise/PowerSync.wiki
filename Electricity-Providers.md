@@ -262,10 +262,6 @@ PowerSync does not upload a fresh Globird tariff to Tesla every 5 minutes. For T
 
 If you previously configured a PowerSync custom tariff while testing, remove or update that stale tariff. It can be used only as a fallback when the Tesla tariff cannot be fetched, which makes troubleshooting harder.
 
-<p align="center">
-  <img src="images/app-settings.png" alt="Electricity provider settings in the PowerSync app" width="250"/>
-</p>
-
 ---
 
 ## New Zealand TOU
