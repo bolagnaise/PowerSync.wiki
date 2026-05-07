@@ -2,25 +2,25 @@
 
 PowerSync includes an **auto-generated Lovelace dashboard** that adapts to your configuration. The dashboard checks which entities exist and only builds cards for features you have set up.
 
-## Required HACS Frontend Cards
+## HACS Frontend Cards
 
-Install these via HACS > Frontend:
+PowerSync bundles the dashboard strategy, price charts, and animated energy-flow card. Install these via HACS > Frontend only where noted:
 
-- `button-card` — Compact chips for controls
-- `card-mod` — Custom card styling
-- `power-flow-card-plus` — Real-time energy flow visualization
-- `apexcharts-card` — Advanced charting for price/energy history
+- `button-card` — Required for compact control and status tiles
+- `power-flow-card-plus` — Optional fallback/additional power-flow card for custom dashboards
 
 ### Optional: Tesla-Style Energy Flow (v2.6.5+)
 
-For a premium power flow visualization, install `tesla-style-solar-power-card` via HACS. When installed, PowerSync automatically uses it instead of `power-flow-card-plus`, with full entity mapping including:
+This used to require the external `tesla-style-solar-power-card` HACS card. Current PowerSync releases no longer use that external card for the auto-generated dashboard.
+
+PowerSync now registers its own built-in `custom:power-sync-energy-flow` card and uses it automatically for the dashboard power-flow scene, with full entity mapping including:
 - Core sensors (solar, grid, battery, home load)
 - EV charging power (when EV is configured)
 - Individual PV arrays (when available)
 - Weather entity for dynamic backgrounds
 - Sun entity for day/night theming
 
-If the tesla-style card is not installed, the dashboard falls back to `power-flow-card-plus`.
+You do not need to install `tesla-style-solar-power-card` for the PowerSync dashboard. `power-flow-card-plus` remains optional for custom dashboards and as a legacy fallback path.
 
 ## Installation
 
@@ -29,7 +29,7 @@ The dashboard is auto-created when PowerSync loads. It appears in your sidebar a
 **No manual YAML configuration is required.** All cards are built dynamically based on your configured entities.
 
 If you don't see it:
-1. Ensure the required HACS cards above are installed
+1. Ensure `button-card` is installed
 2. Restart Home Assistant
 3. Check Settings > Dashboards — "PowerSync" should appear
 
