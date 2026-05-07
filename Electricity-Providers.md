@@ -395,7 +395,7 @@ Full support for UK users with Octopus Energy dynamic tariffs.
 
 ### Features
 - Half-hourly pricing
-- Automatic TOU sync to all supported battery systems
+- Automatic tariff refresh for PowerSync display and optimization. Tesla sites can upload the TOU schedule to the Powerwall; Modbus systems use the tariff data inside PowerSync
 - Regional pricing via GSP (Grid Supply Point) selection
 - Negative price handling
 - Export rates: auto-discovered from your Octopus account, or uses Outgoing Octopus as default

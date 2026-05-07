@@ -6,7 +6,7 @@ PowerSync services are battery-agnostic where possible. Brand-specific control i
 
 | Service | Description | Parameters |
 |---------|-------------|------------|
-| `power_sync.sync_tou_schedule` | Manually sync the current tariff/schedule to supported battery systems | None |
+| `power_sync.sync_tou_schedule` | Manually refresh Time-of-Use tariff prices. Tesla systems upload the schedule; Modbus systems store it for PowerSync display and optimization | None |
 | `power_sync.sync_now` | Refresh provider and battery data immediately | None |
 
 ## Battery Control
@@ -95,6 +95,7 @@ These are Home Assistant entities, not Developer Tools services, but they are pa
 
 | Entity | Description |
 |--------|-------------|
+| `switch.power_sync_auto_sync` | Automatically refreshes tariff prices. Tesla sites show this as Auto-Sync TOU Schedule because the schedule is uploaded to the Powerwall; non-Tesla systems show Auto-Sync Tariff Prices because PowerSync stores the prices for display and optimization |
 | `select.power_sync_force_charge_duration` | Default duration used by force-charge controls |
 | `select.power_sync_force_discharge_duration` | Default duration used by force-discharge controls |
 | `number.power_sync_force_power_kw` | Preferred manual force charge/discharge power target in kW; 0 uses inverter/BMS maximum |

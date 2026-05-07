@@ -29,7 +29,7 @@ PowerSync creates price sensors based on your electricity provider.
 |--------|-----------|------|-------------|
 | Current Import Price | `sensor.power_sync_current_import_price` | $/kWh | Current grid import price after provider-specific adjustments |
 | Current Export Price | `sensor.power_sync_current_export_price` | $/kWh | Current feed-in/export value |
-| TOU Schedule | `sensor.power_sync_tariff_schedule` | — | Current tariff schedule used for display, Tesla tariff sync, static TOU providers, and EV planning |
+| TOU Schedule | `sensor.power_sync_tariff_schedule` | — | Current tariff schedule used for display, static TOU providers, EV planning, and Smart Optimization. Tesla sites can upload this schedule to the Powerwall; Modbus systems such as NeoVolta use it inside PowerSync only |
 | AEMO Price | `sensor.power_sync_aemo_price` | $/MWh | Current AEMO dispatch price when AEMO spike detection is configured |
 | AEMO Spike Status | `sensor.power_sync_aemo_spike_status` | — | Spike detector state and current threshold status |
 

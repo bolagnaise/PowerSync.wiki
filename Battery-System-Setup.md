@@ -677,6 +677,7 @@ Optional entities include battery capacity, battery SOH, default discharging cut
 - **Backup Reserve** — Writes the default discharging cutoff SOC when the upstream entity exists.
 - **AEMO Spike Export** — Supported through the generic spike manager for Australian dynamic or VPP setups.
 - **Live Telemetry** — Solar, grid, battery, load, SOC, battery capacity, SOH, and BMS max charge/discharge power where available.
+- **Auto-Sync Tariff Prices** — Refreshes provider tariffs and updates PowerSync's tariff schedule sensor, dashboard, and optimizer inputs. NeoVolta is Modbus-only, so PowerSync does not upload an onboard TOU schedule to the battery.
 
 ### Setup
 
@@ -690,6 +691,7 @@ Optional entities include battery capacity, battery SOH, default discharging cut
 
 - PowerSync depends on the upstream Neovolt integration's entity names and service behavior.
 - If required dispatch entities are missing, setup aborts with a missing-entities error.
+- Auto-Sync does not program a tariff schedule into NeoVolta hardware. Battery actions are sent live through the dispatch mode, power, duration, and SOC entities.
 - DC solar curtailment is not a separate Neovolt path; use Smart Optimization or AC inverter curtailment if your site needs export control.
 
 ---
