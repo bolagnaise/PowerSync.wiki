@@ -233,6 +233,35 @@ These sensors are only available when the Flow Power portal is connected:
 
 Static pricing with AEMO spike detection for VPP participation. No API token required. See [Advanced Features](Advanced-Features) for details on automatic discharge during price spikes.
 
+### Globird ZEROHERO / Super Export
+
+GloBird's current public [ZEROHERO](https://www.globirdenergy.com.au/energy-saver/zerohero/) material describes the **ZEROHERO Window / Super Export Window** as **6pm-9pm local time every day**, with Super Export credits applying to the first **15kWh** exported in that window. GloBird's [VPP FAQ](https://www.globirdenergy.com.au/help-support/faq-vpp/) says the Super Export credit tops up the normal feed-in rate so the total is **15c/kWh** during the Super Export window.
+
+Always check the customer's own GloBird fact sheet and bill. Some older or plan-specific examples used shorter windows or different thresholds.
+
+For PowerSync's LP optimizer, export rates are a control signal, not just a bill replica:
+
+1. Set the **Super Export / ZEROHERO window** to the real boosted total export value from the user's plan, commonly 15c/kWh for 6pm-9pm.
+2. Set export/feed-in rates **outside** the Super Export window to **0c/kWh** unless the user deliberately wants PowerSync to spend battery energy for the ordinary low feed-in rate.
+3. Keep import rates accurate, including any free import/charge window such as 11am-2pm if that applies to the user's plan.
+
+This matters because the LP allows intentional battery-to-grid export only in periods with a positive export value. If you leave a normal 2c-5c feed-in rate outside the Super Export window, the LP may decide to export battery energy for that low rate when Profit Max is on or when terminal SOC value is low. Setting those periods to 0c blocks intentional battery export there while still allowing normal solar surplus export.
+
+For Tesla Powerwall users, put this same export-rate shape into the Tesla tariff before reloading PowerSync. For non-Tesla or custom-tariff users, build the PowerSync custom tariff with a dedicated Super Export period and set the default/off-peak export rate to 0c.
+
+### Tesla Powerwall Setup
+
+Tesla Powerwall users must configure the Globird time-of-use tariff in Tesla before PowerSync can use it.
+
+1. In the Tesla app, upload or select the correct Globird/TOU tariff for the Powerwall site.
+2. Restart Home Assistant or reload the PowerSync integration so PowerSync fetches the Tesla tariff and caches it as the normal baseline.
+3. Add or reconfigure PowerSync and choose **Globird** as the electricity provider and **Tesla Powerwall** as the battery system.
+4. Check `sensor.power_sync_tariff_schedule` after startup. It should show the period and price that match the Tesla tariff for the current time. Also check the export prices in the LP export forecast: only the Super Export window should be positive if the goal is to avoid low-rate battery export.
+
+PowerSync does not upload a fresh Globird tariff to Tesla every 5 minutes. For Tesla + Globird, the Tesla tariff is the source of truth for normal TOU prices; PowerSync uses it for the tariff schedule sensor, Smart Optimization price inputs, EV planning, and restore-after-force-mode behaviour. If you change the tariff in Tesla later, restart Home Assistant or reload PowerSync again before trusting the optimizer.
+
+If you previously configured a PowerSync custom tariff while testing, remove or update that stale tariff. It can be used only as a fallback when the Tesla tariff cannot be fetched, which makes troubleshooting harder.
+
 <p align="center">
   <img src="images/app-settings.png" alt="Electricity provider settings in the PowerSync app" width="250"/>
 </p>

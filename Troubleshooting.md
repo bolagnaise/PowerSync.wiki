@@ -18,6 +18,8 @@
 | HA prompts to re-authenticate | Token was revoked or invalidated. Visit https://api.powersync.cc/auth/start, sign in again, and paste the new token into the reauth form |
 | `psync_` token rejected as invalid | Tokens start with `psync_` followed by 43 characters. Make sure you copied the whole token from the success page |
 | Live status returns wrong values | If you've moved between regions, revoking and re-authenticating will refresh the cached region |
+| Globird tariff schedule shows the wrong period/rate | Set the correct Globird/TOU tariff in the Tesla app, remove any stale PowerSync custom tariff fallback if present, then restart Home Assistant or reload PowerSync |
+| Globird exports outside the ZEROHERO/Super Export window | Set export/feed-in rates outside the Super Export window to 0c in the Tesla or PowerSync tariff, then reload PowerSync. Keep only the boosted Super Export window positive unless you deliberately want low-rate battery export |
 
 ## FoxESS
 
@@ -101,6 +103,8 @@
 | Schedule not updating | Tap **Refresh Now** in the mobile app; check logs for errors |
 | Optimizer not starting | Try restarting Home Assistant; check logs for dependency errors |
 | Incorrect cost during force mode | Expected — force modes use temporary rate overrides; costs recalculate when mode ends |
+| Globird optimizer plans grid charge during a known peak window | Check `sensor.power_sync_tariff_schedule`. If it does not match the Tesla app tariff for the current time, reload PowerSync or restart Home Assistant so the Tesla tariff baseline is refreshed |
+| Profit Max has little effect on Globird | Check the export price forecast. Profit Max needs a positive Super Export window and 0c export outside it; a flat low FiT across the day gives the LP no clear special window to target |
 
 ## Mobile App
 

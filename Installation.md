@@ -40,7 +40,8 @@ The initial Home Assistant setup flow follows this order:
    - Localvolts: API key, Partner ID, and NMI
    - Octopus Energy: product and GSP region
    - EPEX: market region and VAT/tax settings
-   - Globird, AEMO VPP, Other/Custom TOU, and NZ TOU: static tariff / AEMO / retailer details
+   - Globird and AEMO VPP: AEMO spike settings. For Tesla Powerwall sites, set the correct Globird/TOU tariff in the Tesla app before continuing; PowerSync reads that Tesla tariff when Home Assistant starts.
+   - Other/Custom TOU and NZ TOU: static tariff / retailer details
 3. Select your **battery system**:
    - Tesla Powerwall, FoxESS, Sigenergy, GoodWe, Sungrow SH-series, AlphaESS, Solax Hybrid, ESY Sunhome, SAJ H2/HS2, or Neovolt/Bytewatt
 4. Select your **optimization provider**:
@@ -50,6 +51,8 @@ The initial Home Assistant setup flow follows this order:
 6. Enter battery connection details (see [Battery System Setup](Battery-System-Setup))
 
 Initial setup ends after the battery connection step. Fine-tuning is done afterwards from **Settings > Devices & Services > PowerSync > Configure** or from the mobile app.
+
+If you use **Tesla Powerwall + Globird**, change the tariff in the Tesla app first, then restart Home Assistant or reload the PowerSync integration before relying on the optimizer. PowerSync caches the Tesla tariff as the baseline for `sensor.power_sync_tariff_schedule` and for restoring normal tariff behaviour after force charge/discharge or AEMO spike events.
 
 The **Configure** button opens a menu in this order:
 

@@ -139,18 +139,66 @@ While recovering, `sensor.power_sync_load_forecast_today` exposes these attribut
 
 ## Profit Maximisation Mode (v2.12.158+)
 
-By default, the LP optimizer keeps some charge in reserve for post-horizon needs — if recharging overnight looks expensive, it won't drain the battery completely during Happy Hour in case the solar forecast is wrong. This is conservative and reduces the risk of expensive overnight grid imports.
+By default, the LP optimizer is conservative with stored battery energy. It still exports when the tariff makes export worthwhile, but it also values the battery charge left at the end of the planning horizon. That end-of-horizon value is the optimizer's "insurance" against bad solar forecasts, higher-than-expected overnight prices, or home load arriving after the visible export window.
 
-**Profit Maximisation Mode** tells the LP to value today's export revenue more than future recharge insurance. It does this by adjusting two internal settings:
+**Profit Maximisation Mode** tells the LP to value near-term export revenue more than that future recharge insurance.
 
-| Setting | Default | Profit Max |
-|---------|---------|------------|
-| Terminal value weight | 1.0 | 0.3 — end-of-horizon SOC valued at 30% of replacement cost |
-| Confidence decay horizon | 6 hours | 12 hours — far-future Happy Hour spikes trusted longer |
+### Profit Max Off vs On
 
-**Who this is for:** users on dynamic tariffs with strong, predictable export windows — Flow Power Happy Hour (45c/kWh 17:30–19:30), Amber/Octopus spike periods, or any tariff where evening export prices reliably exceed daytime import prices by a wide margin.
+| Behaviour | Profit Max OFF | Profit Max ON |
+|-----------|----------------|---------------|
+| Main goal | Lowest bill with more SOC protection after the forecast horizon | Maximise high-value export opportunities, accepting more recharge risk |
+| End-of-horizon battery value | Full terminal SOC weight (`1.0`) | Reduced terminal SOC weight (`0.3`) |
+| What that means | Stored energy is treated as valuable, so the LP is reluctant to drain the battery unless the export margin is clearly worth it | Stored energy is treated as easier to replace, so the LP is more willing to discharge into strong export windows |
+| Dynamic price confidence | Above-average prices beyond 6 hours are discounted toward the average | Above-average prices are trusted for 12 hours before decay starts |
+| Flow Power Happy Hour | Happy Hour export prices are still shown and used, but the LP does not add a special "be full before Happy Hour" target | Adds a pre-window SOC target so the battery aims to be full before the next Happy Hour export window |
+| GloBird ZEROHERO | Works from the tariff's export-price schedule; low-value positive export rates can still invite small exports | More willing to spend battery energy in any positive export period, so set non-Super-Export periods to 0c if they should not trigger battery export |
+| Grid charging before exports | Charges only when the normal LP economics choose it | More likely to charge ahead of a known export window if grid charging is allowed |
+| Risk profile | Lower risk of finishing the day too empty | Higher risk of later grid import if solar underperforms or the next cheap charge period is missed |
 
-**Trade-off:** the LP will discharge more aggressively toward the end of an export window, which means if solar underperforms the next day or prices are higher than forecast overnight, you may import more from the grid than the conservative mode would have required.
+### What Changes Internally
+
+When the switch is **off**, PowerSync uses a terminal SOC weight of `1.0`. The LP compares export revenue against the estimated replacement cost of stored energy, including round-trip efficiency losses. This makes the schedule more likely to hold charge for the evening, overnight load, or the next day.
+
+When the switch is **on**, PowerSync lowers that terminal SOC weight to `0.3`. The battery's future replacement value still exists, but it has much less influence. This makes exports more attractive and makes it easier for the LP to spend stored energy during high export periods.
+
+For dynamic providers other than Flow Power, Profit Max also extends the confidence horizon from 6 hours to 12 hours. That means a high export price later today is discounted less aggressively, so the LP is more likely to plan around it instead of assuming it may disappear.
+
+Flow Power is handled differently because Happy Hour is contractual rather than speculative. PowerSync does not apply confidence decay to Flow Power's fixed export window. With Profit Max on, Flow Power sites with a Happy Hour export rate get an additional pre-window SOC target: the LP tries to reach 100% before the next 17:30-19:30 Happy Hour window, with a 15-minute safety buffer. Happy Hour is 45c/kWh in NSW, QLD, and SA, 35c/kWh in VIC, and not available in TAS.
+
+GloBird ZEROHERO is not hard-coded like Flow Power. PowerSync follows the tariff schedule it reads from Tesla or the custom tariff configured in PowerSync. For ZEROHERO, set the Super Export window, commonly 6pm-9pm, to the boosted export value from the user's plan, and set export rates outside that window to 0c if those low feed-in periods should not trigger battery export. Profit Max can then help prioritise the special export window, but it will not understand the daily kWh cap by itself.
+
+### What Does Not Change
+
+Profit Max does not remove the optimizer backup reserve or the hardware backup reserve. Those floors still apply.
+
+Profit Max does not allow battery export into negative or zero-value export slots. Solar surplus can still export normally, but intentional battery-to-grid export is only allowed where PowerSync has an allowed export slot, such as a positive sell price, Flow Power Happy Hour, Export Boost, or a joined Octopus Saving Session.
+
+Profit Max does not override demand charge protection, grid charging disabled settings, inverter limits, SOC limits, or force-mode/manual actions.
+
+### When to Use It
+
+Turn Profit Max **on** when you have a strong, predictable export window and you want the battery to prioritise that revenue. Good fits include Flow Power Happy Hour, GloBird ZEROHERO/Super Export when the tariff export rates are shaped correctly, and dynamic tariffs where export spikes are large and reasonably reliable.
+
+Leave Profit Max **off** when you want a more conservative schedule, when solar forecasts are uncertain, when overnight recharge prices are volatile, when your battery capacity is small relative to evening load, or when you mainly care about avoiding imports rather than maximising export revenue.
+
+### Example: Flow Power Happy Hour
+
+With Profit Max **off**, the LP may decide that keeping SOC for later self-consumption is more valuable than fully emptying into Happy Hour, especially if the next cheap charge period is not obvious inside the horizon.
+
+With Profit Max **on**, PowerSync treats Happy Hour as the target. If grid charging is allowed, the LP tries to fill the battery before the 17:30 start, blocks charging during the Happy Hour window itself, and is more willing to export stored energy during the high-rate period.
+
+### Example: GloBird ZEROHERO
+
+For GloBird ZEROHERO, the key setup is the export tariff shape. Use the user's own fact sheet, but a common current setup is:
+
+| Period | Import price | Export price for LP |
+|--------|--------------|---------------------|
+| Free charge window, e.g. 11:00-14:00 | 0c/kWh if applicable | 0c/kWh |
+| Super Export / ZEROHERO, e.g. 18:00-21:00 | Actual import rate | Boosted total export value, commonly 15c/kWh |
+| All other periods | Actual import rate | 0c/kWh unless intentionally exporting for the ordinary FiT |
+
+With that shape, the LP sees only the Super Export window as valuable battery-export time. Profit Max then lowers the future-SOC penalty, making the battery more willing to export during that window. If the user leaves the ordinary low FiT as a positive export price outside the window, PowerSync may export outside ZEROHERO because the LP sees those slots as valid export opportunities.
 
 ```
 switch.power_sync_profit_max_mode
@@ -158,7 +206,7 @@ switch.power_sync_profit_max_mode
 
 It appears under your PowerSync device in **Settings → Devices & Services → PowerSync → Configuration**.
 
-> **Note:** This switch has near-zero effect on flat-rate TOU tariffs (GloBird, custom tariffs) where terminal valuation isn't the binding constraint. It is intended for dynamic pricing providers.
+> **Note:** Profit Max only helps static TOU plans when the tariff schedule exposes a meaningful export window. For GloBird ZEROHERO, that means positive export in the Super Export window and 0c export outside it. A flat positive FiT across the day gives the LP permission to export across the day.
 
 ---
 
