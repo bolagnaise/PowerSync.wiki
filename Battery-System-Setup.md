@@ -179,7 +179,7 @@ Full support for Sigenergy hybrid inverters with integrated battery storage.
 
 Leave this field blank — Sigenergy no longer requires a Device ID for authentication. If authentication fails without it, you can find it by:
 
-1. Go to https://web-aus.sigencloud.com/ in your browser (don't log in yet)
+1. Go to https://app-aus.sigencloud.com/#/accounts/login in your browser (don't log in yet)
 2. Open Developer Tools (F12) > **Network** tab > filter by **Fetch/XHR** > check "Preserve log"
 3. Log in normally
 4. Find the `token` POST request > **Payload** tab > look for **userDeviceId** (13 digits)
