@@ -228,7 +228,7 @@ If the LP suggests holding the battery idle during a demand window (which would 
 
 The optimizer adjusts charge windows to finish **1 minute before the demand window starts**. This ensures the battery enters the peak window at its target SOC, ready to discharge rather than still pulling from the grid.
 
-#### 4 — Grid Charging Block (the setting Steve was looking for)
+#### 4 — Grid Charging Block
 
 **Allow grid charging during demand windows → OFF** is the physical enforcement layer. Regardless of what the LP calculates, while the demand window is active:
 
