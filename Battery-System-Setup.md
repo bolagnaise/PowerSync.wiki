@@ -13,7 +13,7 @@
 | **Solax Hybrid** (X1/X3 Gen4–Gen6, AC Retro-Fit) | Via [Solax Modbus](https://github.com/wills106/homeassistant-solax-modbus) integration (HACS) | Gen2/Gen3 not supported |
 | **ESY Sunhome** (HM series) | Via [ESY Sunhome](https://github.com/branko-lazarevic/esysunhome) integration (HACS) | No W-level power setpoints; no backup reserve control |
 | **SAJ H2 / HS2** | Via [SAJ H2 Modbus](https://github.com/stanus74/home-assistant-saj-h2-modbus) integration (HACS) | No backup reserve control |
-| **Neovolt / Bytewatt** | Via Neovolt Modbus integration (HACS) | Requires dispatch entities from the upstream integration |
+| **Neovolt / Bytewatt** | Via Neovolt Modbus integration (HACS) | Requires dispatch entities from the upstream integration; independent stacks need Host mode |
 
 ---
 
@@ -649,6 +649,9 @@ Full support for Neovolt / Bytewatt battery systems via the upstream Neovolt Mod
 
 - The **Neovolt Modbus integration** installed and working in Home Assistant.
 - The upstream integration must expose the required telemetry sensors and dispatch controls before PowerSync setup.
+- For independent inverter/battery stacks without a parallel kit or shared BMS coordination, configure each Neovolt inverter in the upstream integration as **Host**. Follower/read-only entries can provide telemetry, but PowerSync cannot coordinate both stacks unless the dispatch controls exist for each stack.
+
+> **Parallel kit note:** If your Neovolt batteries have a proper parallel/BMS coordination kit, let the Neovolt system coordinate the batteries natively. The guidance below is for sites with separate stacks that otherwise charge/discharge against each other.
 
 ### Required Entities
 
@@ -675,9 +678,10 @@ Optional entities include battery capacity, battery SOH, default discharging cut
 - **Force Charge / Discharge** — Uses Neovolt dispatch mode, power, duration, and target/cutoff SOC entities.
 - **Restore Normal** — Returns dispatch mode to Normal, or presses the stop-dispatch button if available.
 - **Backup Reserve** — Writes the default discharging cutoff SOC when the upstream entity exists.
+- **Independent Stack Surplus Balancing** — On multi-host Neovolt systems without BMS coordination, PowerSync can temporarily force-charge an idle spare stack from measured solar export headroom, then restore the stack to its previous anti-fighting mode.
 - **AEMO Spike Export** — Supported through the generic spike manager for Australian dynamic or VPP setups.
 - **Live Telemetry** — Solar, grid, battery, load, SOC, battery capacity, SOH, and BMS max charge/discharge power where available.
-- **Auto-Sync Tariff Prices** — Refreshes provider tariffs and updates PowerSync's tariff schedule sensor, dashboard, and optimizer inputs. NeoVolta is Modbus-only, so PowerSync does not upload an onboard TOU schedule to the battery.
+- **Auto-Sync Tariff Prices** — Refreshes provider tariffs and updates PowerSync's tariff schedule sensor, dashboard, and optimizer inputs. Neovolt is Modbus-only, so PowerSync does not upload an onboard TOU schedule to the battery.
 
 ### Setup
 
@@ -687,12 +691,28 @@ Optional entities include battery capacity, battery SOH, default discharging cut
 4. Select the Neovolt config entry if you have more than one.
 5. Enter maximum charge power, maximum discharge power, and minimum SOC. These are used for dispatch defaults and optimizer modelling.
 
+### Independent Stacks Without BMS Coordination
+
+Some Neovolt installations have two inverter/battery stacks that cannot talk to each other through a parallel kit. In that layout, leaving both stacks in Normal can make one battery discharge while the other charges, slowly wasting energy through conversion losses.
+
+PowerSync handles this with a coordinator rather than true PV splitting:
+
+- **PV splitting is not possible through the Neovolt Modbus entities.** PowerSync cannot tell 6 kW of DC solar to become 3 kW on each inverter.
+- Keep the non-active stack in **No Battery Charge** or **Idle (No Dispatch)** when you need to prevent the batteries fighting each other.
+- When measured grid export is high enough, PowerSync can rotate surplus into a parked stack by starting a short force-charge burst on that stack.
+- The balancer only starts when there is export headroom above the safety threshold and the target stack is below its charge target.
+- If the site begins importing, export disappears, or another stack starts discharging, PowerSync stops the surplus charge and restores the target stack's previous dispatch mode and settings.
+- This prevents battery-to-battery charging while still letting otherwise-exported solar top up the spare stack.
+
+This is not a replacement for a Neovolt parallel kit. It is a software workaround for independent Host-mode stacks where the hardware cannot share BMS state.
+
 ### Known Limitations
 
 - PowerSync depends on the upstream Neovolt integration's entity names and service behavior.
 - If required dispatch entities are missing, setup aborts with a missing-entities error.
-- Auto-Sync does not program a tariff schedule into NeoVolta hardware. Battery actions are sent live through the dispatch mode, power, duration, and SOC entities.
+- Auto-Sync does not program a tariff schedule into Neovolt hardware. Battery actions are sent live through the dispatch mode, power, duration, and SOC entities.
 - DC solar curtailment is not a separate Neovolt path; use Smart Optimization or AC inverter curtailment if your site needs export control.
+- PowerSync cannot split PV generation between Neovolt inverters. Independent-stack balancing uses AC-side surplus/export measurements only.
 
 ---
 
