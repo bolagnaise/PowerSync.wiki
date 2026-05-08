@@ -702,12 +702,18 @@ PowerSync handles this with a coordinator rather than true PV splitting:
 
 - **PV splitting is not possible through the Neovolt Modbus entities.** PowerSync cannot tell 6 kW of DC solar to become 3 kW on each inverter.
 - Keep the non-active stack in **No Battery Charge** or **Idle (No Dispatch)** when you need to prevent the batteries fighting each other.
-- Optimizer and manual force-charge windows are SOC-aware. If one stack is 30% and another is 60%, PowerSync force-charges the lower-SOC stack and parks the higher-SOC stack until the gap is inside the configured tolerance.
+- Optimizer and manual force-charge windows are SOC-aware. If one stack is 30% and another is 60%, PowerSync force-charges the lower-SOC stack at its configured maximum charge rate and parks the higher-SOC stack until the gap is inside the configured tolerance.
 - When measured grid export is high enough, PowerSync can rotate surplus into a parked stack by starting a short force-charge burst on that stack.
 - The surplus balancer follows the same SOC priority, so export headroom is only used where it will not worsen the stack imbalance.
 - The balancer only starts when there is export headroom above the safety threshold, the target stack is below its charge target, and charging that stack will not worsen the SOC imbalance.
 - If the site begins importing, export disappears, or another stack starts discharging, PowerSync stops the surplus charge and restores the target stack's previous dispatch mode and settings.
 - This prevents battery-to-battery charging while still letting otherwise-exported solar top up the spare stack.
+
+Expected behavior while the stacks are imbalanced:
+
+- The lower-SOC stack shows `Force Charge`, with dispatch power set up to that stack's configured charge limit.
+- The higher-SOC stack shows `No Battery Charge` or `Idle (No Dispatch)`.
+- `sensor.power_sync_neovolt_surplus_balancer` shows `balancing_low_stack`, with `lowest_soc_index`, `highest_soc_index`, per-stack SOC, per-stack battery power, and dispatch modes in the attributes.
 
 This is not a replacement for a Neovolt parallel kit. It is a software workaround for independent Host-mode stacks where the hardware cannot share BMS state.
 
@@ -728,6 +734,7 @@ The sensor attributes include the active stack index, target stack index, per-st
 
 - PowerSync depends on the upstream Neovolt integration's entity names and service behavior.
 - If required dispatch entities are missing, setup aborts with a missing-entities error.
+- If one stack's Neovolt entities are `unavailable`, `unknown`, or stale, PowerSync cannot safely command that stack. Recover the upstream Neovolt/Modbus session first, then reload PowerSync if needed.
 - Auto-Sync does not program a tariff schedule into Neovolt hardware. Battery actions are sent live through the dispatch mode, power, duration, and SOC entities.
 - DC solar curtailment is not a separate Neovolt path; use Smart Optimization or AC inverter curtailment if your site needs export control.
 - PowerSync cannot split PV generation between Neovolt inverters. Independent-stack balancing uses AC-side surplus/export measurements only.

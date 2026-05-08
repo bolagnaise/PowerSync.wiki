@@ -68,6 +68,8 @@
 |-------|----------|
 | Setup aborts with missing entities | Confirm the Neovolt Modbus integration is installed and exposes dispatch mode, dispatch power, dispatch duration, charge target SOC, discharge cutoff SOC, battery power, battery SOC, grid power, load, and solar sensors |
 | Force charge/discharge fails | Check that the Neovolt `dispatch_mode` select accepts `Force Charge`, `Force Discharge`, and `Normal`, and that the dispatch number entities are writable |
+| One stack stays at 0% SOC or `unavailable` | The upstream Neovolt integration has lost that inverter's Modbus session. Recover the EW11A/Modbus connection or reload the Neovolt entry before expecting PowerSync to balance the stacks |
+| Higher-SOC stack is set to `No Battery Charge` | Expected on independent stacks without BMS coordination. PowerSync parks the higher-SOC stack while force-charging the lower-SOC stack until the SOC gap is inside the configured tolerance |
 | Backup reserve write fails | The upstream Neovolt integration must expose `discharging_cutoff_soc_default` or `discharging_cutoff_soc`; otherwise PowerSync logs the call as unsupported |
 
 ## OCPP Chargers
