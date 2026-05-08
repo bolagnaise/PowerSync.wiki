@@ -692,7 +692,7 @@ Optional entities include battery capacity, battery SOH, default discharging cut
 4. Select the Neovolt config entry if you have more than one.
 5. Enter maximum charge power, maximum discharge power, and minimum SOC. These are used for dispatch defaults and optimizer modelling.
 6. For independent stacks without a parallel/BMS kit, leave **Independent stack surplus balancing** on **Auto** or set it to **Enabled**. If your batteries already have hardware BMS coordination, set it to **Disabled**.
-7. Set the **SOC balance tolerance**. The default is 5%, which means PowerSync will not force-charge a higher-SOC parked stack while another stack is more than 5% behind.
+7. Set the **SOC balance tolerance**. The default is 5%, which means PowerSync prioritises the lower-SOC stack while another stack is more than 5% ahead.
 
 ### Independent Stacks Without BMS Coordination
 
@@ -703,7 +703,7 @@ PowerSync handles this with a coordinator rather than true PV splitting:
 - **PV splitting is not possible through the Neovolt Modbus entities.** PowerSync cannot tell 6 kW of DC solar to become 3 kW on each inverter.
 - Keep the non-active stack in **No Battery Charge** or **Idle (No Dispatch)** when you need to prevent the batteries fighting each other.
 - When measured grid export is high enough, PowerSync can rotate surplus into a parked stack by starting a short force-charge burst on that stack.
-- The balancer is SOC-aware. If one stack is 30% and the other is 60%, PowerSync will not use surplus to charge the 60% stack until the lower stack has caught up within the configured tolerance.
+- The balancer is SOC-aware. If one stack is 30% and the other is 60%, PowerSync parks the higher-SOC stack in `No Battery Charge` when needed and lets the lower-SOC stack catch up within the configured tolerance.
 - The balancer only starts when there is export headroom above the safety threshold, the target stack is below its charge target, and charging that stack will not worsen the SOC imbalance.
 - If the site begins importing, export disappears, or another stack starts discharging, PowerSync stops the surplus charge and restores the target stack's previous dispatch mode and settings.
 - This prevents battery-to-battery charging while still letting otherwise-exported solar top up the spare stack.
@@ -715,7 +715,7 @@ Use `sensor.power_sync_neovolt_surplus_balancer` to see the coordinator's curren
 | State | Meaning |
 |-------|---------|
 | `charging` | PowerSync is using export headroom to force-charge a parked stack |
-| `balancing_low_stack` | A lower-SOC stack needs priority, so a higher-SOC parked stack is not being charged |
+| `balancing_low_stack` | A lower-SOC stack needs priority, so PowerSync is parking or avoiding charge on the higher-SOC stack |
 | `waiting_for_export` | The target is eligible, but there is not enough export headroom |
 | `blocked_source_discharging` | Another stack is discharging, so surplus charging is blocked |
 | `stopped_importing` | The site began importing, so the temporary charge was stopped and restored |
