@@ -13,6 +13,7 @@
 | **Solax Hybrid** (X1/X3 Gen4–Gen6, AC Retro-Fit) | Via [Solax Modbus](https://github.com/wills106/homeassistant-solax-modbus) integration (HACS) | Gen2/Gen3 not supported |
 | **ESY Sunhome** (HM series) | Via [ESY Sunhome](https://github.com/branko-lazarevic/esysunhome) integration (HACS) | No W-level power setpoints; no backup reserve control |
 | **SAJ H2 / HS2** | Via [SAJ H2 Modbus](https://github.com/stanus74/home-assistant-saj-h2-modbus) integration (HACS) | No backup reserve control |
+| **Fronius Reserva** | Via Fronius Modbus integration (HACS) | Requires Reserva storage-control entities from the upstream integration |
 | **Neovolt / Bytewatt** | Via Neovolt Modbus integration (HACS) | Requires dispatch entities from the upstream integration; independent stacks need Host mode |
 
 ---
@@ -638,6 +639,84 @@ Power is specified as a percentage of the inverter's rated maximum (0–1000 sca
 ### Status
 
 SAJ H2 support is available in the current release. Report issues on [Discord](https://discord.gg/eaWDWxEWE3).
+
+---
+
+## Fronius Reserva
+
+Full support for Fronius Reserva battery systems via the upstream Fronius Modbus Home Assistant integration. PowerSync does not open a second Modbus connection; it discovers the Fronius/Reserva entities created by that integration and sends commands through Home Assistant services.
+
+### Prerequisites
+
+- The **Fronius Modbus integration** installed and working in Home Assistant before adding PowerSync.
+- Your Fronius GEN24 / Reserva system paired and online in the Fronius Modbus integration.
+- Reserva storage-control entities must be present. If required entities are missing, PowerSync stops setup with the first missing entity name.
+
+> **No extra credentials needed in PowerSync.** Modbus communication is handled by the Fronius Modbus integration. PowerSync reads and writes its entities.
+
+### Features
+
+- **Smart Optimization** — PowerSync's built-in LP optimizer schedules charge/discharge using Fronius telemetry and the configured Reserva capacity and power limits.
+- **Force Charge / Discharge** — Charges from grid or discharges to grid on demand using Fronius Manual storage-control modes.
+- **Idle / Hold SOC** — Uses the PV charge and discharge limit mode and sets both limits to 0 W where the upstream entities are available.
+- **Restore Normal** — Returns Reserva storage control to Auto.
+- **Backup Reserve** — Writes the Reserva minimum SOC entity when exposed by the upstream integration.
+- **AEMO Spike Export** — Supported through the generic spike manager for Australian dynamic or VPP setups.
+- **Live Telemetry** — Solar, grid, battery, load, SOC, battery temperature, daily energy totals, and configured BMS charge/discharge limits.
+
+### Setup
+
+1. Install and configure the **Fronius Modbus integration** in Home Assistant.
+2. Confirm the Fronius / Reserva entities are present and updating.
+3. Add the **PowerSync** integration and select **Fronius Reserva** as your battery system.
+4. Select the Fronius Modbus config entry if you have more than one.
+5. Enter usable battery capacity, maximum grid charge power, and maximum grid discharge/export power. These values are used by force modes, the mobile app controls, and the LP optimizer.
+6. PowerSync validates the required entities and completes setup.
+
+### Entities Used
+
+PowerSync auto-discovers common Fronius Reserva entity names from the selected Fronius Modbus config entry.
+
+| Purpose | Typical Entity Suffix |
+|---------|-----------------------|
+| Battery SOC | `reserva_state_of_charge_2` or `reserva_state_of_charge` |
+| Battery charge power | `storage_charging_power` or `reserva_storage_charging_power` |
+| Battery discharge power | `storage_discharging_power` or `reserva_storage_discharging_power` |
+| Grid power | `meter_1_power`, `smart_meter_63a_1_meter_1_power`, or `smart_meter_power` |
+| Solar power | `pv_power_2` or `pv_power` |
+| Home load | `load_2` or `load` |
+| Battery API mode | `reserva_battery_api_mode` select |
+| Storage control mode | `reserva_storage_control_mode_2` or `reserva_storage_control_mode` select |
+| Grid charge power | `reserva_grid_charge_power_2` or `reserva_grid_charge_power` number |
+| Grid discharge power | `reserva_grid_discharge_power_2` or `reserva_grid_discharge_power` number |
+| PV charge limit | `reserva_pv_charge_limit_2` or `reserva_pv_charge_limit` number |
+| Discharge limit | `reserva_discharge_limit_2` or `reserva_discharge_limit` number |
+| Minimum SOC / backup reserve | `reserva_soc_minimum` number |
+
+### How Control Works
+
+| PowerSync Action | Fronius mode / entity behavior |
+|------------------|--------------------------------|
+| Force charge | Sets Battery API mode to `Manual`, storage control mode to `Charge from Grid`, then writes grid charge power |
+| Force discharge | Sets Battery API mode to `Manual`, storage control mode to `Discharge to Grid`, then writes grid discharge power |
+| Idle / hold SOC | Sets Battery API mode to `Manual`, storage control mode to `PV Charge and Discharge Limit`, then sets PV charge and discharge limits to 0 W |
+| Restore normal | Sets storage control mode back to `Auto` |
+| Backup reserve | Writes `reserva_soc_minimum` when available |
+
+### Reconfiguring
+
+Go to **Settings > Devices & Services > PowerSync > Configure > Fronius Reserva connection** to change the selected Fronius Modbus entry, battery capacity, or max charge/discharge power.
+
+### Known Limitations
+
+- PowerSync depends on the upstream Fronius Modbus integration's entity names and service behavior.
+- If required storage-control entities are missing or unavailable, setup or control commands will fail until the upstream integration is fixed.
+- PowerSync does not upload a tariff schedule into Fronius hardware. Tariffs are used inside PowerSync for display, automation, and Smart Optimization.
+- DC solar curtailment is not a separate Fronius Reserva battery path. Use [AC-Coupled Inverter Curtailment](AC-Inverter-Curtailment) if you need export control for a Fronius solar inverter.
+
+### Status
+
+Fronius Reserva support is available in PowerSync 2.12.389 and newer. Report issues on [Discord](https://discord.gg/eaWDWxEWE3).
 
 ---
 

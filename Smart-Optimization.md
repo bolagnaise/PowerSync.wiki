@@ -166,6 +166,8 @@ For dynamic providers other than Flow Power, Profit Max also extends the confide
 
 Flow Power is handled differently because Happy Hour is contractual rather than speculative. PowerSync does not apply confidence decay to Flow Power's fixed export window. With Profit Max on, Flow Power sites with a Happy Hour export rate get an additional pre-window SOC target: the LP tries to reach 100% before the next 17:30-19:30 Happy Hour window, with a 15-minute safety buffer. Happy Hour is 45c/kWh in NSW, QLD, and SA, 35c/kWh in VIC, and not available in TAS.
 
+The pre-window SOC target is configurable. In **Settings > Devices & Services > PowerSync > Configure > Optimization**, set **Profit Max full by time** as an `HH:MM` local time. The default is `17:15`, which targets full SOC 15 minutes before a 17:30 export window. This setting is also exposed through the optimization settings API used by the mobile app.
+
 GloBird ZEROHERO is not hard-coded like Flow Power. PowerSync follows the tariff schedule it reads from Tesla or the custom tariff configured in PowerSync. For ZEROHERO, set the Super Export window, commonly 6pm-9pm, to the boosted export value from the user's plan, and set export rates outside that window to 0c if those low feed-in periods should not trigger battery export. Profit Max can then help prioritise the special export window, but it will not understand the daily kWh cap by itself.
 
 ### What Does Not Change
@@ -187,6 +189,8 @@ Leave Profit Max **off** when you want a more conservative schedule, when solar 
 With Profit Max **off**, the LP may decide that keeping SOC for later self-consumption is more valuable than fully emptying into Happy Hour, especially if the next cheap charge period is not obvious inside the horizon.
 
 With Profit Max **on**, PowerSync treats Happy Hour as the target. If grid charging is allowed, the LP tries to fill the battery before the 17:30 start, blocks charging during the Happy Hour window itself, and is more willing to export stored energy during the high-rate period.
+
+If your export window starts at a different time, update **Profit Max full by time** to the local time you want the battery to be full. For example, a 18:00 export window usually pairs with a target around `17:45`.
 
 ### Example: GloBird ZEROHERO
 
@@ -219,6 +223,7 @@ The **hardware backup reserve** is a floor that supported battery hardware enfor
 - The optimizer's backup reserve is a separate, software-level floor used during schedule planning
 - Typically set the hardware reserve a few percent below the optimizer reserve as a safety margin
 - ESY Sunhome and SAJ H2/HS2 do not expose backup reserve writes, so this hardware floor is not available on those systems
+- Fronius Reserva exposes this when the upstream Fronius Modbus integration provides the Reserva minimum SOC entity
 - Neovolt / Bytewatt exposes this when the upstream Neovolt integration provides the default discharging cutoff SOC entity
 
 ## Enable/Disable Optimizer

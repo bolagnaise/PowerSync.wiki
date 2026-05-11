@@ -25,6 +25,7 @@ Welcome to the PowerSync wiki. This is the detailed reference for setting up and
 | **ESY Sunhome** (HM series) | Via ESY Sunhome companion integration (HACS) |
 | **Solax Hybrid** (X1/X3 Gen4–Gen6, AC Retro-Fit) | Via Solax Modbus companion integration (HACS) |
 | **SAJ H2 / HS2** | Via SAJ H2 Modbus companion integration (HACS) |
+| **Fronius Reserva** | Via Fronius Modbus companion integration (HACS) |
 | **Neovolt / Bytewatt** | Via Neovolt Modbus companion integration (HACS) |
 
 See [Battery System Setup](Battery-System-Setup) for connection guides and capability details.
