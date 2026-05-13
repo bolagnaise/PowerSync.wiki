@@ -31,14 +31,15 @@ Amber provides three price forecasts for each interval. PowerSync uses these to 
 | Setting | Description | Effect on Optimizer |
 |---------|-------------|---------------------|
 | **Predicted** (Default) | Amber's best estimate of the actual price | Balanced — charges and exports based on most likely prices |
-| **Low** | Lower bound estimate — prices expected to be low | Optimizer sees cheap future prices → more willing to export now, less eager to charge |
-| **High** | Upper bound estimate — prices expected to be high | Optimizer sees expensive future prices → holds charge for anticipated peaks |
+| **Low** | Lower bound estimate — prices expected to be low | Optimizer sees cheaper future prices. This can reduce the value of later export windows, so it is not a general "export now" switch |
+| **High** | Upper bound estimate — prices expected to be high | Optimizer sees more expensive future prices and is more likely to hold charge for possible later value |
 
 **When to change it:**
 
-- If the optimizer is **not exporting during peaks** (holding battery when it should sell), try **Low** — it sees lower future prices, making current peak prices look better by comparison
-- If the optimizer is **exporting too early** (selling before peak arrives), try **High** — it holds charge expecting even better prices later
-- If you're happy with how the optimizer behaves, leave it on **Predicted**
+- If you use **Profit Maximisation Mode**, normally leave this on **Predicted**. Profit Max already makes the LP more willing to use stored energy for high-value export by reducing the terminal SOC value.
+- Try **Low** only when you intentionally want the optimizer to assume cheaper prices. This can reduce charging urgency, but it can also make future export windows look less valuable.
+- Try **High** when you intentionally want the optimizer to assume more expensive prices and hold charge for possible later value.
+- If you're happy with how the optimizer behaves, leave it on **Predicted**.
 
 Configure in: **Settings > Electricity Provider > Amber > Amber Forecast Type**
 
@@ -48,17 +49,11 @@ PowerSync can also track actual metered Amber usage costs when usage tracking is
 
 ### Switching Forecast Type via Automations
 
-You can use PowerSync automations to switch the Amber forecast type automatically based on time of day.
+You can use PowerSync automations to switch the Amber forecast type automatically based on time of day, but this is optional advanced tuning rather than a requirement for Profit Maximisation Mode.
 
-**Example: Hold charge during solar, export aggressively at peak**
+Be careful with time-based switches. The selected forecast type is used when PowerSync builds the Amber price schedule and optimization plan. For example, switching to **Low** before the evening peak can make the upcoming export prices look lower, which may remove the incentive to discharge into that window.
 
-Create two automations in the mobile app:
-
-1. **Morning switch to High** — Trigger: Time 7:00 AM → Action: Set Amber Forecast Type → High
-   - During solar hours, the optimizer expects high future prices and holds battery charge from solar rather than exporting at low midday prices.
-
-2. **Afternoon switch to Low** — Trigger: Time 3:00 PM → Action: Set Amber Forecast Type → Low
-   - Before evening peak, the optimizer now sees future prices as low, making the current peak look relatively more attractive — encouraging export now.
+Use forecast-type automations only when you intentionally want PowerSync to plan from a different Amber forecast band at a specific time. If you are unsure, use **Predicted** and let Profit Max handle the export bias.
 
 The forecast type change takes effect immediately. PowerSync triggers a schedule sync after updating the setting, so your battery receives the new pricing within seconds.
 
