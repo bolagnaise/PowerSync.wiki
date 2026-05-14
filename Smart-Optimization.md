@@ -214,6 +214,51 @@ It appears under your PowerSync device in **Settings → Devices & Services → 
 
 ---
 
+## Spread Export Across Window
+
+**Spread Export Across Window** is an optional Smart Optimization switch for supported batteries. When it is off, the optimizer keeps the existing behaviour: if the LP decides to export stored battery energy, PowerSync commands the export action at the configured maximum discharge/export power.
+
+When the switch is on, PowerSync keeps the LP's total planned battery-export energy for each eligible export window, but spreads that energy evenly across the whole allowed window. For example, if the LP planned 5 kWh of battery export inside a 2-hour export window, PowerSync converts that window to a flat target of about 2.5 kW instead of exporting at maximum power for a shorter period.
+
+This is useful when you want a smoother export profile across a known window such as Flow Power Happy Hour, GloBird ZEROHERO/Super Export, Export Boost, or another positive export-price period.
+
+### Behaviour
+
+- Default is off.
+- Available in both normal Smart Optimization and Profit Max mode.
+- Does not create extra export beyond the LP result; it only redistributes the planned export energy.
+- Still respects the optimizer backup reserve, hardware reserve, demand-window protection, export permissions, negative/zero export blocking, off-grid overlays, calibration guards, and manual force-mode ownership.
+- The target is clamped to the configured maximum discharge/export power.
+
+### Supported Batteries
+
+The switch is shown only for batteries where PowerSync can send a target discharge/export power:
+
+- GoodWe
+- Sigenergy
+- Sungrow
+- FoxESS
+- AlphaESS
+- Solax
+- Fronius Reserva
+- Neovolt / Bytewatt
+
+Tesla, ESY Sunhome, and SAJ H2/HS2 keep the existing max-rate export behaviour. Tesla export control is tariff/mode driven rather than a reliable target-watt dispatch path, ESY Sunhome is mode-only, and SAJ H2/HS2 currently ignores the optimizer's `power_w` target for this path.
+
+### How to Enable
+
+For existing installations, go to **Settings > Devices & Services > PowerSync > Configure > Optimization** and enable **Spread export across window**.
+
+PowerSync also creates a Home Assistant config switch on supported batteries:
+
+```text
+switch.power_sync_optimization_spread_export
+```
+
+It appears under your PowerSync device in **Settings -> Devices & Services -> PowerSync -> Configuration**.
+
+---
+
 ## Hardware Backup Reserve (v2.5.0+)
 
 The **hardware backup reserve** is a floor that supported battery hardware enforces independently of the optimizer. This is useful as a safety net — even if the optimizer schedules a full discharge, the hardware should not go below this level.
@@ -241,7 +286,7 @@ Configure one of:
 1. **Install Solcast Solar** (see prerequisites above)
 2. During initial PowerSync setup, choose your electricity provider and battery system first
 3. On the **Optimization Provider** step, select **Smart Optimization (Built-in LP)**
-4. Set battery capacity, maximum charge/discharge power, and the optimizer backup reserve
+4. Set battery capacity, maximum charge/discharge power, the optimizer backup reserve, and any optional optimizer switches such as **Spread export across window**
 5. Complete the battery connection step for your battery system
 6. In the mobile app: **Controls** > toggle **Enable** on the Smart Optimization card
 7. View the schedule by tapping **View Full Schedule**
@@ -391,6 +436,8 @@ Solar surplus can still export when battery export is not allowed. The restricti
 
 The LP also checks acquisition cost. If stored energy was likely bought from the grid and the export price is below that acquisition cost, discharge is restricted to home self-consumption rather than battery-to-grid export.
 
+If **Spread Export Across Window** is enabled on a target-power-capable battery, PowerSync post-processes the LP schedule after these export permissions are applied. For each contiguous allowed export window, it sums the battery-export energy the LP already planned, then spreads that Wh value evenly across the full window as flat `export` actions. This happens independently of Profit Max; Profit Max only changes how willing the LP is to plan export and which Flow Power pre-window targets apply.
+
 ### Action Mapping
 
 The LP solves power flows, not Home Assistant service calls. After solving, PowerSync maps the flow result to user-visible actions:
@@ -414,7 +461,7 @@ After a solve, PowerSync immediately executes the current slot. The polling loop
 Execution is battery-system specific:
 
 - `charge` calls the controller's force-charge path for the current action window.
-- `export` calls the force-discharge path. For Modbus-controlled batteries, PowerSync requests the configured maximum discharge power because the inverter uses that value as an export limit.
+- `export` calls the force-discharge path. By default, PowerSync requests the configured maximum discharge power because many inverters use that value as an export limit. When **Spread Export Across Window** is enabled on a supported target-power battery, PowerSync uses the post-processed action power instead.
 - `idle` uses the safest available hold mechanism for the battery system. This can be a native hold/backup mode, a temporary backup reserve change, or self-consumption mode when no stronger hold is available.
 - `self_consumption` calls the battery's self-consumption or restore-normal path and avoids unnecessary repeat API calls when the hardware is already in the right mode.
 - `off_grid` delegates to the Tesla local curtailment fallback, which enforces pairing, SOC, duration, and reconnection checks.
