@@ -7,8 +7,6 @@
 
 PowerSync includes a built-in optimizer that calculates the optimal battery charge/discharge schedule based on electricity prices, solar forecasts, and load patterns. No external tools or additional HACS integrations are required.
 
-> **Acknowledgement:** The optimization approach was inspired by [HAEO (Home Assistant Energy Optimizer)](https://haeo.io/).
-
 ## How It Works
 
 The optimizer finds the cheapest way to run your home over the next 48 hours. It works out:
@@ -36,6 +34,7 @@ It runs every 5 minutes, updating the plan as prices and solar forecasts change.
 | 48-Hour Planning | Plans battery actions for the next 48 hours |
 | 5-Minute Resolution | Fine-grained control throughout the day |
 | Solar Integration | Uses Solcast forecast data for solar predictions |
+| Load Forecasting | Learns household load from Home Assistant recorder history |
 | Price Integration | Works with Amber, Localvolts, Octopus, Flow Power, EPEX, AEMO, NZ TOU, and custom TOU tariffs |
 | EV Load Awareness | Incorporates planned EV charging into the load forecast |
 | Daily Cost Tracking | Actual cost (midnight to now) + predicted cost (now to midnight) |
@@ -115,17 +114,41 @@ This ensures the optimizer can see that midday at 15c is genuinely cheaper than 
 
 > **Note:** Confidence decay is not applied to static TOU providers (GloBird, custom tariffs) where prices are known and fixed.
 
-## Away Mode (v2.12.157+)
+## Load Forecasting
 
-The LP optimizer learns your home's load patterns from the last 7 days of history. If you go on holiday, those 7 days fill with near-zero consumption data. When you return, the LP thinks you barely use any power and under-plans charging for evening loads.
+Smart Optimization needs an estimate of future home load so it can decide whether stored battery energy is more valuable for household self-consumption or for export.
+
+PowerSync uses load sources in this order:
+
+1. **Home Assistant recorder history** — PowerSync builds its own load forecast from the configured or auto-detected home-load sensor.
+2. **Simple fallback profile** — if no usable history exists, PowerSync falls back to a basic residential load curve based on the current load.
+
+The local history model uses the last **30 days** of Home Assistant recorder data. It groups usage by local weekday, hour, and half-hour bucket, so Monday 7:30pm is compared mainly with previous Monday 7:30pm periods rather than with unrelated times of day.
+
+To avoid overreacting to one unusual night, PowerSync applies several protections:
+
+- Recent samples are weighted more heavily, with a 14-day half-life.
+- Extreme high or low samples are clipped from buckets when enough history exists.
+- Exact weekday/time buckets need at least two samples before they are trusted by themselves.
+- A single exact sample is blended with similar weekday/weekend history rather than copied directly.
+- If a bucket is missing, PowerSync falls back to same day type, then any day at the same time, then the overall robust average.
+- A small smoothing pass removes sharp slot-to-slot jumps after the forecast is built.
+
+If a Home Assistant weather entity is configured, PowerSync can also adjust load forecasts for temperature-sensitive usage such as air conditioning or heating. The temperature adjustment uses the same filtered history window as the load model.
+
+Planned EV charging is added on top of the household load forecast before the LP solve, so the battery optimizer can plan around vehicle charging instead of competing with it.
+
+## Away Mode
+
+Away Mode protects the load forecast from holiday or low-occupancy periods. Without it, an extended trip can fill the recorder history with very low consumption, causing the optimizer to underestimate normal evening and overnight load when you return.
 
 Away Mode solves this in two stages:
 
 **Stage 1 — Enable before you leave**
-While the switch is on, the LP continues using normal recent history. As the house sits empty, recent history naturally shows low loads, which biases the LP toward exports rather than reserving battery for non-existent home load. No manual intervention is needed during the trip.
+While the switch is on, PowerSync records the departure time. As the house sits empty, recent low-load history can still bias the optimizer toward exports rather than reserving battery for non-existent home load.
 
 **Stage 2 — Disable when you get home**
-Turning the switch off starts a 7-day *recovery window*. During this time the LP automatically excludes the entire vacation period from its history and backfills with the 7 days before you left — your normal pre-departure patterns. As each new day of real post-return usage accumulates, it slots into the reference window and gradually replaces the pre-vacation data. After 7 days the recovery window closes automatically and normal operation resumes.
+Turning the switch off records your return time and starts a 7-day recovery status. The load forecaster excludes the away period from its 30-day history window, then uses the most recent normal data around it. As real post-return usage accumulates, it naturally replaces older pre-trip data. The visible recovery status ends after 7 days, while the away interval remains excluded from history until it ages out of the 30-day lookback.
 
 > If you accidentally toggle the switch on and off within an hour, it is treated as a no-op and no recovery window starts.
 
@@ -139,11 +162,11 @@ It appears under your PowerSync device in **Settings → Devices & Services → 
 
 1. **Before leaving:** turn the switch ON
 2. **When you get home:** turn the switch OFF — recovery starts automatically
-3. **After ~7 days:** the switch can be left off; normal history has fully repopulated
+3. **After ~7 days:** the recovery status clears; the switch can be left off
 
 ### Recovery Status
 
-While recovering, `sensor.power_sync_load_forecast_today` exposes these attributes:
+While recovering, `sensor.power_sync_load_forecast_today_remaining` exposes these attributes:
 
 | Attribute | Description |
 |---|---|
@@ -430,7 +453,7 @@ Each solve uses these main inputs:
 | EV plan | Adds planned EV charging to the load forecast so the battery and EV do not fight each other |
 | Demand charge state | Adds import penalties and can override actions during demand windows |
 
-Load forecasting uses recent recorder history grouped by local day and time. Away Mode changes only the load-history window: while recovering after a trip, vacation load data is excluded and pre-vacation patterns are used until normal history fills back in.
+Load forecasting uses a 30-day recorder-history model grouped by local weekday and time bucket. Recorder samples are recency-weighted, outlier-clipped, and blended with same weekday/weekend history when an exact bucket is sparse. Away Mode excludes the away interval from that history window so holiday usage does not become the normal baseline.
 
 Solar forecasting uses Solcast where available. If Solcast is missing, stale, or unavailable, the optimizer has little or no visibility of future solar and the schedule becomes mostly price-driven.
 
