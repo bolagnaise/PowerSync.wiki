@@ -101,12 +101,16 @@ Control AC-coupled solar inverters directly during negative pricing periods. Wor
 | **FoxESS** | Local network | H1, H3, H3-Pro, H3 Smart, KH |
 | **Solax** | Local network or HA entity | All generations (GEN2-GEN6) |
 | **Sigenergy** | Local network | Grid export limit control |
+| **AlphaESS** | Local network | Export-limit control |
+| **SolarEdge** | Local Modbus or HA entity fallback | Active-power limit control |
 
 ### Load-Following Mode (v2.5.0+)
 
-All supported AC inverter brands support **load-following curtailment**. Instead of curtailing to zero export, the inverter output is limited to match your current home load. Solar continues powering the house and charging the battery — only grid export is blocked.
+Most supported AC inverter brands support **load-following curtailment**. Instead of curtailing to zero export, the inverter output is limited to match your current home load. Solar continues powering the house and charging the battery — only grid export is blocked.
 
 Load-following is applied automatically when home load data is available. If load data is unavailable, it falls back to zero-export.
+
+Some paths are zero-export or native-limit only. Sigenergy and AlphaESS use export-limit registers, Enphase may use grid-profile fallback, and SolarEdge uses active-power percentage control.
 
 A fast 30-second update timer re-applies the limit as home load changes, keeping the inverter in step with consumption.
 

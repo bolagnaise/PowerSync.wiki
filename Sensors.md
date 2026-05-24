@@ -12,6 +12,7 @@ All battery systems get these real-time power sensors:
 |--------|-----------|------|-------------|
 | Solar Power | `sensor.power_sync_solar_power` | kW | Total solar generation |
 | Grid Power | `sensor.power_sync_grid_power` | kW | Grid import (+) / export (-) |
+| Grid Status | `sensor.power_sync_grid_status` | — | Grid import/export/off-grid state where available |
 | Battery Power | `sensor.power_sync_battery_power` | kW | Charge (+) / discharge (-) |
 | Home Load | `sensor.power_sync_home_load` | kW | Home consumption |
 | Battery Level | `sensor.power_sync_battery_level` | % | State of charge |
@@ -86,6 +87,19 @@ PowerSync calculates daily and month-to-date costs from the live price feed and 
 | Daily Export Earnings | `sensor.power_sync_daily_export_earnings` | currency | Export earnings today |
 | Daily Average Cost per kWh | `sensor.power_sync_daily_avg_cost_per_kwh` | currency/kWh | Net daily average energy cost |
 | Month-to-Date Average Cost per kWh | `sensor.power_sync_mtd_avg_cost_per_kwh` | currency/kWh | Month-to-date net average energy cost |
+
+### Demand and Supply Charge Sensors
+
+Created when demand-charge tracking or fixed supply-charge tracking is configured.
+
+| Sensor | Entity ID | Unit | Description |
+|--------|-----------|------|-------------|
+| In Demand Charge Period | `sensor.power_sync_in_demand_charge_period` | — | Whether the current time is inside the configured demand window |
+| Peak Demand This Cycle | `sensor.power_sync_peak_demand_this_cycle` | kW | Highest measured grid import for the current billing cycle |
+| Estimated Demand Charge Cost | `sensor.power_sync_demand_charge_cost` | currency | Estimated demand charge for the current cycle |
+| Daily Supply Charge Cost This Month | `sensor.power_sync_daily_supply_charge_cost` | currency | Month-to-date daily supply charge component |
+| Monthly Supply Charge | `sensor.power_sync_monthly_supply_charge` | currency | Fixed monthly supply charge component |
+| Total Estimated Monthly Cost | `sensor.power_sync_total_monthly_cost` | currency | Combined energy, demand, and supply-charge estimate |
 
 ### Amber Usage Sensors
 
@@ -217,6 +231,22 @@ Created after Powerwall local pairing is completed.
 | Per-pack Temperature | `sensor.powerwall_1_temperature`, ... | Pack temperature |
 | Per-pack SOH | `sensor.powerwall_1_soh`, ... | State of health by pack |
 
+### Tesla Status Binary Sensors
+
+Tesla sites may also expose binary sensors for site capabilities and local-control state:
+
+| Binary Sensor | Description |
+|---------------|-------------|
+| Storm Watch Active | Whether Tesla Storm Watch is active |
+| Manual Export Override | Whether a manual export override is active |
+| Powerwall Alert Active | Whether local Powerwall alerts are present |
+| Powerwall Local Paired | Whether local gateway pairing is complete |
+| Grid Services Active | Whether Tesla grid-services dispatch is active |
+| Calibration Active | Whether PowerSync suspects a calibration cycle is active |
+| Permission to Operate | Whether the site reports PTO where available |
+| Powerwall Gateway IP Missing | Whether local control needs a gateway IP |
+| Powerwall Off-Grid | Whether local data reports the site is islanded |
+
 ---
 
 ## Solar Curtailment and Inverter Status
@@ -237,6 +267,8 @@ When [Smart Optimization](Smart-Optimization) is enabled, these sensors are crea
 | Optimizer Current Action | `sensor.power_sync_optimization_status` | Current action: idle, charge, discharge, export, self_consumption. Attributes: `power_w`, `status` |
 | Optimizer Next Action | `sensor.power_sync_optimization_next_action` | Next scheduled action. Attributes: `time` (ISO timestamp), `power_w` |
 | Optimizer Force Charge Windows | `sensor.power_sync_optimization_force_charge_windows` | Upcoming LP-planned grid charge windows as compact time ranges (e.g. `02:30-04:15`). Attributes: `count`, `total_minutes`, `windows` (list with `start_time`, `end_time`, `power_w`, `soc` per window) |
+| Optimizer Force Discharge Windows | `sensor.power_sync_optimization_force_discharge_windows` | Upcoming LP-planned discharge/export windows with the same compact window attributes |
+| Neovolt Surplus Balancer | `sensor.power_sync_neovolt_surplus_balancer` | Neovolt independent-stack balancing state and diagnostics when configured |
 
 ### Forecast Sensors
 
@@ -246,9 +278,20 @@ When the LP optimizer is running, PowerSync also creates forecast sensors:
 |--------|-----------|------|----------------|
 | Solar Forecast | `sensor.power_sync_lp_solar_forecast` | kWh | `peak_kw`, `forecast_values_kw` |
 | Load Forecast | `sensor.power_sync_lp_load_forecast` | kWh | `peak_kw`, `forecast_values_kw` |
+| Battery Power Forecast | `sensor.power_sync_lp_battery_power_forecast` | kW | Planned battery power values over the optimizer horizon |
 | Import Price Forecast | `sensor.power_sync_lp_import_price_forecast` | $/kWh | `min_price`, `max_price`, `price_values` |
 | Export Price Forecast | `sensor.power_sync_lp_export_price_forecast` | $/kWh | `min_price`, `max_price`, `price_values` |
 | Load Forecast Today Remaining | `sensor.power_sync_load_forecast_today_remaining` | kWh | Away Mode recovery attributes when active |
 | Load Forecast Tomorrow | `sensor.power_sync_load_forecast_tomorrow` | kWh | `hourly_forecast` |
 
 > **Note:** Price forecast sensors are most useful for dynamic pricing providers (Amber, Octopus Agile/Flux, AEMO, Flow Power, Localvolts, EPEX). Fixed-price providers still use known tariff periods for optimization.
+
+## Solcast Forecast Sensors
+
+Created when Solcast forecasting is enabled or auto-detected.
+
+| Sensor | Entity ID | Unit | Description |
+|--------|-----------|------|-------------|
+| Solar Forecast Today | `sensor.power_sync_solcast_today_forecast` | kWh | Forecast production for today |
+| Solar Forecast Tomorrow | `sensor.power_sync_solcast_tomorrow_forecast` | kWh | Forecast production for tomorrow |
+| Solar Forecast Current | `sensor.power_sync_solcast_current_estimate` | kW | Current forecast production estimate |

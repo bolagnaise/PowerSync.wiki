@@ -215,6 +215,32 @@ Curtailment via direct local connection or HA entity fallback using the [homeass
 
 ---
 
+## SolarEdge
+
+Curtailment via SolarEdge Modbus TCP / SunSpec active-power control, with optional HA entity fallback for installs already using a SolarEdge Modbus integration.
+
+### Prerequisites
+
+- Modbus TCP enabled on the SolarEdge inverter, gateway, or Modbus leader
+- Inverter-side active-power control enabled in SetApp or the LCD menu
+- Inverter reachable by IP, or an HA entity prefix that exposes an active power limit number such as `number.solaredge_active_power_limit`
+
+### Connection Settings
+
+| Setting | Default |
+|---------|---------|
+| Host | SolarEdge inverter or Modbus leader IP address |
+| Port | 502 |
+| Slave ID | 1 |
+| Rated AC power | 5000 W |
+| HA entity prefix fallback | Optional |
+
+PowerSync writes SolarEdge active power as a percentage. During curtailment it sets the active power limit to 0%; when export value recovers it restores the limit to 100%. Rated AC power is used to convert load-following requests into SolarEdge's percentage-based limit.
+
+> **Note:** Some SolarEdge firmware or grid profiles reject third-party power-control writes. If the connection test fails, verify Modbus TCP, active-power control permissions, firmware support, and installer/grid profile settings.
+
+---
+
 ## Sigenergy (AC-Coupled Solar Port)
 
 Curtailment via the grid export limit. Use this when a third-party AC-coupled inverter is connected to your Sigenergy system's Smart Port.

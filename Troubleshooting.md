@@ -62,6 +62,15 @@
 | Curtailment not restoring | Verify Modbus write permissions are enabled on the inverter |
 | Using HA entity fallback | Ensure the [homeassistant-solax-modbus](https://github.com/wills106/homeassistant-solax-modbus) integration is installed and entities are available |
 
+## SolarEdge
+
+| Issue | Solution |
+|-------|----------|
+| Setup says SolarEdge host is required | Enter the inverter IP address, or enter an HA entity prefix for entity fallback |
+| Setup cannot connect | Enable Modbus TCP and active-power control in SetApp or the LCD menu. Also check port 502, slave ID, firmware support, and grid profile permissions |
+| Entity fallback is not found | Confirm the SolarEdge Modbus HA integration exposes a writable active power limit number entity, then enter the prefix used by that entity |
+| Curtailment triggers but export continues | Some SolarEdge firmware/grid profiles reject power-control writes. Check Home Assistant logs for write failures and confirm installer permissions |
+
 ## Neovolt / Bytewatt
 
 | Issue | Solution |

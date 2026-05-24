@@ -34,6 +34,7 @@ The initial Home Assistant setup flow follows this order:
    - **UK:** Octopus Energy
    - **Europe:** EPEX Day-Ahead
    - **New Zealand:** NZ TOU
+   - **Any region:** Other / Custom TOU
 2. Complete the provider-specific pricing step:
    - Amber Electric: API token, then site/NMI selection
    - Flow Power: NEM region and base rate, then network tariff
@@ -43,11 +44,11 @@ The initial Home Assistant setup flow follows this order:
    - Globird and AEMO VPP: AEMO spike settings. For Tesla Powerwall sites, set the correct Globird/TOU tariff in the Tesla app before continuing; PowerSync reads that Tesla tariff when Home Assistant starts.
    - Other/Custom TOU and NZ TOU: static tariff / retailer details
 3. Select your **battery system**:
-   - Tesla Powerwall, FoxESS, Sigenergy, GoodWe, Sungrow SH-series, AlphaESS, Solax Hybrid, ESY Sunhome, SAJ H2/HS2, Fronius Reserva, or Neovolt/Bytewatt
+   - Tesla Powerwall, FoxESS, Sigenergy, GoodWe, Sungrow SH-series, AlphaESS, Solax Hybrid, ESY Sunhome, SAJ H2/HS2, Fronius Reserva, Neovolt/Bytewatt, or SolarEdge curtailment
 4. Select your **optimization provider**:
    - Smart Optimization (PowerSync LP), or the battery's native/built-in optimizer
 5. If Smart Optimization is selected, enter optimizer basics:
-   - battery capacity, maximum charge/discharge power, optimizer backup reserve, and optional optimizer switches such as Spread Export Across Window
+   - battery capacity, maximum charge/discharge power, optimizer backup reserve, hardware backup reserve, grid-charge allowance, and optional optimizer switches such as Spread Export Across Window, Spread Import Across Window, and Profit Max target settings
 6. Enter battery connection details (see [Battery System Setup](Battery-System-Setup))
 
 Initial setup ends after the battery connection step. Fine-tuning is done afterwards from **Settings > Devices & Services > PowerSync > Configure** or from the mobile app.

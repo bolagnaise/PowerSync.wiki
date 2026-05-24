@@ -29,12 +29,48 @@ Both the battery and EV plans update every 5 minutes.
 | **OCPP Chargers** | Built-in OCPP central system or HACS OCPP entities | Works with chargers that expose OCPP status/start/stop/current control |
 | **Zaptec** | Zaptec HA integration entity or direct Zaptec Cloud API | Standalone Zaptec Cloud mode does not require the Zaptec HA integration |
 | **Generic** | Switch + Number entity, with optional status and SOC sensors | Use for any charger that exposes simple on/off and current-control entities |
+| **Sigenergy EVAC / EVDC** | Sigenergy Modbus charger support | Uses the Sigenergy charger type, host, port, and slave ID configured in PowerSync |
 
 > If your charger's HA integration uses different service names or entity patterns, configure it as a Generic charger or report the entity pattern on Discord.
 
 ### OCPP Chargers
 
-OCPP chargers connect via the Home Assistant OCPP integration. PowerSync can start/stop charging sessions and adjust the charge rate through it. The mobile app includes an OCPP charger management screen — view connected chargers, start/stop, and monitor status.
+OCPP chargers connect via the Home Assistant OCPP integration. PowerSync can start/stop charging sessions and adjust the charge rate through it. The legacy OCPP WebSocket port setting is retained for existing installs, but current control expects charger entities from the HA OCPP integration. The mobile app includes an OCPP charger management screen — view connected chargers, start/stop, and monitor status.
+
+### Tesla Vehicle Charging
+
+Tesla EV charging is separate from the Tesla Powerwall energy-site provider. Configure the EV provider under **Configure > EV charging**:
+
+| Provider | Use When |
+|----------|----------|
+| Fleet API / Teslemetry | You want cloud vehicle commands and telemetry |
+| Tesla BLE (ESPHome) | You have local Bluetooth entities exposed by ESPHome |
+| Teslemetry Bluetooth | You use Teslemetry's native HA Bluetooth entities |
+| Both | You want local BLE/BT first with cloud fallback |
+
+For BLE-style providers, the entity prefix must match the ESPHome or Teslemetry Bluetooth entity names. For multiple vehicles, enter comma-separated prefixes.
+
+### Zaptec
+
+PowerSync supports either a Zaptec charger entity from the Zaptec HA integration or direct Zaptec Cloud API mode. Standalone Zaptec Cloud mode can use the Zaptec installation ID for current limiting and does not require the HA integration to expose the charger switch.
+
+### Generic Charger
+
+Use Generic Charger for any charger that exposes simple Home Assistant entities. The switch entity is required and must be a full entity ID such as `switch.charger_charge`.
+
+| Entity | Required | Purpose |
+|--------|----------|---------|
+| Charger switch entity | Yes | Starts and stops charging |
+| Charger amps entity | Optional | Sets charging current |
+| Connector status sensor | Optional | Confirms the vehicle is plugged in or preparing |
+| EV battery SOC sensor | Optional | Provides the primary vehicle SOC |
+| Fallback EV battery SOC sensor | Optional | Used only when the primary SOC sensor is missing, unknown, unavailable, or non-numeric |
+
+The fallback SOC sensor is useful when one integration exposes charger state and another exposes the car battery level. PowerSync only uses it as a fallback, so a healthy primary SOC sensor remains authoritative.
+
+### Sigenergy EVAC / EVDC
+
+Sigenergy chargers can be configured as either EVAC or EVDC. PowerSync connects over Modbus using the configured host, port, slave ID, and charger type, then exposes the charger to the same EV planning and dashboard paths as other chargers.
 
 ### EV Sensors (v2.6.5+)
 
@@ -58,6 +94,8 @@ These sensors are used by the dashboard power flow card and are available for au
 3. Select your **Charger Type**
 4. Enter charger connection details
 5. Set your **Grid Capacity** (typically 7kW single phase, 22kW three phase)
+
+In Home Assistant, the same connection settings are available under **Settings > Devices & Services > PowerSync > Configure > EV charging**. Mobile app charging modes and automation actions are app-level PowerSync controls; they are not separate Home Assistant Developer Tools services.
 
 ### Charging Parameters
 

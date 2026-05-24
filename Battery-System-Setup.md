@@ -15,6 +15,7 @@
 | **SAJ H2 / HS2** | Via [SAJ H2 Modbus](https://github.com/stanus74/home-assistant-saj-h2-modbus) integration (HACS) | No backup reserve control |
 | **Fronius Reserva** | Via Fronius Modbus integration (HACS) | Requires Reserva storage-control entities from the upstream integration |
 | **Neovolt / Bytewatt** | Via Neovolt Modbus integration (HACS) | Requires dispatch entities from the upstream integration; independent stacks need Host mode |
+| **SolarEdge Home / inverter curtailment** | Direct Modbus TCP or SolarEdge Modbus entity fallback | Curtailment-only in the current PowerSync implementation; no battery dispatch |
 
 ---
 
@@ -817,6 +818,38 @@ The sensor attributes include the active stack index, target stack index, per-st
 - Auto-Sync does not program a tariff schedule into Neovolt hardware. Battery actions are sent live through the dispatch mode, power, duration, and SOC entities.
 - DC solar curtailment is not a separate Neovolt path; use Smart Optimization or AC inverter curtailment if your site needs export control.
 - PowerSync cannot split PV generation between Neovolt inverters. Independent-stack balancing uses AC-side surplus/export measurements only.
+
+---
+
+## SolarEdge Home / inverter curtailment
+
+SolarEdge support is currently focused on active-power curtailment. Use it when SolarEdge is the solar inverter or SolarEdge Home system you want PowerSync to limit during uneconomic export periods. It is not a full battery dispatch path like Sigenergy, Sungrow, FoxESS, GoodWe, Solax, Fronius Reserva, or Neovolt.
+
+### Prerequisites
+
+- Modbus TCP enabled on the SolarEdge inverter, gateway, or Modbus leader.
+- Inverter-side active-power control enabled in SetApp or the LCD menu.
+- The inverter reachable from Home Assistant on the local network, or a SolarEdge Modbus Home Assistant integration exposing an active power limit number entity.
+
+### Features
+
+- **Active-power curtailment** - PowerSync sets the SolarEdge active power limit to 0% during low-value or negative export periods and restores it to 100% when export recovers.
+- **Load-following conversion** - PowerSync uses the rated AC power setting to convert load-following requests into SolarEdge's 0-100% active power limit.
+- **Entity fallback** - If direct Modbus is unavailable, PowerSync can use a configured HA entity prefix to find an entity such as `number.solaredge_active_power_limit`.
+- **Optimizer compatibility** - SolarEdge can be used for export curtailment alongside PowerSync's pricing and optimization data, but it does not expose charge/discharge battery setpoints through this path.
+
+### Setup
+
+1. Add PowerSync and select **SolarEdge** as the battery system when SolarEdge is the primary controlled device, or configure it later through **Configure > AC inverter curtailment** when it is a separate AC-coupled inverter.
+2. Enter the inverter IP address, Modbus port, slave ID, rated AC power in watts, and optional HA entity prefix.
+3. Enable **SolarEdge export curtailment** if PowerSync should automatically limit export during uneconomic periods.
+4. Confirm that `sensor.power_sync_inverter_status` reports SolarEdge status after setup.
+
+### Known Limitations
+
+- Some firmware versions or grid profiles reject third-party active-power writes. If setup fails, check SolarEdge Modbus TCP, power-control permissions, firmware support, and installer/grid profile settings.
+- PowerSync's SolarEdge path is curtailment-only. It does not upload tariff schedules to SolarEdge hardware and does not perform battery force charge/discharge.
+- If both direct Modbus and entity fallback are unavailable, setup stops with a SolarEdge connection error.
 
 ---
 

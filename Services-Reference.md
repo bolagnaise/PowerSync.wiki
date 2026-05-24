@@ -70,6 +70,9 @@ When a Tesla site is configured, PowerSync also exposes helper entities for loca
 | Pair Powerwall Gateway button | Starts local Powerwall gateway pairing. Re-pairing requires a second press within 30 seconds. |
 | Unpair Powerwall Gateway button | Clears the stored local key after a two-press confirmation. |
 | `switch.power_sync_off_grid` | Calls local off-grid / reconnect services and reflects the actual island state when local data is available. |
+| Powerwall Local Paired binary sensor | Shows whether local pairing is complete |
+| Powerwall Gateway IP Missing binary sensor | Flags Tesla sites that need a local gateway IP before local controls can work |
+| Powerwall Off-Grid binary sensor | Mirrors the local island/on-grid state when available |
 
 ## AC Inverter Curtailment
 
@@ -99,12 +102,15 @@ These are Home Assistant entities, not Developer Tools services, but they are pa
 | `select.power_sync_force_charge_duration` | Default duration used by force-charge controls |
 | `select.power_sync_force_discharge_duration` | Default duration used by force-discharge controls |
 | `number.power_sync_force_power_kw` | Preferred manual force charge/discharge power target in kW; 0 uses inverter/BMS maximum |
-| `switch.power_sync_monitoring_mode` | Blocks all battery and inverter write commands when enabled |
-| `switch.power_sync_auto_update` | Enables PowerSync's HACS update automation |
+| `switch.power_sync_optimization_enabled` | Turns Smart Optimization on or off without deleting saved optimizer settings |
+| `switch.power_sync_monitoring_mode` | Blocks battery and inverter write commands while still allowing prices, sensors, forecasts, and plans to update |
+| `switch.power_sync_auto_update` | Enables PowerSync's HACS update automation; configure the update time in **Configure > PowerSync auto-update** |
 | `switch.power_sync_away_mode` | Makes the load forecaster recover from holiday/low-load periods |
 | `switch.power_sync_profit_max_mode` | Uses the more aggressive LP terminal value profile for strong export windows |
+| `switch.power_sync_optimization_spread_export` | Smooths planned battery export across eligible export windows when supported |
+| `switch.power_sync_optimization_spread_import` | Smooths planned grid charging across same-price import windows when supported |
 
-Tesla sites also expose number/select/switch entities for backup reserve, off-grid EV reserve, operation mode, grid export rule, grid charging, Storm Watch, and VPP program enrollment when the site supports them.
+Tesla sites also expose number/select/switch/binary entities for backup reserve, off-grid EV reserve, operation mode, grid export rule, grid charging, Storm Watch, VPP program enrollment, manual export override, grid-services status, permission-to-operate, active Powerwall alerts, and calibration state when the site supports them.
 
 ## PowerSync Automation Actions
 

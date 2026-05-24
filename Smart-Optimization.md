@@ -42,6 +42,25 @@ It runs every 5 minutes, updating the plan as prices and solar forecasts change.
 | Zero Setup | Built-in — no external integrations needed beyond Solcast |
 | Off-Grid Curtailment | Automatically islands the Powerwall during negative export prices (opt-in, Tesla only) |
 
+## Optimization Settings
+
+These settings are available during setup and later under **Settings > Devices & Services > PowerSync > Configure > Optimization**.
+
+| Setting | What It Controls |
+|---------|------------------|
+| **Optimization mode** | Selects Smart Optimization or the battery's native/default behavior |
+| **Enable Smart Optimization** | Turns the LP optimizer on or off without deleting saved optimizer settings |
+| **Monitoring mode** | Blocks battery and inverter write commands while prices, sensors, forecasts, and plans keep updating |
+| **Minimum discharge level** | Software reserve used by the LP and execution guard |
+| **Hardware backup reserve** | Physical reserve written to supported batteries as a safety floor |
+| **Battery capacity / maximum charge / maximum discharge** | Model values used by the optimizer and manual force controls |
+| **Allow grid charging** | When off, Smart Optimization can still use solar surplus but will not import grid energy just to charge the battery |
+| **Spread export across window** | Smooths planned battery export across each eligible export window |
+| **Spread import across window** | Smooths planned grid charging across same-price import windows |
+| **Profit Max target time / SOC** | Defines when and how full the battery should be before known high-value export windows |
+
+Monitoring mode is a control boundary, not a data boundary. It is useful for observing plans or debugging setup because PowerSync still refreshes tariffs and sensors, but it suppresses battery and inverter writes.
+
 ## Off-Grid Curtailment in the Optimizer (v2.12.0+)
 
 When enabled in Battery Setup > Local Control, the optimizer can physically disconnect the Powerwall from the grid during low-value export periods. This is a stronger curtailment method — the grid connection physically opens, guaranteeing zero export.
@@ -168,6 +187,8 @@ Flow Power is handled differently because Happy Hour is contractual rather than 
 
 The pre-window SOC target is configurable. In **Settings > Devices & Services > PowerSync > Configure > Optimization**, set **Profit Max full by time** as an `HH:MM` local time. The default is `17:15`, which targets full SOC 15 minutes before a 17:30 export window. This setting is also exposed through the optimization settings API used by the mobile app.
 
+The target SOC is also configurable. The default is 100%, but sites with smaller batteries, uncertain solar, or a later overnight import risk can set a lower target so Profit Max aims for a partial fill before the export window instead of always targeting full.
+
 GloBird ZEROHERO is not hard-coded like Flow Power. PowerSync follows the tariff schedule it reads from Tesla or the custom tariff configured in PowerSync. For ZEROHERO, set the Super Export window, commonly 6pm-9pm, to the boosted export value from the user's plan, and set export rates outside that window to 0c if those low feed-in periods should not trigger battery export. Profit Max can then help prioritise the special export window, but it will not understand the daily kWh cap by itself.
 
 ### What Does Not Change
@@ -240,10 +261,11 @@ The switch is shown only for batteries where PowerSync can send a target dischar
 - FoxESS
 - AlphaESS
 - Solax
+- SAJ H2/HS2
 - Fronius Reserva
 - Neovolt / Bytewatt
 
-Tesla, ESY Sunhome, and SAJ H2/HS2 keep the existing max-rate export behaviour. Tesla export control is tariff/mode driven rather than a reliable target-watt dispatch path, ESY Sunhome is mode-only, and SAJ H2/HS2 currently ignores the optimizer's `power_w` target for this path.
+Tesla and ESY Sunhome keep the existing max-rate export behaviour. Tesla export control is tariff/mode driven rather than a reliable target-watt dispatch path, and ESY Sunhome is mode-only.
 
 ### How to Enable
 
@@ -256,6 +278,49 @@ switch.power_sync_optimization_spread_export
 ```
 
 It appears under your PowerSync device in **Settings -> Devices & Services -> PowerSync -> Configuration**.
+
+---
+
+## Spread Import Across Window
+
+**Spread Import Across Window** is an optional Smart Optimization switch for supported batteries. When it is off, the optimizer keeps the existing behaviour: planned grid charging uses the configured maximum charge power where the LP asks for charge.
+
+When the switch is on, PowerSync keeps the LP's total planned grid-charge energy for each same-price import window, but spreads that energy evenly across the whole window. For example, if the LP planned 4 kWh of grid charging inside a 2-hour off-peak period, PowerSync converts that window to a smoother target around 2 kW instead of charging at maximum power for a shorter burst.
+
+This is useful for free or flat off-peak import windows where you want the battery to fill steadily rather than sprint at the start of the window.
+
+### Behaviour
+
+- Default is off.
+- It only redistributes charge energy already planned by the LP.
+- It does not spread through blocked slots, export/discharge slots, or different-price periods.
+- It still respects grid-charge disabled settings, optimizer reserve, hardware reserve, battery capacity, maximum charge power, demand-charge protection, and manual force-mode ownership.
+- Free import slots can still be treated aggressively by the optimizer; Spread Import smooths the resulting planned energy where the battery supports target charge power.
+
+### Supported Batteries
+
+The switch is shown only for batteries where PowerSync can send a target charge power:
+
+- GoodWe
+- Sigenergy
+- Sungrow
+- FoxESS
+- AlphaESS
+- Solax
+- Fronius Reserva
+- Neovolt / Bytewatt
+
+Tesla, ESY Sunhome, SAJ H2/HS2, and SolarEdge do not use this spread-import path. Tesla control is tariff/mode driven, ESY Sunhome is mode-only, SAJ H2/HS2 uses percentage-based passive controls that are not used for this smoother charge path, and SolarEdge is curtailment-only.
+
+### How to Enable
+
+For existing installations, go to **Settings > Devices & Services > PowerSync > Configure > Optimization** and enable **Spread import across window**.
+
+PowerSync also creates a Home Assistant config switch on supported batteries:
+
+```text
+switch.power_sync_optimization_spread_import
+```
 
 ---
 
@@ -286,7 +351,7 @@ Configure one of:
 1. **Install Solcast Solar** (see prerequisites above)
 2. During initial PowerSync setup, choose your electricity provider and battery system first
 3. On the **Optimization Provider** step, select **Smart Optimization (Built-in LP)**
-4. Set battery capacity, maximum charge/discharge power, the optimizer backup reserve, and any optional optimizer switches such as **Spread export across window**
+4. Set battery capacity, maximum charge/discharge power, the optimizer backup reserve, hardware backup reserve, grid-charge allowance, and any optional optimizer switches such as **Spread export across window**, **Spread import across window**, and Profit Max target settings
 5. Complete the battery connection step for your battery system
 6. In the mobile app: **Controls** > toggle **Enable** on the Smart Optimization card
 7. View the schedule by tapping **View Full Schedule**

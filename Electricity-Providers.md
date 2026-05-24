@@ -11,6 +11,25 @@
 | **Octopus Energy** | UK | Dynamic 30-min | No for public price API; optional API key/account for Saving Sessions |
 | **EPEX Day-Ahead** | EU (DE, AT, BE, NL, DK, SE) | Hourly day-ahead | No (free API) |
 | **NZ TOU** | New Zealand | Static TOU (3-tier) | No |
+| **Other / Custom TOU** | Any | Manual import/export periods | No |
+
+---
+
+## Weather and Solar Forecast Dependencies
+
+Electricity provider setup supplies import/export prices. Smart Optimization also needs solar forecast data to avoid price-only decisions that can import from grid shortly before solar is available.
+
+Configure weather and solar forecasting under **Settings > Devices & Services > PowerSync > Configure > Weather & solar forecast**:
+
+| Option | Purpose |
+|--------|---------|
+| Home Assistant weather entity | Optional temperature input for load forecasting |
+| OpenWeatherMap API key | Optional weather conditions for weather-based automations |
+| Solcast HA integration | Recommended solar forecast source; PowerSync auto-detects it |
+| Solcast API key and resource IDs | Direct fallback when the Solcast HA integration is not installed |
+| Solcast estimate type | Selects which Solcast estimate PowerSync uses for forecast sensors and optimization |
+
+These settings do not replace provider pricing. They improve the load and solar side of the optimizer model.
 
 ---
 
@@ -140,6 +159,8 @@ PowerSync tracks the 30-day time-weighted average wholesale price automatically.
 
 Flow Power pays a fixed export rate during **Happy Hour** (5:30pm - 7:30pm daily). Outside Happy Hour, export is valued at 0 c/kWh. The optimizer uses these rates automatically.
 
+The Happy Hour export rate can be overridden in PowerSync options when your plan or contract differs from the default state rate. Set **Flow Power Happy Hour export rate** to the total export value in c/kWh. The override is used by price sensors, the tariff schedule, and Smart Optimization. If the value is 0, Happy Hour export is effectively disabled for optimizer planning.
+
 ### Network Tariff Configuration
 
 PowerSync can look up your network tariff rates automatically. This is used for:
@@ -228,6 +249,10 @@ These sensors are only available when the Flow Power portal is connected:
 
 Static pricing with AEMO spike detection for VPP participation. No API token required. See [Advanced Features](Advanced-Features) for details on automatic discharge during price spikes.
 
+The **AEMO VPP** provider is the generic version of this path for Australian plans that pay or require dispatch during NEM price spikes, including plans from retailers other than GloBird. Select the correct NEM region and spike threshold. Tesla sites can also use the Tesla tariff as their normal TOU source; non-Tesla sites use the PowerSync tariff schedule and custom TOU periods.
+
+For Sungrow systems on a GloBird-style VPP, PowerSync also exposes a Sungrow-specific AEMO spike option that uses the $3000/MWh dispatch threshold. The spike manager forces discharge during the spike and restores normal operation afterward.
+
 ### Globird ZEROHERO / Super Export
 
 If you are on GloBird ZEROHERO / Super Export, check your current GloBird fact sheet and bill before entering rates. GloBird's public [ZEROHERO](https://www.globirdenergy.com.au/energy-saver/zerohero/) material currently lists the **ZEROHERO Window / Super Export Window** as **6pm-9pm local time every day**, with credits applying to the first **15kWh** exported in that window. GloBird's [VPP FAQ](https://www.globirdenergy.com.au/help-support/faq-vpp/) says the Super Export credit tops up the normal feed-in rate so the total is **15c/kWh** during the Super Export window.
@@ -256,6 +281,28 @@ If you use Tesla Powerwall, configure the Globird time-of-use tariff in Tesla be
 PowerSync does not upload a fresh Globird tariff to Tesla every 5 minutes. For Tesla + Globird, the Tesla tariff is the source of truth for normal TOU prices; PowerSync uses it for the tariff schedule sensor, Smart Optimization price inputs, EV planning, and restore-after-force-mode behaviour. If you change the tariff in Tesla later, restart Home Assistant or reload PowerSync again before trusting the optimizer.
 
 If you previously configured a PowerSync custom tariff while testing, remove or update that stale tariff. It can be used only as a fallback when the Tesla tariff cannot be fetched, which makes troubleshooting harder.
+
+---
+
+## Other / Custom TOU
+
+Use **Other / Custom TOU** when your retailer is not listed or when you need to model a plan manually. PowerSync stores the custom tariff internally and uses it for price sensors, the TOU schedule sensor, EV planning, and Smart Optimization.
+
+For Tesla Powerwall systems, Tesla's tariff remains the hardware source of truth when PowerSync can fetch it. A PowerSync custom tariff is mainly a fallback or a non-Tesla pricing source. For Modbus/entity-based batteries, custom TOU does not upload a tariff to the battery; PowerSync uses it internally and sends live control commands when features such as Smart Optimization or force modes run.
+
+### Configuration
+
+1. Select **Other / Custom TOU** as the electricity provider.
+2. Enable AEMO spike detection if your Australian plan needs VPP-style spike export.
+3. Choose **Configure custom tariff** when prompted.
+4. Add one or more tariff periods with import rate, export rate, start time, end time, and applicable days.
+5. Add daily or monthly supply charges if you want cost sensors to include fixed charges.
+
+### Tips
+
+- Set export rates to 0c outside periods where you want PowerSync to intentionally spend battery energy for export.
+- For special export windows such as GloBird ZEROHERO, make the boosted window positive and keep ordinary low FiT windows at 0c unless you deliberately want low-rate battery export.
+- For free import windows, enter 0c import rates. Smart Optimization will prefer those windows, and **Spread import across window** can smooth the planned charge if your battery supports target charge power.
 
 ---
 
@@ -403,6 +450,17 @@ Full support for UK users with Octopus Energy dynamic tariffs.
 2. Choose your **product** (Agile, Go, Intelligent Go, Flux, Tracker)
 3. Select your **GSP region** (A-P) — find this on your Octopus bill
 4. (Optional) Configure Saving Sessions — choose Direct or Entity (Dave's integration) as source
+
+### Saving Sessions
+
+Saving Sessions can be configured after the main Octopus tariff under **Configure > Electricity pricing & provider > Octopus Saving Sessions**.
+
+| Source | Required Details | Notes |
+|--------|------------------|-------|
+| Direct API | Octopus API key and account number | Lets PowerSync read sessions directly and auto-join when enabled |
+| Entity source | BottlecapDave/HomeAssistant-OctopusEnergy saving-session entity | Use this when that integration already tracks your sessions |
+
+When enabled, PowerSync creates Saving Session sensors and treats joined saving-session windows as allowed export opportunities for Smart Optimization. Auto-join is optional. Reward rates are converted from Octopoints using the configured Octopoints-per-penny value.
 
 ### GSP Regions
 

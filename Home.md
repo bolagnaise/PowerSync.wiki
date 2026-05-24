@@ -27,6 +27,7 @@ Welcome to the PowerSync wiki. This is the detailed reference for setting up and
 | **SAJ H2 / HS2** | Via SAJ H2 Modbus companion integration (HACS) |
 | **Fronius Reserva** | Via Fronius Modbus companion integration (HACS) |
 | **Neovolt / Bytewatt** | Via Neovolt Modbus companion integration (HACS) |
+| **SolarEdge Home / inverter curtailment** | Local Modbus TCP or SolarEdge Modbus entity fallback |
 
 See [Battery System Setup](Battery-System-Setup) for connection guides and capability details.
 
@@ -46,7 +47,7 @@ See [Battery System Setup](Battery-System-Setup) for connection guides and capab
 
 ## Automation & Controls
 
-PowerSync exposes Home Assistant services for force charge/discharge, Hold SOC, backup reserve, Tesla off-grid/reconnect, AC inverter curtailment, and battery-health sync. It also creates control entities for common actions, including duration selectors, power targets, monitoring mode, auto-update, Away Mode, Profit Max mode, Tesla grid charging/export controls, and Powerwall local pairing/off-grid controls where supported.
+PowerSync exposes Home Assistant services for force charge/discharge, Hold SOC, backup reserve, Tesla off-grid/reconnect, AC inverter curtailment, and battery-health sync. It also creates control entities for common actions, including duration selectors, power targets, optimizer enable/disable, monitoring mode, auto-update, Away Mode, Profit Max mode, spread import/export controls, Tesla grid charging/export controls, and Powerwall local pairing/off-grid controls where supported.
 
 The mobile app also includes PowerSync automation actions for optimizer toggles, AEMO spike handling, EV charging, and grid-status workflows.
 
