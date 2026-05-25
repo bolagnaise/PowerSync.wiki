@@ -74,10 +74,10 @@ The Force Charge and Force Discharge duration selectors are created automaticall
 The Battery Health sensor (`sensor.power_sync_battery_health`) shows your battery's state of health as a percentage. How it gets populated depends on your battery system:
 
 - **Sungrow, Sigenergy, GoodWe, AlphaESS, ESY Sunhome, FoxESS H3 Smart, Neovolt/Bytewatt when exposed by the upstream integration** — State of health is read automatically. No setup required.
-- **Tesla** — Use either the mobile app TEDAPI scan or the capacity sensor blueprint below.
+- **Tesla** — Complete Powerwall Local Control pairing for the TEDAPI/BMS health path, or use the capacity sensor blueprint below as a fallback.
 - **FoxESS (H1/H3/H3-Pro/KH), Solax Hybrid, SAJ H2/HS2** — Not available; the sensor shows "Unknown".
 
-See [Sensors](Sensors#battery-health) for full details.
+See [Battery System Setup](Battery-System-Setup#powerwall-local-control-pairing) for Powerwall pairing and [Sensors](Sensors#battery-health) for full sensor details.
 
 ## Blueprints
 

@@ -69,6 +69,48 @@ Third-party paid proxy. Use this if you prefer a managed service or already have
 3. Copy your API key
 4. Choose **Teslemetry** in the PowerSync setup and paste your API key
 
+### Powerwall Local Control Pairing
+
+Pairing is separate from the Tesla provider choice above. The provider gives PowerSync access to your Tesla energy site; pairing registers a PowerSync RSA key with Tesla so Home Assistant can send signed Powerwall gateway commands and read the richer BMS data used for local control and per-pack battery health.
+
+Pairing is used for:
+
+- Powerwall local control and gateway verification
+- Off-grid / reconnect controls
+- Off-grid curtailment
+- Battery Health and per-pack capacity/SOC/SOH sensors such as `sensor.powerwall_1_capacity`
+- Local gateway snapshots and faster local writes when a gateway IP is configured
+
+**Before you start:**
+
+- Finish the Tesla Powerwall setup using PowerSync, Tesla Fleet API, or Teslemetry.
+- Make sure you can physically reach the Powerwall DC isolator.
+- Optional: enter the Powerwall gateway IP during setup, or later in **Settings > Battery Setup > Gateway Connection** in the PowerSync mobile app. Pairing itself is cloud-based and does not need a gateway IP or customer password. The gateway IP enables LAN-only features such as live local polling, automated curtailment, and fast operation-mode writes.
+
+**Pair from the PowerSync mobile app:**
+
+1. Open the PowerSync app and connect it to your Home Assistant instance.
+2. Go to **Settings > Battery Setup > Local Control**.
+3. Tap **Pair Gateway**.
+4. Tap **Start Pairing**.
+5. Within the 2-minute pairing window, toggle the Powerwall DC isolator **OFF**, wait 10 seconds, then toggle it **ON** again.
+   - **Powerwall 3:** the switch is on the left side of the unit, under the cover flap.
+   - **Powerwall 2:** the switch is on the right side of the unit.
+6. Wait for the app to show **Paired**. Home Assistant should also show `binary_sensor.power_sync_powerwall_local_paired` as on.
+
+**Pair from Home Assistant:**
+
+1. Open the PowerSync integration's entities in Home Assistant.
+2. Press `button.power_sync_pair_powerwall_gateway`.
+3. When the persistent notification asks for the physical-presence check, toggle the DC isolator **OFF**, wait 10 seconds, then **ON** again within the 2-minute window.
+4. Wait for the success notification and confirm `binary_sensor.power_sync_powerwall_local_paired` is on.
+
+**Re-pairing and unpairing:**
+
+- If the site is already paired, pressing **Pair Powerwall Gateway** once only arms a 30-second confirmation. Press it again within 30 seconds to generate and register a new key. The old key stays valid until the new key is verified.
+- Press `button.power_sync_unpair_powerwall_gateway` twice within 30 seconds to clear the stored key and return commands to the Tesla cloud path.
+- If pairing times out, press **Pair Gateway** again and repeat the DC-isolator toggle.
+
 ---
 
 ## FoxESS

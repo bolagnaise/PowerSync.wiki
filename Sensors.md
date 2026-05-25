@@ -188,7 +188,7 @@ Available for **all battery systems**:
 | AlphaESS | Read automatically from inverter | None — works out of the box |
 | ESY Sunhome | Read from BMS via ESY Sunhome integration | None — works out of the box |
 | FoxESS H3 Smart | Read automatically from inverter | None — works out of the box |
-| Tesla | TEDAPI scan via mobile app, or capacity sensor blueprint | See [Dashboard Setup](Dashboard-Setup#battery-health-from-capacity-sensor-tesla) |
+| Tesla | Powerwall Local Control pairing / TEDAPI BMS scan, or capacity sensor blueprint fallback | See [Battery System Setup](Battery-System-Setup#powerwall-local-control-pairing) and [Dashboard Setup](Dashboard-Setup#battery-health-from-capacity-sensor-tesla) |
 | FoxESS (H1/H3/H3-Pro/KH) | Not available | Shows "Unknown" |
 | Solax Hybrid | Not available | Shows "Unknown" |
 | SAJ H2 / HS2 | Not available | Shows "Unknown" |
@@ -218,7 +218,7 @@ Tesla Powerwall users may receive additional cloud energy-history sensors and lo
 
 ### Tesla Local TEDAPI Sensors
 
-Created after Powerwall local pairing is completed.
+Created after Powerwall local pairing is completed. See [Battery System Setup](Battery-System-Setup#powerwall-local-control-pairing) for the pairing process.
 
 | Sensor | Entity ID Pattern | Description |
 |--------|-------------------|-------------|

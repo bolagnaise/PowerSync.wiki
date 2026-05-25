@@ -150,7 +150,7 @@ Direct off-grid and reconnect control for Tesla Powerwall from the PowerSync mob
 ### Setup
 
 **Powerwall 3:**
-1. **Pair your Powerwall** — go to Settings > Battery Setup > Pair Gateway and complete the pairing process (requires physical access to toggle the DC isolator)
+1. **Pair your Powerwall** — go to Settings > Battery Setup > Local Control > Pair Gateway and complete the [pairing process](Battery-System-Setup#powerwall-local-control-pairing)
 2. **Off-grid controls** appear in Settings > Battery Setup > Local Control
 
 **Powerwall 2:**

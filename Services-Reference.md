@@ -61,6 +61,8 @@ Tesla currently rejects reserve values from 81-99%; PowerSync clamps those reque
 
 Local off-grid control requires completed gateway pairing. Powerwall 3 uses signed TEDAPI commands; Powerwall 2 uses the local gateway path.
 
+See [Battery System Setup](Battery-System-Setup#powerwall-local-control-pairing) for the full pairing process, including the 2-minute DC-isolator toggle window and re-pair confirmation behavior.
+
 ### Powerwall Local Control Entities
 
 When a Tesla site is configured, PowerSync also exposes helper entities for local control:
