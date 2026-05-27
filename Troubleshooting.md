@@ -69,6 +69,9 @@
 | Setup says SolarEdge host is required | Enter the inverter IP address, or enter an HA entity prefix for entity fallback |
 | Setup cannot connect | Enable Modbus TCP and active-power control in SetApp or the LCD menu. Also check port 502, slave ID, firmware support, and grid profile permissions |
 | Entity fallback is not found | Confirm the SolarEdge Modbus HA integration exposes a writable active power limit number entity, then enter the prefix used by that entity |
+| Battery level or live-flow data is unavailable | Confirm Home Assistant exposes SolarEdge battery/site telemetry entities such as battery state of energy/charge, battery power, grid power, and solar power. PowerSync reads these from HA entities; direct Modbus curtailment alone is not enough to create battery telemetry |
+| Force charge/discharge fails with missing control entities | Confirm Home Assistant exposes writable SolarEdge storage-control entities for control mode, command mode, charge power limit, and discharge power limit. Telemetry can work without these entities, but dispatch cannot |
+| Backup reserve or Hold SOC fails | Confirm the SolarEdge integration exposes a writable backup reserve or minimum SOC number. Without it, Hold SOC falls back to best-effort command idle only when the dispatch controls are present |
 | Curtailment triggers but export continues | Some SolarEdge firmware/grid profiles reject power-control writes. Check Home Assistant logs for write failures and confirm installer permissions |
 
 ## Neovolt / Bytewatt

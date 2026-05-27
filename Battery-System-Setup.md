@@ -15,7 +15,7 @@
 | **SAJ H2 / HS2** | Via [SAJ H2 Modbus](https://github.com/stanus74/home-assistant-saj-h2-modbus) integration (HACS) | No backup reserve control |
 | **Fronius Reserva** | Via Fronius Modbus integration (HACS) | Requires Reserva storage-control entities from the upstream integration |
 | **Neovolt / Bytewatt** | Via Neovolt Modbus integration (HACS) | Requires dispatch entities from the upstream integration; independent stacks need Host mode |
-| **SolarEdge Home / inverter curtailment** | Direct Modbus TCP or SolarEdge Modbus entity fallback | Curtailment-only in the current PowerSync implementation; no battery dispatch |
+| **SolarEdge Home Battery / inverter curtailment** | SolarEdge HA entities for telemetry and storage control; direct Modbus TCP or SolarEdge Modbus entity fallback for curtailment | Full dispatch when writable SolarEdge storage-control entities are exposed |
 
 ---
 
@@ -863,34 +863,39 @@ The sensor attributes include the active stack index, target stack index, per-st
 
 ---
 
-## SolarEdge Home / inverter curtailment
+## SolarEdge Home Battery / inverter curtailment
 
-SolarEdge support is currently focused on active-power curtailment. Use it when SolarEdge is the solar inverter or SolarEdge Home system you want PowerSync to limit during uneconomic export periods. It is not a full battery dispatch path like Sigenergy, Sungrow, FoxESS, GoodWe, Solax, Fronius Reserva, or Neovolt.
+SolarEdge support covers SolarEdge Home Battery telemetry, battery dispatch, and active-power curtailment. PowerSync reads battery/site telemetry from SolarEdge Home Assistant entities so the dashboard, sensors, usage stats, and mobile app live flow can populate. It controls force charge, force discharge, backup reserve, Hold SOC, and Smart Optimization dispatch through writable SolarEdge storage-control entities. It can also limit SolarEdge inverter output during uneconomic export periods.
 
 ### Prerequisites
 
 - Modbus TCP enabled on the SolarEdge inverter, gateway, or Modbus leader.
 - Inverter-side active-power control enabled in SetApp or the LCD menu.
 - The inverter reachable from Home Assistant on the local network, or a SolarEdge Modbus Home Assistant integration exposing an active power limit number entity.
+- SolarEdge battery telemetry entities exposed in Home Assistant, such as battery state of energy/charge, battery power, grid power, and solar power. `sensor.solaredge_b1_state_of_energy` or `sensor.solaredge_i1_b1_state_of_energy` style entities are auto-detected when present.
+- Writable SolarEdge storage-control entities exposed in Home Assistant for battery dispatch, including storage control mode, command mode, charge/discharge power limits, and optionally command timeout, backup reserve, and grid-charge permission.
 
 ### Features
 
+- **Battery telemetry bridge** - PowerSync maps SolarEdge HA entities into the standard `battery_level`, `battery_power`, `solar_power`, `grid_power`, and `load_power` fields used by sensors, usage stats, and the app live-flow view.
+- **Battery dispatch bridge** - PowerSync maps SolarEdge HA storage-control entities into force charge, force discharge, restore normal, backup reserve, Hold SOC, AEMO spike export, Saving Sessions, Smart Optimization, and mobile controls.
 - **Active-power curtailment** - PowerSync sets the SolarEdge active power limit to 0% during low-value or negative export periods and restores it to 100% when export recovers.
 - **Load-following conversion** - PowerSync uses the rated AC power setting to convert load-following requests into SolarEdge's 0-100% active power limit.
 - **Entity fallback** - If direct Modbus is unavailable, PowerSync can use a configured HA entity prefix to find an entity such as `number.solaredge_active_power_limit`.
-- **Optimizer compatibility** - SolarEdge can be used for export curtailment alongside PowerSync's pricing and optimization data, but it does not expose charge/discharge battery setpoints through this path.
+- **Optimizer compatibility** - SolarEdge uses the same force-mode services as other controllable battery systems when the required writable storage-control entities are present.
 
 ### Setup
 
 1. Add PowerSync and select **SolarEdge** as the battery system when SolarEdge is the primary controlled device, or configure it later through **Configure > AC inverter curtailment** when it is a separate AC-coupled inverter.
 2. Enter the inverter IP address, Modbus port, slave ID, rated AC power in watts, and optional HA entity prefix.
 3. Enable **SolarEdge export curtailment** if PowerSync should automatically limit export during uneconomic periods.
-4. Confirm that `sensor.power_sync_inverter_status` reports SolarEdge status after setup.
+4. Confirm that `sensor.power_sync_battery_level` and the PowerSync live-flow dashboard populate. If curtailment is enabled, confirm that `sensor.power_sync_inverter_status` reports SolarEdge status after setup.
 
 ### Known Limitations
 
 - Some firmware versions or grid profiles reject third-party active-power writes. If setup fails, check SolarEdge Modbus TCP, power-control permissions, firmware support, and installer/grid profile settings.
-- PowerSync's SolarEdge path is curtailment-only. It does not upload tariff schedules to SolarEdge hardware and does not perform battery force charge/discharge.
+- PowerSync does not upload tariff schedules to SolarEdge hardware. Dispatch is live control through Home Assistant storage-control entities.
+- If the storage-control entities are missing, telemetry and curtailment can still work, but force charge/discharge, backup reserve, Hold SOC, and optimizer dispatch fail with a missing-entities error.
 - If both direct Modbus and entity fallback are unavailable, setup stops with a SolarEdge connection error.
 
 ---

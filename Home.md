@@ -27,7 +27,7 @@ Welcome to the PowerSync wiki. This is the detailed reference for setting up and
 | **SAJ H2 / HS2** | Via SAJ H2 Modbus companion integration (HACS) |
 | **Fronius Reserva** | Via Fronius Modbus companion integration (HACS) |
 | **Neovolt / Bytewatt** | Via Neovolt Modbus companion integration (HACS) |
-| **SolarEdge Home / inverter curtailment** | Local Modbus TCP or SolarEdge Modbus entity fallback |
+| **SolarEdge Home Battery / inverter curtailment** | SolarEdge HA entities for telemetry and battery dispatch; local Modbus TCP or SolarEdge Modbus entity fallback for curtailment |
 
 See [Battery System Setup](Battery-System-Setup) for connection guides and capability details.
 

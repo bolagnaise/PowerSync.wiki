@@ -44,7 +44,7 @@ The initial Home Assistant setup flow follows this order:
    - Globird and AEMO VPP: AEMO spike settings. For Tesla Powerwall sites, set the correct Globird/TOU tariff in the Tesla app before continuing; PowerSync reads that Tesla tariff when Home Assistant starts.
    - Other/Custom TOU and NZ TOU: static tariff / retailer details
 3. Select your **battery system**:
-   - Tesla Powerwall, FoxESS, Sigenergy, GoodWe, Sungrow SH-series, AlphaESS, Solax Hybrid, ESY Sunhome, SAJ H2/HS2, Fronius Reserva, Neovolt/Bytewatt, or SolarEdge curtailment
+   - Tesla Powerwall, FoxESS, Sigenergy, GoodWe, Sungrow SH-series, AlphaESS, Solax Hybrid, ESY Sunhome, SAJ H2/HS2, Fronius Reserva, Neovolt/Bytewatt, or SolarEdge Home Battery / curtailment
 4. Select your **optimization provider**:
    - Smart Optimization (PowerSync LP), or the battery's native/built-in optimizer
 5. If Smart Optimization is selected, enter optimizer basics:

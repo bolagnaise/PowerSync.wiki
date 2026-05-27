@@ -11,7 +11,7 @@ When prices exceed your configured threshold (e.g., $300/MWh):
 2. Uploads a spike tariff to trigger battery export
 3. Restores original operation mode and tariff when the spike ends
 
-### All Other Battery Systems (Sigenergy, FoxESS, Sungrow, GoodWe, AlphaESS, Solax Hybrid, ESY Sunhome, SAJ H2/HS2, Fronius Reserva, Neovolt/Bytewatt)
+### All Other Battery Systems (Sigenergy, FoxESS, Sungrow, GoodWe, AlphaESS, Solax Hybrid, ESY Sunhome, SAJ H2/HS2, Fronius Reserva, Neovolt/Bytewatt, SolarEdge)
 
 Works with any battery system that supports force charge/discharge:
 

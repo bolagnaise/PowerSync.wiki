@@ -332,8 +332,9 @@ The switch is shown only for batteries where PowerSync can send a target charge 
 - Solax
 - Fronius Reserva
 - Neovolt / Bytewatt
+- SolarEdge
 
-Tesla, ESY Sunhome, SAJ H2/HS2, and SolarEdge do not use this spread-import path. Tesla control is tariff/mode driven, ESY Sunhome is mode-only, SAJ H2/HS2 uses percentage-based passive controls that are not used for this smoother charge path, and SolarEdge is curtailment-only.
+Tesla, ESY Sunhome, and SAJ H2/HS2 do not use this spread-import path. Tesla control is tariff/mode driven, ESY Sunhome is mode-only, and SAJ H2/HS2 uses percentage-based passive controls that are not used for this smoother charge path.
 
 ### How to Enable
 
@@ -358,6 +359,7 @@ The **hardware backup reserve** is a floor that supported battery hardware enfor
 - ESY Sunhome and SAJ H2/HS2 do not expose backup reserve writes, so this hardware floor is not available on those systems
 - Fronius Reserva exposes this when the upstream Fronius Modbus integration provides the Reserva minimum SOC entity
 - Neovolt / Bytewatt exposes this when the upstream Neovolt integration provides the default discharging cutoff SOC entity
+- SolarEdge exposes this when the upstream SolarEdge storage-control entity set includes a writable backup reserve or minimum SOC number
 
 ## Enable/Disable Optimizer
 
