@@ -286,9 +286,9 @@ When the LP optimizer is running, PowerSync also creates forecast sensors:
 
 > **Note:** Price forecast sensors are most useful for dynamic pricing providers (Amber, Octopus Agile/Flux, AEMO, Flow Power, Localvolts, EPEX). Fixed-price providers still use known tariff periods for optimization.
 
-## Solcast Forecast Sensors
+## Solar Forecast Sensors
 
-Created when Solcast forecasting is enabled or auto-detected.
+Created when PowerSync's built-in Solcast client is enabled. When the Solcast HA integration or Open-Meteo Solar Forecast HA integration is installed, PowerSync can also read those forecast sensors directly for Smart Optimization without creating these built-in Solcast entities.
 
 | Sensor | Entity ID | Unit | Description |
 |--------|-----------|------|-------------|

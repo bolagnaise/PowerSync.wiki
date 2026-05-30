@@ -113,7 +113,7 @@
 
 | Issue | Solution |
 |-------|----------|
-| "Missing forecast data" | Ensure price data is configured and Solcast is set up for solar forecasts |
+| "Missing forecast data" | Ensure price data is configured and a supported solar forecast source is available, such as Solcast or Open-Meteo Solar Forecast |
 | Schedule not updating | Tap **Refresh Now** in the mobile app; check logs for errors |
 | Optimizer not starting | Try restarting Home Assistant; check logs for dependency errors |
 | Incorrect cost during force mode | Expected — force modes use temporary rate overrides; costs recalculate when mode ends |

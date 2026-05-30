@@ -3,7 +3,7 @@
 > [!WARNING]
 > **The built-in optimizer is actively under development.** Expect occasional bugs, unexpected schedules, and behaviour that doesn't match your expectations — especially on less common tariffs, battery configurations, or edge-case scenarios. If the optimizer does something you didn't expect, please report it on [Discord](https://discord.gg/eaWDWxEWE3) or open a [GitHub issue](https://github.com/bolagnaise/PowerSync/issues) with your tariff details and the action plan it generated. Your reports directly improve the algorithm.
 
-> **Important:** Solar forecasting must be configured for accurate scheduling — either install the [Solcast Solar HA integration](https://github.com/BJReplay/ha-solcast-solar) (recommended, PowerSync auto-detects it) or enter your Solcast API key directly in PowerSync's Weather & Solar Forecast settings. Without solar forecast data, the optimizer cannot see when solar will be available and will make purely price-based decisions — which can result in unnecessary grid imports even when solar is available.
+> **Important:** Solar forecasting must be configured for accurate scheduling — install a supported Home Assistant forecast integration such as [Solcast Solar](https://github.com/BJReplay/ha-solcast-solar) or [Open-Meteo Solar Forecast](https://github.com/rany2/ha-open-meteo-solar-forecast), or enter your Solcast API key directly in PowerSync's Weather & Solar Forecast settings. PowerSync auto-detects the HA integrations. Without solar forecast data, the optimizer cannot see when solar will be available and will make purely price-based decisions — which can result in unnecessary grid imports even when solar is available.
 
 PowerSync includes a built-in optimizer that calculates the optimal battery charge/discharge schedule based on electricity prices, solar forecasts, and load patterns. No external tools or additional HACS integrations are required.
 
@@ -33,12 +33,12 @@ It runs every 5 minutes, updating the plan as prices and solar forecasts change.
 |---------|-------------|
 | 48-Hour Planning | Plans battery actions for the next 48 hours |
 | 5-Minute Resolution | Fine-grained control throughout the day |
-| Solar Integration | Uses Solcast forecast data for solar predictions |
+| Solar Integration | Uses Solcast or Open-Meteo forecast data for solar predictions |
 | Load Forecasting | Learns household load from Home Assistant recorder history |
 | Price Integration | Works with Amber, Localvolts, Octopus, Flow Power, EPEX, AEMO, NZ TOU, and custom TOU tariffs |
 | EV Load Awareness | Incorporates planned EV charging into the load forecast |
 | Daily Cost Tracking | Actual cost (midnight to now) + predicted cost (now to midnight) |
-| Zero Setup | Built-in — no external integrations needed beyond Solcast |
+| Zero Setup | Built-in — no external integrations needed beyond a supported solar forecast source |
 | Off-Grid Curtailment | Automatically islands the Powerwall during negative export prices (opt-in, Tesla only) |
 
 ## Optimization Settings
@@ -365,15 +365,16 @@ The **hardware backup reserve** is a floor that supported battery hardware enfor
 
 ### Prerequisites
 
-**Solcast Solar forecast is required.** Without it, the optimizer cannot see when solar will be available and will make decisions based only on electricity prices — leading to unnecessary grid imports even when the sun is shining.
+**Solar forecast data is required.** Without it, the optimizer cannot see when solar will be available and will make decisions based only on electricity prices — leading to unnecessary grid imports even when the sun is shining.
 
 Configure one of:
-- **[Solcast Solar HA integration](https://github.com/BJReplay/ha-solcast-solar)** (recommended) — install via HACS, PowerSync auto-detects it. No API key needed in PowerSync.
+- **[Solcast Solar HA integration](https://github.com/BJReplay/ha-solcast-solar)** — install via HACS, PowerSync auto-detects it. No API key needed in PowerSync.
+- **[Open-Meteo Solar Forecast HA integration](https://github.com/rany2/ha-open-meteo-solar-forecast)** — install via HACS, configure your PV array geometry, and leave its API key blank unless you have your own Open-Meteo endpoint/key. PowerSync auto-detects its forecast sensors and combines multiple configured arrays.
 - **Solcast API key in PowerSync** — enter directly in the Weather & Solar Forecast settings. Requires a free account at [toolkit.solcast.com.au](https://toolkit.solcast.com.au).
 
 ### Manual
 
-1. **Install Solcast Solar** (see prerequisites above)
+1. **Configure a supported solar forecast source** (see prerequisites above)
 2. During initial PowerSync setup, choose your electricity provider and battery system first
 3. On the **Optimization Provider** step, select **Smart Optimization (Built-in LP)**
 4. Set battery capacity, maximum charge/discharge power, the optimizer backup reserve, hardware backup reserve, grid-charge allowance, and any optional optimizer switches such as **Spread export across window**, **Spread import across window**, and Profit Max target settings
@@ -443,7 +444,7 @@ Each solve uses these main inputs:
 |-------|----------------|
 | Import prices | Cost of drawing from the grid for each 5-minute slot |
 | Export prices | Value, or cost, of exporting to the grid for each slot |
-| Solar forecast | Expected PV generation in kW, normally from Solcast |
+| Solar forecast | Expected PV generation in kW from Solcast or Open-Meteo Solar Forecast |
 | Load forecast | Expected home load in kW, learned from Home Assistant recorder history |
 | Current SOC | Starting battery state of charge |
 | Battery capacity | Converts charge/discharge power into SOC movement |
@@ -457,7 +458,7 @@ Each solve uses these main inputs:
 
 Load forecasting uses a 30-day recorder-history model grouped by local weekday and time bucket. Recorder samples are recency-weighted, outlier-clipped, and blended with same weekday/weekend history when an exact bucket is sparse. Away Mode excludes the away interval from that history window so holiday usage does not become the normal baseline.
 
-Solar forecasting uses Solcast where available. If Solcast is missing, stale, or unavailable, the optimizer has little or no visibility of future solar and the schedule becomes mostly price-driven.
+Solar forecasting uses Solcast or Open-Meteo Solar Forecast where available. If no supported solar forecast source is configured, stale, or unavailable, the optimizer has little or no visibility of future solar and the schedule becomes mostly price-driven.
 
 ### Price Processing
 

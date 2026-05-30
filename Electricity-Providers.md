@@ -25,8 +25,9 @@ Configure weather and solar forecasting under **Settings > Devices & Services > 
 |--------|---------|
 | Home Assistant weather entity | Optional temperature input for load forecasting |
 | OpenWeatherMap API key | Optional weather conditions for weather-based automations |
-| Solcast HA integration | Recommended solar forecast source; PowerSync auto-detects it |
-| Solcast API key and resource IDs | Direct fallback when the Solcast HA integration is not installed |
+| Solcast HA integration | Supported solar forecast source; PowerSync auto-detects it |
+| Open-Meteo Solar Forecast HA integration | Supported solar forecast source; PowerSync auto-detects it and combines multiple configured arrays |
+| Solcast API key and resource IDs | Direct fallback when a supported HA solar forecast integration is not installed |
 | Solcast estimate type | Selects which Solcast estimate PowerSync uses for forecast sensors and optimization |
 
 These settings do not replace provider pricing. They improve the load and solar side of the optimizer model.
