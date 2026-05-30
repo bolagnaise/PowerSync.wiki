@@ -28,6 +28,7 @@ Welcome to the PowerSync wiki. This is the detailed reference for setting up and
 | **Fronius Reserva** | Via Fronius Modbus companion integration (HACS) |
 | **Neovolt / Bytewatt** | Via Neovolt Modbus companion integration (HACS) |
 | **SolarEdge Home Battery / inverter curtailment** | SolarEdge HA entities for telemetry and battery dispatch; local Modbus TCP or SolarEdge Modbus entity fallback for curtailment |
+| **Custom / external controller** | Existing Home Assistant entities for battery SOC, battery power, grid power, solar power, and home load |
 
 See [Battery System Setup](Battery-System-Setup) for connection guides and capability details.
 

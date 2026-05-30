@@ -138,7 +138,7 @@ Created automatically for systems that report individual solar string data.
 
 ### FoxESS
 
-See [FoxESS Sensors](#foxess-sensors) below for PV1/PV2 string sensors.
+See [FoxESS Sensors](#foxess-sensors) below for PV string sensors.
 
 ---
 
@@ -150,6 +150,7 @@ FoxESS users get additional sensors from data PowerSync already reads from the i
 |--------|-----------|------|-------------|
 | PV1 Power | `sensor.power_sync_pv1_power` | kW | DC string 1 power |
 | PV2 Power | `sensor.power_sync_pv2_power` | kW | DC string 2 power |
+| PV3 Power | `sensor.power_sync_pv3_power` | kW | DC string 3 power on FoxESS H3-Pro / H3 Smart models that expose it |
 | CT2 Power | `sensor.power_sync_ct2_power` | kW | AC-coupled inverter power (e.g. Solis behind FoxESS) |
 | Inverter Work Mode | `sensor.power_sync_work_mode` | — | Self Use / Feed-in / Backup |
 | Minimum SOC | `sensor.power_sync_min_soc` | % | Backup reserve setting |
@@ -269,6 +270,8 @@ When [Smart Optimization](Smart-Optimization) is enabled, these sensors are crea
 | Optimizer Force Charge Windows | `sensor.power_sync_optimization_force_charge_windows` | Upcoming LP-planned grid charge windows as compact time ranges (e.g. `02:30-04:15`). Attributes: `count`, `total_minutes`, `windows` (list with `start_time`, `end_time`, `power_w`, `soc` per window) |
 | Optimizer Force Discharge Windows | `sensor.power_sync_optimization_force_discharge_windows` | Upcoming LP-planned discharge/export windows with the same compact window attributes |
 | Neovolt Surplus Balancer | `sensor.power_sync_neovolt_surplus_balancer` | Neovolt independent-stack balancing state and diagnostics when configured |
+
+For Custom / external controller systems, these optimizer sensors are the main output from PowerSync. They expose the planner's decisions while the user's existing controller or automations remain responsible for hardware control.
 
 ### Forecast Sensors
 

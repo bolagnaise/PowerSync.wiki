@@ -7,6 +7,8 @@
 
 PowerSync includes a built-in optimizer that calculates the optimal battery charge/discharge schedule based on electricity prices, solar forecasts, and load patterns. No external tools or additional HACS integrations are required.
 
+For **Custom / external controller** battery systems, Smart Optimization is planner-only. PowerSync reads the Home Assistant entities selected during Battery System setup, generates the same plan and optimizer sensors, and keeps monitoring mode enabled so no battery or inverter commands are sent. Use your existing controller or automations if you want to act on those decisions.
+
 ## How It Works
 
 The optimizer finds the cheapest way to run your home over the next 48 hours. It works out:
@@ -59,6 +61,8 @@ These settings are available during setup and later under **Settings > Devices &
 | **Profit Max target time / SOC** | Defines when and how full the battery should be before known high-value export windows |
 
 Monitoring mode is a control boundary, not a data boundary. It is useful for observing plans or debugging setup because PowerSync still refreshes tariffs and sensors, but it suppresses battery and inverter writes.
+
+Custom / external controller systems always use this boundary. The selected telemetry entities still feed optimizer state, daily cost tracking, solar/load planning, and forecast sensors, but PowerSync never attempts hardware dispatch for that battery system.
 
 ## Off-Grid Curtailment in the Optimizer (v2.12.0+)
 

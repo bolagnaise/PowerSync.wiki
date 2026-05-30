@@ -16,6 +16,43 @@
 | **Fronius Reserva** | Via Fronius Modbus integration (HACS) | Requires Reserva storage-control entities from the upstream integration |
 | **Neovolt / Bytewatt** | Via Neovolt Modbus integration (HACS) | Requires dispatch entities from the upstream integration; independent stacks need Host mode |
 | **SolarEdge Home Battery / inverter curtailment** | SolarEdge HA entities for telemetry and storage control; direct Modbus TCP or SolarEdge Modbus entity fallback for curtailment | Full dispatch when writable SolarEdge storage-control entities are exposed |
+| **Custom / external controller** | Existing Home Assistant telemetry entities | Planner-only Smart Optimization in monitoring mode; no PowerSync hardware commands |
+
+---
+
+## Custom / External Controller
+
+Use this when your battery system is already managed by another integration, Node-RED flow, MQTT bridge, vendor controller, or custom automation, and you want PowerSync to calculate and publish Smart Optimization decisions without taking over the hardware.
+
+This is selected during the **Battery system** setup stage. It is not an optimizer-specific option. PowerSync asks you to choose the Home Assistant entities you already have for the site:
+
+| Entity | Expected value |
+|--------|----------------|
+| Battery level sensor | Battery state of charge as a percentage |
+| Battery power sensor | Power in W or kW. Positive means discharging; negative means charging |
+| Grid power sensor | Power in W or kW. Positive means importing; negative means exporting |
+| Solar power sensor | Current solar production in W or kW |
+| Home load sensor | Current whole-home/site load in W or kW |
+
+PowerSync also asks for planner limits:
+
+| Setting | Purpose |
+|---------|---------|
+| Battery capacity | Usable battery capacity for the LP model |
+| Maximum charge power | Highest charge rate the planner may schedule |
+| Maximum discharge power | Highest discharge/export rate the planner may schedule |
+| Minimum discharge level | SOC floor the planner will not go below |
+| Allow grid charging | Whether the plan may include grid-charging windows |
+
+### Behaviour
+
+- PowerSync forces Smart Optimization on in **monitoring mode** for custom systems.
+- It reads the selected HA entities, normalizes W/kW values, and feeds them into the optimizer, cost tracking, and forecast sensors.
+- It does not create a brand-specific hardware coordinator.
+- It does not send force charge, force discharge, reserve, restore, or inverter control commands.
+- The optimizer action sensors expose the planned decisions. Your existing controller or automations decide how, or whether, to act on them.
+
+This is the right setup for multi-inverter or mixed-brand systems where PowerSync cannot own every device directly, such as a GoodWe hybrid plus separately controlled AC batteries.
 
 ---
 
