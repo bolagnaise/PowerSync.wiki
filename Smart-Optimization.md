@@ -496,6 +496,41 @@ PowerSync then adds a few practical terms:
 - Small tie-breaker values so equal-price periods form stable contiguous blocks instead of scattered one-slot actions.
 - A Profit Max terminal weight reduction when Profit Max is enabled, making future stored energy less valuable relative to near-term export revenue.
 
+### Economic Model
+
+The LP does not simply compare the buy price and sell price directly. It models battery energy losses and the cost or opportunity cost of replacing stored energy later.
+
+PowerSync uses a default battery efficiency of `92%` in the optimizer model:
+
+```text
+stored_energy = charge_energy * 0.92
+battery_energy_used = delivered_energy / 0.92
+```
+
+For a grid-charge-then-discharge cycle, the effective AC-to-AC efficiency is approximately:
+
+```text
+0.92 * 0.92 = 0.846
+```
+
+That means a buy/sell or buy/consume decision needs roughly an 18% higher future value before round-trip losses are covered:
+
+```text
+future value >= buy price / (0.92 * 0.92)
+```
+
+Examples:
+
+| Buy price | Approximate break-even future value |
+|-----------|-------------------------------------|
+| 10c/kWh | 11.8c/kWh |
+| 20c/kWh | 23.6c/kWh |
+| 30c/kWh | 35.4c/kWh |
+
+PowerSync does not currently add an explicit battery degradation or cycle-wear cost, such as `2c/kWh` cycled. The optimizer accounts for energy losses, reserve constraints, inverter power limits, export permission windows, and stored-energy acquisition cost, but it does not currently price long-term battery wear as a separate cost.
+
+For self-consumption, stored energy is valuable when it avoids a future import price high enough to justify the efficiency loss. For export, the optimizer checks whether the export value is worthwhile compared with import price and stored-energy acquisition cost. This helps avoid exporting energy below the best known cost of replacing it.
+
 ### Constraints
 
 The LP is bounded by physical and user-configured constraints:
