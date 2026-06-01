@@ -41,6 +41,7 @@ PowerSync also asks for planner limits:
 | Battery capacity | Usable battery capacity for the LP model |
 | Maximum charge power | Highest charge rate the planner may schedule |
 | Maximum discharge power | Highest discharge/export rate the planner may schedule |
+| Maximum grid import | Optional total site import cap for optimizer planning. Set to `0` for no cap |
 | Minimum discharge level | SOC floor the planner will not go below |
 | Allow grid charging | Whether the plan may include grid-charging windows |
 

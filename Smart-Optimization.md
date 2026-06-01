@@ -55,10 +55,13 @@ These settings are available during setup and later under **Settings > Devices &
 | **Minimum discharge level** | Software reserve used by the LP and execution guard |
 | **Hardware backup reserve** | Physical reserve written to supported batteries as a safety floor |
 | **Battery capacity / maximum charge / maximum discharge** | Model values used by the optimizer and manual force controls |
+| **Maximum grid import** | Optional total site import cap in kW. Set to `0` for no cap |
 | **Allow grid charging** | When off, Smart Optimization can still use solar surplus but will not import grid energy just to charge the battery |
 | **Spread export across window** | Smooths planned battery export across each eligible export window |
 | **Spread import across window** | Smooths planned grid charging across same-price import windows |
 | **Profit Max target time / SOC** | Defines when and how full the battery should be before known high-value export windows |
+
+**Maximum grid import** is a site-level cap for total grid import, not a battery charge limit. When set, the optimizer keeps planned grid import at or below this value after accounting for forecast home load and solar generation. The battery's own maximum charge power remains separate, so available solar can still let the battery charge faster than the grid-only headroom would allow.
 
 Monitoring mode is a control boundary, not a data boundary. It is useful for observing plans or debugging setup because PowerSync still refreshes tariffs and sensors, but it suppresses battery and inverter writes.
 
@@ -321,7 +324,7 @@ This is useful for free or flat off-peak import windows where you want the batte
 - Default is off.
 - It only redistributes charge energy already planned by the LP.
 - It does not spread through blocked slots, export/discharge slots, or different-price periods.
-- It still respects grid-charge disabled settings, optimizer reserve, hardware reserve, battery capacity, maximum charge power, demand-charge protection, and manual force-mode ownership.
+- It still respects grid-charge disabled settings, optimizer reserve, hardware reserve, battery capacity, maximum charge power, maximum grid import, demand-charge protection, and manual force-mode ownership.
 - Free import slots can still be treated aggressively by the optimizer; Spread Import smooths the resulting planned energy where the battery supports target charge power.
 
 ### Supported Batteries
@@ -381,7 +384,7 @@ Configure one of:
 1. **Configure a supported solar forecast source** (see prerequisites above)
 2. During initial PowerSync setup, choose your electricity provider and battery system first
 3. On the **Optimization Provider** step, select **Smart Optimization (Built-in LP)**
-4. Set battery capacity, maximum charge/discharge power, the optimizer backup reserve, hardware backup reserve, grid-charge allowance, and any optional optimizer switches such as **Spread export across window**, **Spread import across window**, and Profit Max target settings
+4. Set battery capacity, maximum charge/discharge power, the optimizer backup reserve, hardware backup reserve, grid-charge allowance, optional **Maximum grid import** site cap, and any optional optimizer switches such as **Spread export across window**, **Spread import across window**, and Profit Max target settings
 5. Complete the battery connection step for your battery system
 6. In the mobile app: **Controls** > toggle **Enable** on the Smart Optimization card
 7. View the schedule by tapping **View Full Schedule**
@@ -453,6 +456,7 @@ Each solve uses these main inputs:
 | Current SOC | Starting battery state of charge |
 | Battery capacity | Converts charge/discharge power into SOC movement |
 | Maximum charge/discharge power | Caps the LP's battery power decisions |
+| Maximum grid import | Caps total planned site grid import after forecast load and solar are accounted for |
 | Optimizer backup reserve | Software SOC floor used by the LP and execution guard |
 | Hardware backup reserve | Optional physical reserve written to supported batteries as a safety net |
 | Grid-charge setting | Controls whether grid import may charge the battery |
@@ -543,6 +547,7 @@ The LP is bounded by physical and user-configured constraints:
 - Power balance must hold for every slot: solar, grid import, and battery discharge must cover load, grid export, and battery charge.
 - SOC must remain between the optimizer backup reserve and 100%.
 - Battery charge and discharge power cannot exceed the configured limits.
+- If Maximum grid import is set, total planned site grid import cannot exceed that cap. Feasible battery grid charging is calculated from the remaining site headroom after forecast home load and solar are applied.
 - If grid charging is disabled, battery charging is limited to solar surplus.
 - When intentional battery export is not allowed, grid export is capped to solar surplus only.
 - Battery discharge is limited to home self-consumption unless the slot is explicitly allowed for battery-to-grid export.
