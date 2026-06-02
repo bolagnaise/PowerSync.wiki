@@ -51,6 +51,7 @@ These settings are available during setup and later under **Settings > Devices &
 |---------|------------------|
 | **Optimization mode** | Selects Smart Optimization or the battery's native/default behavior |
 | **Enable Smart Optimization** | Turns the LP optimizer on or off without deleting saved optimizer settings |
+| **Auto-apply optimizer reserve** | Lets PowerSync adjust the software optimizer reserve floor from forecast recommendations |
 | **Monitoring mode** | Blocks battery and inverter write commands while prices, sensors, forecasts, and plans keep updating |
 | **Minimum discharge level** | Software reserve used by the LP and execution guard |
 | **Hardware backup reserve** | Physical reserve written to supported batteries as a safety floor |
@@ -66,6 +67,25 @@ These settings are available during setup and later under **Settings > Devices &
 Monitoring mode is a control boundary, not a data boundary. It is useful for observing plans or debugging setup because PowerSync still refreshes tariffs and sensors, but it suppresses battery and inverter writes.
 
 Custom / external controller systems always use this boundary. The selected telemetry entities still feed optimizer state, daily cost tracking, solar/load planning, and forecast sensors, but PowerSync never attempts hardware dispatch for that battery system.
+
+### Auto-Apply Optimizer Reserve
+
+**Auto-apply optimizer reserve** is an opt-in Smart Optimization switch that lets PowerSync adjust the software optimizer reserve floor from each forecast recommendation.
+
+When enabled:
+
+- PowerSync snapshots the current **Minimum discharge level** as the user's manual restore value.
+- After each optimizer solve, PowerSync reads the forecast recommendation, clamps it so it is not below the **Hardware backup reserve**, applies it to the software optimizer reserve, and re-solves once with the new floor.
+- The live **Minimum discharge level** may move up or down as forecasts change.
+- If the user edits **Minimum discharge level** while auto-apply is enabled, that edit becomes the new manual restore value before auto-tracking continues.
+
+When disabled:
+
+- PowerSync restores **Minimum discharge level** to the saved manual value.
+- The saved manual value is kept for the next time auto-apply is enabled.
+- The auto state and saved manual reserve survive Home Assistant restarts.
+
+This setting only changes PowerSync's software optimizer floor. It does **not** write the hardware backup reserve, change the startup restore reserve, or call `power_sync.set_backup_reserve`. Keep using **Hardware backup reserve** when you want to change the battery's physical reserve for grid outages.
 
 ## Off-Grid Curtailment in the Optimizer (v2.12.0+)
 
@@ -362,6 +382,7 @@ The **hardware backup reserve** is a floor that supported battery hardware enfor
 - Set via the mobile app: **Settings > Optimization > Reserve Levels > Hardware Backup Reserve**
 - This value is written through `power_sync.set_backup_reserve` using the `percent` field
 - The optimizer's backup reserve is a separate, software-level floor used during schedule planning
+- If **Auto-apply optimizer reserve** is enabled, that software floor can change from forecast recommendations; the hardware reserve remains user controlled
 - Typically set the hardware reserve a few percent below the optimizer reserve as a safety margin
 - ESY Sunhome and SAJ H2/HS2 do not expose backup reserve writes, so this hardware floor is not available on those systems
 - Fronius Reserva exposes this when the upstream Fronius Modbus integration provides the Reserva minimum SOC entity
@@ -384,7 +405,7 @@ Configure one of:
 1. **Configure a supported solar forecast source** (see prerequisites above)
 2. During initial PowerSync setup, choose your electricity provider and battery system first
 3. On the **Optimization Provider** step, select **Smart Optimization (Built-in LP)**
-4. Set battery capacity, maximum charge/discharge power, the optimizer backup reserve, hardware backup reserve, grid-charge allowance, optional **Maximum grid import** site cap, and any optional optimizer switches such as **Spread export across window**, **Spread import across window**, and Profit Max target settings
+4. Set battery capacity, maximum charge/discharge power, the optimizer backup reserve, hardware backup reserve, grid-charge allowance, optional **Maximum grid import** site cap, and any optional optimizer switches such as **Auto-apply optimizer reserve**, **Spread export across window**, **Spread import across window**, and Profit Max target settings
 5. Complete the battery connection step for your battery system
 6. In the mobile app: **Controls** > toggle **Enable** on the Smart Optimization card
 7. View the schedule by tapping **View Full Schedule**
@@ -610,6 +631,8 @@ The optimizer backup reserve is a software floor. It means the LP must not plan 
 At or below the optimizer reserve, PowerSync should return the battery/inverter to `self_consumption`, not keep it in an optimizer discharge/export mode and wait for hardware to stop it. This contract applies across supported battery systems.
 
 The hardware backup reserve is separate. Where supported, it is a physical or manufacturer-enforced floor. It is best treated as a lower safety net, usually a few percent below the optimizer reserve. The optimizer reserve controls scheduling intent; the hardware reserve is a last line of defence.
+
+Auto-apply optimizer reserve works only on the optimizer reserve side of that boundary. It may change the software floor used for planning and execution, but it never changes the hardware reserve or calls the battery reserve service. Turning it off restores the saved manual optimizer reserve.
 
 ### Runtime Safeguards
 
