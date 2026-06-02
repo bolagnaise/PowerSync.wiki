@@ -78,7 +78,7 @@ When enabled:
 - After each optimizer solve, PowerSync reads the forecast recommendation, clamps it so it is not below the **Hardware backup reserve**, applies it to the software optimizer reserve, and re-solves once with the new floor.
 - The live **Minimum discharge level** may move up or down as forecasts change.
 - If the user edits **Minimum discharge level** while auto-apply is enabled, that edit becomes the new manual restore value before auto-tracking continues.
-- With **Profit Max** enabled, the saved manual **Minimum discharge level** remains the lower bound for forced export/discharge. Auto-apply may still raise the floor from forecasts, but Profit Max will not force-export below the user's saved manual optimizer reserve.
+- With **Profit Max** enabled, auto-apply can still lower the live software floor when the forecast recommendation says home load is covered to the next charging opportunity. Profit Max forced export respects that live optimizer floor and must not project SOC below it.
 
 When disabled:
 
@@ -244,7 +244,7 @@ GloBird ZEROHERO is not hard-coded like Flow Power. PowerSync follows the tariff
 
 ### What Does Not Change
 
-Profit Max does not remove the optimizer backup reserve or the hardware backup reserve. Those floors still apply. If Auto-apply optimizer reserve is enabled, Profit Max forced export also respects the saved manual optimizer reserve as the lower bound, even when the live forecast-tracked floor is lower.
+Profit Max does not remove the optimizer backup reserve or the hardware backup reserve. Those floors still apply. If Auto-apply optimizer reserve is enabled, the live forecast-tracked optimizer floor is the forced-export boundary, so Profit Max can only export down to the level the forecast bridge selected.
 
 Profit Max does not allow battery export into negative or zero-value export slots. Solar surplus can still export normally, but intentional battery-to-grid export is only allowed where PowerSync has an allowed export slot, such as a positive sell price, Flow Power Happy Hour, Export Boost, or a joined Octopus Saving Session.
 
@@ -633,7 +633,7 @@ At or below the optimizer reserve, PowerSync should return the battery/inverter 
 
 The hardware backup reserve is separate. Where supported, it is a physical or manufacturer-enforced floor. It is best treated as a lower safety net, usually a few percent below the optimizer reserve. The optimizer reserve controls scheduling intent; the hardware reserve is a last line of defence.
 
-Auto-apply optimizer reserve works only on the optimizer reserve side of that boundary. It may change the software floor used for planning and execution, but it never changes the hardware reserve or calls the battery reserve service. Turning it off restores the saved manual optimizer reserve. When Profit Max is enabled, that saved manual value is also used as the minimum forced-export floor.
+Auto-apply optimizer reserve works only on the optimizer reserve side of that boundary. It may change the software floor used for planning and execution, but it never changes the hardware reserve or calls the battery reserve service. Turning it off restores the saved manual optimizer reserve. When Profit Max is enabled, forced export still uses the live optimizer floor, including any forecast-driven reduction.
 
 ### Runtime Safeguards
 
