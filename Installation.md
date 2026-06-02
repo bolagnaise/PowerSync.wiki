@@ -48,7 +48,7 @@ The initial Home Assistant setup flow follows this order:
 4. Select your **optimization provider**:
    - Smart Optimization (PowerSync LP), or the battery's native/built-in optimizer
 5. If Smart Optimization is selected, enter optimizer basics:
-   - battery capacity, maximum charge/discharge power, optimizer backup reserve, hardware backup reserve, optional maximum grid import site cap, grid-charge allowance, and optional optimizer switches such as Auto-apply optimizer reserve, Spread Export Across Window, Spread Import Across Window, and Profit Max target settings
+   - battery capacity, maximum charge/discharge power, optimizer backup reserve, hardware backup reserve, optional maximum grid import site cap, grid-charge allowance, and optional optimizer switches such as Auto-apply optimizer reserve, Spread Export Across Window, Spread Import Across Window, Flow Power Disable Idle, and Profit Max target settings
 6. Enter battery connection details (see [Battery System Setup](Battery-System-Setup))
 
 Initial setup ends after the battery connection step. Fine-tuning is done afterwards from **Settings > Devices & Services > PowerSync > Configure** or from the mobile app.

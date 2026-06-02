@@ -264,6 +264,8 @@ With Profit Max **on**, PowerSync treats Happy Hour as the target. If grid charg
 
 If your export window starts at a different time, update **Profit Max full by time** to the local time you want the battery to be full. For example, a 18:00 export window usually pairs with a target around `17:45`.
 
+Flow Power users can also enable **Disable idle mode** in **Settings > Devices & Services > PowerSync > Configure > Optimization**. This is a configuration-only option, not a Home Assistant switch. When enabled, Smart Optimization replaces planned `idle` hold actions with `self_consumption`, so the home load can keep using the battery instead of the optimizer holding SOC for later.
+
 ### Example: GloBird ZEROHERO
 
 For GloBird ZEROHERO, the key setup is the export tariff shape. Use the user's own fact sheet, but a common current setup is:
@@ -373,6 +375,22 @@ PowerSync also creates a Home Assistant config switch on supported batteries:
 ```text
 switch.power_sync_optimization_spread_import
 ```
+
+---
+
+## Flow Power Disable Idle
+
+**Disable idle mode** is an optional Smart Optimization configuration field shown only for Flow Power users.
+
+When it is off, the optimizer may plan `idle` slots when it wants to hold battery SOC for a later opportunity, such as Happy Hour export. When it is on, PowerSync post-processes the optimizer plan and converts `idle` slots to `self_consumption` before the schedule is shown or executed.
+
+Use this when you want home load to keep using the battery between charging and export windows instead of allowing the optimizer to hold SOC in `idle`. This can pair with Profit Max and Auto-apply optimizer reserve: Profit Max can still lower the planning reserve for profitable Flow Power export windows, while Disable idle prevents the hold action itself from being used.
+
+### How to Enable
+
+For existing Flow Power installations, go to **Settings > Devices & Services > PowerSync > Configure > Optimization** and enable **Disable idle mode**.
+
+This option is intentionally not exposed as a Home Assistant switch entity. It is only available in configuration, and it only applies while the active electricity provider is Flow Power.
 
 ---
 
@@ -610,6 +628,8 @@ The LP solves power flows, not Home Assistant service calls. After solving, Powe
 The action threshold is 100 W, which avoids rapid action changes from tiny solver values.
 
 `idle` is deliberately different from `self_consumption`. In `idle`, PowerSync is trying to hold SOC for later, so it may use a hold mode or a temporary reserve change. In `self_consumption`, the battery should behave naturally and serve the house, subject to the hardware reserve.
+
+For Flow Power users with **Disable idle mode** enabled, PowerSync converts planned `idle` actions to `self_consumption` after the LP solve, before the schedule is displayed or executed.
 
 ### Execution Layer
 
