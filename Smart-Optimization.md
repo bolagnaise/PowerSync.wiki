@@ -1,7 +1,7 @@
 # Smart Optimization
 
 > [!WARNING]
-> **The built-in optimizer is actively under development.** Expect occasional bugs, unexpected schedules, and behaviour that doesn't match your expectations — especially on less common tariffs, battery configurations, or edge-case scenarios. If the optimizer does something you didn't expect, please report it on [Discord](https://discord.gg/eaWDWxEWE3) or open a [GitHub issue](https://github.com/bolagnaise/PowerSync/issues) with your tariff details and the action plan it generated. Your reports directly improve the algorithm.
+> **The built-in optimizer is actively under development.** Expect occasional bugs, unexpected schedules, and behaviour that doesn't match your expectations — especially on less common tariffs, battery configurations, or edge-case scenarios. If the optimizer does something you didn't expect, please report it on [Discord](https://discord.gg/eaWDWxEWE3) with your tariff details and the action plan it generated. Your reports directly improve the algorithm.
 
 > **Important:** Solar forecasting must be configured for accurate scheduling — install a supported Home Assistant forecast integration such as [Solcast Solar](https://github.com/BJReplay/ha-solcast-solar) or [Open-Meteo Solar Forecast](https://github.com/rany2/ha-open-meteo-solar-forecast), or enter your Solcast API key directly in PowerSync's Weather & Solar Forecast settings. PowerSync auto-detects the HA integrations. Without solar forecast data, the optimizer cannot see when solar will be available and will make purely price-based decisions — which can result in unnecessary grid imports even when solar is available.
 
