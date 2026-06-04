@@ -79,6 +79,7 @@ When enabled:
 - The live **Minimum discharge level** may move up or down as forecasts change.
 - If the user edits **Minimum discharge level** while auto-apply is enabled, that edit becomes the new manual restore value before auto-tracking continues.
 - With **Profit Max** enabled, auto-apply can still lower the live software floor when the forecast recommendation says home load is covered to the next charging opportunity. Profit Max forced export respects that live optimizer floor and must not project SOC below it.
+- When an export window would otherwise leave too little energy for home load before the next charge opportunity, PowerSync can apply a higher export-only floor for that solve. The dashboard shows this separately as **Export Floor** so the global Auto Reserve value can stay low while planned export still stops at the higher home-load protection level.
 
 When disabled:
 
@@ -301,7 +302,7 @@ This is useful when you want a smoother export profile across a known window suc
 - Default is off.
 - Available in both normal Smart Optimization and Profit Max mode.
 - Does not create extra export beyond the LP result; it only redistributes the planned export energy.
-- Still respects the optimizer backup reserve, hardware reserve, demand-window protection, export permissions, negative/zero export blocking, off-grid overlays, calibration guards, and manual force-mode ownership.
+- Still respects the optimizer backup reserve, Auto Reserve export floor, hardware reserve, demand-window protection, export permissions, negative/zero export blocking, off-grid overlays, calibration guards, and manual force-mode ownership.
 - The target is clamped to the configured maximum discharge/export power.
 
 ### Supported Batteries
@@ -611,7 +612,7 @@ Solar surplus can still export when battery export is not allowed. The restricti
 
 The LP also checks acquisition cost. If stored energy was likely bought from the grid and the export price is below that acquisition cost, discharge is restricted to home self-consumption rather than battery-to-grid export.
 
-If **Spread Export Across Window** is enabled on a target-power-capable battery, PowerSync post-processes the LP schedule after these export permissions are applied. For each contiguous allowed export window, it sums the battery-export energy the LP already planned, then spreads that Wh value evenly across the full window as flat `export` actions. This happens independently of Profit Max; Profit Max only changes how willing the LP is to plan export and which Flow Power pre-window targets apply.
+If **Spread Export Across Window** is enabled on a target-power-capable battery, PowerSync post-processes the LP schedule after these export permissions are applied. For each contiguous allowed export window, it sums the battery-export energy the LP already planned, then spreads that Wh value evenly across eligible slots as flat `export` actions. Slots at or below the applicable Auto Reserve export floor are not used for spreading. This happens independently of Profit Max; Profit Max only changes how willing the LP is to plan export and which Flow Power pre-window targets apply.
 
 ### Action Mapping
 
