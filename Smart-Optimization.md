@@ -52,6 +52,7 @@ These settings are available during setup and later under **Settings > Devices &
 | **Optimization mode** | Selects Smart Optimization or the battery's native/default behavior |
 | **Enable Smart Optimization** | Turns the LP optimizer on or off without deleting saved optimizer settings |
 | **Auto-apply optimizer reserve** | Lets PowerSync adjust the software optimizer reserve floor from forecast recommendations |
+| **Planned EV load forecast sensor** | Optional Home Assistant sensor whose `planned_load` attribute is added to the load forecast without controlling an EV charger |
 | **Monitoring mode** | Blocks battery and inverter write commands while prices, sensors, forecasts, and plans keep updating |
 | **Minimum discharge level** | Software reserve used by the LP and execution guard |
 | **Hardware backup reserve** | Physical reserve written to supported batteries as a safety floor |
@@ -166,6 +167,35 @@ To avoid overreacting to one unusual night, PowerSync applies several protection
 If a Home Assistant weather entity is configured, PowerSync can also adjust load forecasts for temperature-sensitive usage such as air conditioning or heating. The temperature adjustment uses the same filtered history window as the load model.
 
 Planned EV charging is added on top of the household load forecast before the LP solve, so the battery optimizer can plan around vehicle charging instead of competing with it.
+
+If you have a read-only charger, a dumb EVSE, or an external automation such as Node-RED or MQTT that already decides when the car will charge, set **Planned EV load forecast sensor** under **Configure > Optimization**. This sensor is forecast-only: PowerSync reads its `planned_load` attribute, adds the load to `sensor.power_sync_lp_load_forecast`, and never starts, stops, or changes the charger.
+
+Preferred window format:
+
+```json
+{
+  "planned_load": [
+    {
+      "start": "2026-06-13T11:00:00+10:00",
+      "end": "2026-06-13T14:00:00+10:00",
+      "power_kw": 5.75
+    }
+  ]
+}
+```
+
+Timestamped values are also supported:
+
+```json
+{
+  "planned_load": {
+    "2026-06-13T11:00:00+10:00": 5.75,
+    "2026-06-13T14:00:00+10:00": 0
+  }
+}
+```
+
+Scalar timestamped values are treated as kW unless the sensor unit is watts. Unavailable sensors, malformed timestamps, negative values, and windows that have already ended are ignored. If controllable Smart EV Charging is also enabled, PowerSync adds both the managed EV schedule and this forecast-only overlay.
 
 ## Away Mode
 

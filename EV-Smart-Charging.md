@@ -68,6 +68,39 @@ Use Generic Charger for any charger that exposes simple Home Assistant entities.
 
 The fallback SOC sensor is useful when one integration exposes charger state and another exposes the car battery level. PowerSync only uses it as a fallback, so a healthy primary SOC sensor remains authoritative.
 
+### Forecast-only EV load
+
+If PowerSync cannot or should not control your charger, use **Configure > Optimization > Planned EV load forecast sensor** instead of setting up a controllable EV charger. This is intended for dumb EVSEs, read-only charger integrations, Node-RED flows, templates, MQTT sensors, or any other Home Assistant sensor that can publish expected EV demand.
+
+The sensor must expose a `planned_load` attribute. PowerSync adds that planned load to the optimizer's household load forecast, but it does not start, stop, throttle, or otherwise own the charger. Controllable Smart EV Charging and forecast-only EV load can be used together; their load overlays are added before the battery optimizer runs.
+
+Window format:
+
+```json
+{
+  "planned_load": [
+    {
+      "start": "2026-06-13T11:00:00+10:00",
+      "end": "2026-06-13T14:00:00+10:00",
+      "power_kw": 5.75
+    }
+  ]
+}
+```
+
+Timestamped value format:
+
+```json
+{
+  "planned_load": {
+    "2026-06-13T11:00:00+10:00": 5.75,
+    "2026-06-13T14:00:00+10:00": 0
+  }
+}
+```
+
+Values are kW by default, or watts when the sensor unit is `W`.
+
 ### Sigenergy EVAC / EVDC
 
 Sigenergy chargers can be configured as either EVAC or EVDC. PowerSync connects over Modbus using the configured host, port, slave ID, and charger type, then exposes the charger to the same EV planning and dashboard paths as other chargers.
@@ -116,3 +149,5 @@ When EV integration is enabled, the optimizer automatically:
 4. Adjusts the battery schedule — for example, charges the battery earlier to avoid competing for grid import during EV charging windows
 
 The battery and EV plans update together every 5 minutes.
+
+Forecast-only EV load uses the same load forecast overlay step, but it does not require EV integration to be enabled and does not create charger commands.

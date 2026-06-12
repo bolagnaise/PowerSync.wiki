@@ -280,7 +280,7 @@ When the LP optimizer is running, PowerSync also creates forecast sensors:
 | Sensor | Entity ID | Unit | Key Attributes |
 |--------|-----------|------|----------------|
 | Solar Forecast | `sensor.power_sync_lp_solar_forecast` | kWh | `peak_kw`, `forecast_values_kw` |
-| Load Forecast | `sensor.power_sync_lp_load_forecast` | kWh | `peak_kw`, `forecast_values_kw` |
+| Load Forecast | `sensor.power_sync_lp_load_forecast` | kWh | `peak_kw`, `forecast_values_kw`, `planned_ev_load_peak_kw`, `planned_ev_load_kwh`, `planned_ev_load_forecast_w` when configured |
 | Battery Power Forecast | `sensor.power_sync_lp_battery_power_forecast` | kW | Planned battery power values over the optimizer horizon |
 | Import Price Forecast | `sensor.power_sync_lp_import_price_forecast` | $/kWh | `min_price`, `max_price`, `price_values` |
 | Export Price Forecast | `sensor.power_sync_lp_export_price_forecast` | $/kWh | `min_price`, `max_price`, `price_values` |
@@ -288,6 +288,8 @@ When the LP optimizer is running, PowerSync also creates forecast sensors:
 | Load Forecast Tomorrow | `sensor.power_sync_load_forecast_tomorrow` | kWh | `hourly_forecast` |
 
 > **Note:** Price forecast sensors are most useful for dynamic pricing providers (Amber, Octopus Agile/Flux, AEMO, Flow Power, Localvolts, EPEX). Fixed-price providers still use known tariff periods for optimization.
+
+`sensor.power_sync_lp_load_forecast` shows the final load forecast seen by the optimizer. When **Planned EV load forecast sensor** is configured, that forecast includes the EV overlay from the selected Home Assistant sensor. The planned EV debug attributes are also exposed through the optimization API as `planned_ev_load_forecast_w`, `planned_ev_load_peak_kw`, and `planned_ev_load_kwh`.
 
 ## Solar Forecast Sensors
 
