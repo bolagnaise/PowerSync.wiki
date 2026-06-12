@@ -294,10 +294,9 @@ For Tesla Powerwall systems, Tesla's tariff remains the hardware source of truth
 ### Configuration
 
 1. Select **Other / Custom TOU** as the electricity provider.
-2. Enable AEMO spike detection if your Australian plan needs VPP-style spike export.
-3. Choose **Configure custom tariff** when prompted.
-4. Add one or more tariff periods with import rate, export rate, start time, end time, and applicable days.
-5. Add daily or monthly supply charges if you want cost sensors to include fixed charges.
+2. Enter your custom tariff during setup, or skip it and add rates later from the integration options.
+3. Add one or more tariff periods with import rate, export rate, start time, end time, and applicable days.
+4. Add daily or monthly supply charges if you want cost sensors to include fixed charges.
 
 ### Tips
 
