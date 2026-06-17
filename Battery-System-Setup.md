@@ -357,7 +357,7 @@ If your GoodWe inverter is connected via a Modbus TCP gateway (rather than a dir
 3. Set **EMS Entity Prefix** to the entity prefix used by the GoodWe integration — typically `goodwe`
 4. Save
 
-PowerSync will now route force charge, force discharge, and normal operation commands through the EMS mode entities instead of writing directly to operation mode registers. EMS mode options used: `buy_power` (force charge), `sell_power` (force discharge), `auto` (normal/idle).
+PowerSync will now route force charge, force discharge, and normal operation commands through the EMS mode entities instead of writing directly to operation mode registers. EMS mode options used: `charge_pv` (force charge, falling back to `charge_battery` where needed), `sell_power` (force discharge, falling back to `discharge_battery` where needed), `auto` (normal/idle).
 
 ### Operation Modes
 
