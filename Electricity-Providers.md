@@ -260,6 +260,8 @@ If you are on GloBird ZEROHERO / Super Export, check your current GloBird fact s
 
 Some older or plan-specific examples used shorter windows or different thresholds, so do not copy these example values blindly if your plan says something different.
 
+The no-import daily credit is separate from the capped Super Export top-up. If grid import during the evening window exceeds the plan threshold, PowerSync marks the daily no-import credit as lost, but it still treats the remaining capped Super Export kWh as export revenue until that export cap is exhausted.
+
 In PowerSync, export rates are also an optimizer signal. They tell the LP when it is worth spending battery energy for export, so configure the export periods intentionally:
 
 1. Set your **Super Export / ZEROHERO window** to the boosted total export value shown on your plan, commonly 15c/kWh for 6pm-9pm.
