@@ -38,6 +38,10 @@ PowerSync creates price sensors based on your electricity provider.
 
 Created for Flow Power users.
 
+The dashboard's **Import Price** gauge shows the effective live price source,
+such as **KWatch**, **AEMO**, or **AEMO fallback**. The label follows the current
+import-price sensor attributes, so it changes when KWatch falls back and recovers.
+
 | Sensor | Entity ID | Unit | Description |
 |--------|-----------|------|-------------|
 | Flow Power Import Price | `sensor.power_sync_flow_power_price` | $/kWh | Import rate after PEA adjustment |
