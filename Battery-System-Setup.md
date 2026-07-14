@@ -236,6 +236,7 @@ Full support for Sigenergy hybrid inverters with integrated battery storage.
 - **Tariff Sync via Cloud API** — Uploads pricing to Sigenergy Cloud using 30-minute time-of-use format
 - **Real-Time Energy Data** — Reads solar, battery, grid power and state of charge locally
 - **DC Solar Curtailment** — Stops grid export during negative prices while still powering your home
+- **Grid Export Limit** — The value selected in PowerSync Controls is saved as the persistent site cap, used by Smart Optimization, and restored after temporary zero-export curtailment
 
 ### Connection Requirements
 
@@ -288,6 +289,8 @@ Leave this field blank — Sigenergy no longer requires a Device ID for authenti
 5. Select your station from the list
 6. Enter your inverter's **IP address**
 7. After setup, use **Configure > Solar Curtailment** if you want Sigenergy DC curtailment or AC inverter curtailment
+
+When DC curtailment is active, the live Export Limit control can temporarily read `0 kW`. PowerSync retains the configured non-curtailed cap and restores it when the uneconomic-export window ends.
 
 ---
 
