@@ -237,6 +237,7 @@ Full support for Sigenergy hybrid inverters with integrated battery storage.
 - **Real-Time Energy Data** — Reads solar, battery, grid power and state of charge locally
 - **DC Solar Curtailment** — Stops grid export during negative prices while still powering your home
 - **Grid Export Limit** — The value selected in PowerSync Controls is saved as the persistent site cap, used by Smart Optimization, and restored after temporary zero-export curtailment
+- **Charge / Discharge Rate Limits** — Values selected in PowerSync Controls are saved as persistent caps, constrain Smart Optimization and force targets, and are restored after temporary optimizer modes; returning to native/VPP control restores the inverter-rated limits
 
 ### Connection Requirements
 
