@@ -290,7 +290,7 @@ Leave this field blank — Sigenergy no longer requires a Device ID for authenti
 6. Enter your inverter's **IP address**
 7. After setup, use **Configure > Solar Curtailment** if you want Sigenergy DC curtailment or AC inverter curtailment
 
-When DC curtailment is active, the live Export Limit control can temporarily read `0 kW`. PowerSync retains the configured non-curtailed cap and restores it when the uneconomic-export window ends.
+When DC curtailment is active, the inverter's effective export limit temporarily becomes `0 kW`, while the Export Limit control continues to show the configured non-curtailed cap. PowerSync restores that cap when the uneconomic-export window ends.
 
 ---
 
