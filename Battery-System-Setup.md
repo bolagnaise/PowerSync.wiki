@@ -483,7 +483,7 @@ All models supported by the wills106 solax_modbus integration are supported:
 
 - **Smart Optimization** — PowerSync's built-in LP optimizer runs full charge/discharge scheduling based on price forecasts, solar generation, and home load.
 - **Force Charge/Discharge** — Charges or discharges the battery on demand via Manual Mode. An HA-side timer automatically restores Self Use mode when the window expires.
-- **Backup Reserve** — Configurable minimum state of charge (clamped to 15–100%).
+- **Backup Reserve** — Configurable minimum state of charge using the upstream SolaX number entity's advertised range; legacy entities without range metadata retain the 15–100% fallback.
 - **Grid Export Limit** — Configurable export power cap via the `export_control_user_limit` entity.
 - **Operation Mode Control** — Supports Self Use, Feed-in Priority, Back Up, and Smart Schedule modes.
 - **AEMO Spike Export** — Automatically forces discharge during AEMO price spikes. Supported for all Australian retailers via the generic spike manager.
