@@ -21,8 +21,9 @@ PowerSync services are battery-agnostic where possible. Brand-specific control i
 
 **Coverage notes:**
 
-- Force charge/discharge routes through Tesla, Sigenergy, Sungrow, FoxESS, GoodWe, AlphaESS, Solax Hybrid, ESY Sunhome, SAJ H2/HS2, Fronius Reserva, and SolarEdge where the configured hardware exposes the required controls.
+- Force charge/discharge routes through Tesla, Sigenergy, Sungrow, FoxESS, GoodWe, AlphaESS, Solax Hybrid, ESY Sunhome, SAJ H2/HS2, Fronius Reserva, SolarEdge, and Anker Solix where the configured hardware exposes the required controls.
 - Neovolt / Bytewatt is also supported when the upstream Neovolt integration exposes dispatch mode, power, duration, charge target, and discharge cutoff entities.
+- Anker Solix direct X1 Modbus and the official local HA bridge support dispatch when third-party control/write entities are available. The unofficial Anker cloud bridge can be telemetry-only when owner-account or writable preset entities are missing.
 - Custom / external controller systems are planner-only. These services do not dispatch hardware for that battery system; use the optimizer sensors as inputs to your own controller or automations.
 - `power_w` is best-effort. ESY Sunhome is mode-only, and SAJ H2/HS2 uses a percentage of rated power through the upstream SAJ integration.
 - `hold_battery_soc` is strongest on Modbus systems with a standby/backup mode. Tesla and AlphaESS are best-effort; solar surplus can still move SOC.
@@ -34,7 +35,7 @@ PowerSync services are battery-agnostic where possible. Brand-specific control i
 |---------|-------------|------------|
 | `power_sync.set_backup_reserve` | Set the hardware backup reserve / minimum SOC | `percent` required, 0-100 |
 
-Supported reserve writes: Tesla Powerwall, Sigenergy, Sungrow, FoxESS, GoodWe, Solax Hybrid, Fronius Reserva, SolarEdge, and Neovolt / Bytewatt when the upstream reserve/cutoff entity exists. ESY Sunhome and SAJ H2/HS2 do not expose a PowerSync backup reserve write path, so the call is logged as a no-op for those systems.
+Supported reserve writes: Tesla Powerwall, Sigenergy, Sungrow, FoxESS, GoodWe, Solax Hybrid, Fronius Reserva, SolarEdge, and Neovolt / Bytewatt when the upstream reserve/cutoff entity exists. ESY Sunhome, SAJ H2/HS2, and direct Anker X1 Modbus do not expose a validated PowerSync backup reserve write path, so the call is logged as unsupported or no-op for those systems.
 
 Tesla currently rejects reserve values from 81-99%; PowerSync clamps those requests to 100%.
 

@@ -198,6 +198,7 @@ Available for **all battery systems**:
 | Solax Hybrid | Not available | Shows "Unknown" |
 | SAJ H2 / HS2 | Not available | Shows "Unknown" |
 | Neovolt / Bytewatt | Read from Neovolt integration when exposed | None if the upstream entity exists |
+| Anker Solix | SOC, rated capacity, and charge/discharge limits from direct Modbus or Anker HA entities when exposed | Enable X1 Modbus or install the official/unofficial Anker HA integration |
 
 ---
 
@@ -276,6 +277,8 @@ When [Smart Optimization](Smart-Optimization) is enabled, these sensors are crea
 | Neovolt Surplus Balancer | `sensor.power_sync_neovolt_surplus_balancer` | Neovolt independent-stack balancing state and diagnostics when configured |
 
 For Custom / external controller systems, these optimizer sensors are the main output from PowerSync. They expose the planner's decisions while the user's existing controller or automations remain responsible for hardware control.
+
+For Anker Solix cloud-bridge systems without writable control entities, the optimizer sensors still show the plan, but PowerSync does not dispatch hardware.
 
 ### Forecast Sensors
 

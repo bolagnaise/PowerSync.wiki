@@ -84,6 +84,17 @@
 | Higher-SOC stack is set to `No Battery Charge` | Expected on independent stacks without BMS coordination. PowerSync parks the higher-SOC stack while force-charging the lower-SOC stack until the SOC gap is inside the configured tolerance |
 | Backup reserve write fails | The upstream Neovolt integration must expose `discharging_cutoff_soc_default` or `discharging_cutoff_soc`; otherwise PowerSync logs the call as unsupported |
 
+## Anker Solix
+
+| Issue | Solution |
+|-------|----------|
+| Direct Modbus setup cannot connect | Confirm Modbus TCP is enabled in the Anker app or installer settings, use TCP port `502`, check the X1 IP address, and confirm no other client is monopolising the Modbus session |
+| Force charge/discharge fails on direct X1 Modbus | Confirm third-party control is enabled. PowerSync writes the X1 operating mode to third-party control and then writes a signed battery power setpoint |
+| Setup works but controls are unavailable through the official HA bridge | Confirm the official Anker integration exposes writable `operating_mode`, `battery_power_direction`, and `battery_power_setpoint` entities. Telemetry can work without these entities, but dispatch cannot |
+| Cloud bridge data is stale or unavailable | Reload the Anker cloud integration, check account login/session status, and confirm the Anker app account has not invalidated the integration token |
+| Cloud bridge controls fail | Use the owner Anker account where possible and confirm writable preset entities are exposed. If they are missing, PowerSync treats the system as monitoring-only |
+| Parallel X1 system behaves incorrectly | Direct X1 Modbus parallel systems are not supported by the current Anker PDF. Use the official HA bridge if it exposes a supported aggregate device, or configure PowerSync as Custom / external controller |
+
 ## OCPP Chargers
 
 | Issue | Solution |

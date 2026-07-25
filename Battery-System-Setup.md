@@ -16,6 +16,7 @@
 | **Fronius Reserva** | Via Fronius Modbus integration (HACS) | Requires Reserva storage-control entities from the upstream integration |
 | **Neovolt / Bytewatt** | Via Neovolt Modbus integration (HACS) | Requires dispatch entities from the upstream integration; independent stacks need Host mode |
 | **SolarEdge Home Battery / inverter curtailment** | SolarEdge HA entities for telemetry and storage control; direct Modbus TCP or SolarEdge Modbus entity fallback for curtailment | Full dispatch when writable SolarEdge storage-control entities are exposed |
+| **Anker Solix** | Direct X1 Modbus TCP, official local Anker HA integration, or unofficial Anker cloud HA bridge | X1 parallel systems are not covered by the current Modbus map; cloud bridge can be telemetry-only or stale |
 | **Custom / external controller** | Existing Home Assistant telemetry entities | Planner-only Smart Optimization in monitoring mode; no PowerSync hardware commands |
 
 ---
@@ -54,6 +55,83 @@ PowerSync also asks for planner limits:
 - The optimizer action sensors expose the planned decisions. Your existing controller or automations decide how, or whether, to act on them.
 
 This is the right setup for multi-inverter or mixed-brand systems where PowerSync cannot own every device directly, such as a GoodWe hybrid plus separately controlled AC batteries.
+
+---
+
+## Anker Solix
+
+PowerSync supports Anker Solix through three paths. Use **Direct X1 Modbus** when you have a supported Anker SOLIX X1 system and third-party control is enabled. Use the official local HA integration when another integration should own Modbus. Use the unofficial cloud bridge only when local control is not available.
+
+### Path 1: Direct X1 Modbus
+
+This path talks directly to the Anker X1 Modbus TCP server using the official Anker X1 register map.
+
+Requirements:
+
+- Anker SOLIX X1 system with Modbus TCP enabled.
+- Third-party control enabled in the Anker app or installer configuration.
+- Home Assistant can reach the inverter/battery controller on TCP port `502`.
+- Slave ID is usually `1`.
+- Do not use this path for Anker X1 parallel systems; the current Anker PDF does not cover parallel-system control.
+
+Setup:
+
+1. Add or reconfigure PowerSync.
+2. Select **Anker Solix** as the battery system.
+3. Choose **Direct local Modbus**.
+4. Enter the X1 IP address, port `502`, and slave ID.
+5. Enter usable battery capacity and max charge/discharge power if PowerSync cannot read them from Modbus.
+
+### Path 2: Official Anker Local HA Integration
+
+This path bridges through Anker's official Home Assistant integration: `anker-charging/ha-anker-solix-official`. That integration uses local Modbus TCP and exposes HA entities for supported Solarbank/Anker devices.
+
+Use this when:
+
+- The official Anker integration is already installed and working.
+- You want the Anker integration to own the local Modbus session.
+- PowerSync should read the Anker entities and use writable control entities when exposed.
+
+Setup:
+
+1. Install and configure the official Anker integration.
+2. Confirm Home Assistant has Anker entities for SOC, PV power, load/grid power, operating mode, battery power direction, and battery power setpoint.
+3. Add or reconfigure PowerSync.
+4. Select **Anker Solix** and choose **Official local HA integration**.
+5. Pick the Anker config entry if PowerSync shows more than one.
+
+### Path 3: Unofficial Cloud HA Integration
+
+This path bridges through `TheRealSimon42/hacs-anker-solix` or upstream `thomluther/ha-anker-solix`.
+
+Use this only when local Modbus or the official local integration is not available. It uses the unofficial Anker cloud API, so PowerSync treats it as lower trust:
+
+- Anker can change the cloud API without notice.
+- Tokens/sessions can expire or conflict with the Anker app account.
+- Cloud telemetry can be delayed or stale.
+- Member accounts may not expose write controls; owner account permissions are often required.
+
+If required write entities are missing, PowerSync still uses the telemetry for dashboard, battery health, live flow, and Smart Optimization planning, but force charge/discharge and restore controls are disabled.
+
+### Control Capability Matrix
+
+| Capability | Direct X1 Modbus | Official local HA bridge | Unofficial cloud HA bridge |
+|------------|------------------|--------------------------|-----------------------------|
+| Battery SOC / power telemetry | Yes | Yes, when entities exist | Yes, when cloud data is fresh |
+| Solar / grid / load telemetry | Yes | Yes, when entities exist | Partial; depends on exposed cloud entities |
+| Force charge | Yes, via third-party control setpoint | Yes, when operating mode, direction, and setpoint entities are writable | Best-effort only when writable preset entities exist; otherwise no |
+| Force discharge | Yes, via third-party control setpoint | Yes, when operating mode, direction, and setpoint entities are writable | Best-effort only when writable preset entities exist; otherwise no |
+| Restore normal | Yes, returns to self-consumption | Yes, returns to self-consumption | Best-effort; resets cloud preset controls where available |
+| Backup reserve write | Not exposed by the current X1 map | Not currently exposed by PowerSync | Uses charge-priority only when the cloud bridge exposes it; otherwise no |
+| Smart Optimization | Full dispatch path | Full dispatch path when write entities exist; planner-only otherwise | Planner-only unless write entities are available and fresh |
+
+Known limitations:
+
+- X1 direct Modbus parallel systems are not supported by the current Anker PDF.
+- Backup reserve is capability-gated because the validated X1 map does not expose a stable reserve register.
+- The unofficial cloud bridge can break after Anker app/API changes.
+- Cloud tokens can expire, and using the same Anker account in the app and integration can invalidate sessions.
+- PowerSync does not add PowerSync.cc hosted Anker cloud accounts; this support is for Home Assistant-backed Anker systems only.
 
 ---
 

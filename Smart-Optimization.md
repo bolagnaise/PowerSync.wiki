@@ -348,8 +348,9 @@ The switch is shown only for batteries where PowerSync can send a target dischar
 - SAJ H2/HS2
 - Fronius Reserva
 - Neovolt / Bytewatt
+- Anker Solix direct Modbus or official HA bridge when writable controls are available
 
-Tesla and ESY Sunhome keep the existing max-rate export behaviour. Tesla export control is tariff/mode driven rather than a reliable target-watt dispatch path, and ESY Sunhome is mode-only.
+Tesla, ESY Sunhome, and telemetry-only Anker cloud bridge setups keep the existing max-rate or planner-only behaviour. Tesla export control is tariff/mode driven rather than a reliable target-watt dispatch path, ESY Sunhome is mode-only, and Anker cloud controls depend on unofficial cloud entities.
 
 ### How to Enable
 
@@ -394,8 +395,9 @@ The switch is shown only for batteries where PowerSync can send a target charge 
 - Fronius Reserva
 - Neovolt / Bytewatt
 - SolarEdge
+- Anker Solix direct Modbus or official HA bridge when writable controls are available
 
-Tesla, ESY Sunhome, and SAJ H2/HS2 do not use this spread-import path. Tesla control is tariff/mode driven, ESY Sunhome is mode-only, and SAJ H2/HS2 uses percentage-based passive controls that are not used for this smoother charge path.
+Tesla, ESY Sunhome, SAJ H2/HS2, and telemetry-only Anker cloud bridge setups do not use this spread-import path. Tesla control is tariff/mode driven, ESY Sunhome is mode-only, SAJ H2/HS2 uses percentage-based passive controls, and Anker cloud controls depend on unofficial cloud entities.
 
 ### How to Enable
 
@@ -440,6 +442,7 @@ The **hardware backup reserve** is a floor that supported battery hardware enfor
 - Fronius Reserva exposes this when the upstream Fronius Modbus integration provides the Reserva minimum SOC entity
 - Neovolt / Bytewatt exposes this when the upstream Neovolt integration provides the default discharging cutoff SOC entity
 - SolarEdge exposes this when the upstream SolarEdge storage-control entity set includes a writable backup reserve or minimum SOC number
+- Anker Solix direct X1 Modbus does not expose a validated backup reserve register in the current Anker map. The unofficial cloud bridge can only write charge priority when that entity exists, so PowerSync treats reserve support as unavailable unless reported by the selected path.
 
 ## Enable/Disable Optimizer
 
