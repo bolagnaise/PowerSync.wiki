@@ -39,6 +39,12 @@ The integration also registers a built-in PowerSync panel served from the integr
 
 For the energy-flow scene, optional weather and PV string entities are auto-detected where possible. Tesla local pairing adds off-grid controls and Powerwall block health details when available.
 
+### Mobile Energy Summary
+
+The mobile dashboard's Day, Week, Month, and Year tabs use the integration's calendar-history energy rows. For non-Tesla systems with a dynamic tariff, longer-period import cost and export earnings are estimates based on those period energy totals and the current half-hour tariff schedule; they are not historical invoice totals.
+
+Self-Use is shown only when the energy source provides a real solar destination split. If a battery system reports only aggregate solar and grid export, the app shows an em dash because total grid export can include battery discharge and cannot be used to calculate solar self-use accurately.
+
 ### Dashboard Sections
 
 The dashboard includes feature sections that are shown only when the relevant entities exist:
