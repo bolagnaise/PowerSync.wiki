@@ -300,7 +300,7 @@ When the LP optimizer is running, PowerSync also creates forecast sensors:
 
 ## Solar Forecast Sensors
 
-Created when PowerSync's built-in Solcast client is enabled. When the Solcast HA integration or Open-Meteo Solar Forecast HA integration is installed, PowerSync can also read those forecast sensors directly for Smart Optimization without creating these built-in Solcast entities.
+Created when PowerSync's built-in Solcast client is enabled. When the Solcast, Open-Meteo Solar Forecast, or Volcast HA integration is installed, PowerSync can read that provider's forecast directly for Smart Optimization without creating these built-in Solcast entities.
 
 | Sensor | Entity ID | Unit | Description |
 |--------|-----------|------|-------------|

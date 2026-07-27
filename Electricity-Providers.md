@@ -27,6 +27,7 @@ Configure weather and solar forecasting under **Settings > Devices & Services > 
 | OpenWeatherMap API key | Optional weather conditions for weather-based automations |
 | Solcast HA integration | Supported solar forecast source; PowerSync auto-detects it |
 | Open-Meteo Solar Forecast HA integration | Supported solar forecast source; PowerSync auto-detects it and combines multiple configured arrays |
+| Volcast HA integration | Supported solar forecast source; select Volcast in PowerSync to consume its aggregate multi-string forecast |
 | Solcast API key and resource IDs | Direct fallback when a supported HA solar forecast integration is not installed |
 | Solcast estimate type | Selects which Solcast estimate PowerSync uses for forecast sensors and optimization |
 
