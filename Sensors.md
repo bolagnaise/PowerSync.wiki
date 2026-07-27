@@ -10,7 +10,7 @@ All battery systems get these real-time power sensors:
 
 | Sensor | Entity ID | Unit | Description |
 |--------|-----------|------|-------------|
-| Solar Power | `sensor.power_sync_solar_power` | kW | Total solar generation |
+| Solar Power | `sensor.power_sync_solar_power` | kW | Total solar generation, including a separately configured Sungrow AC inverter |
 | Grid Power | `sensor.power_sync_grid_power` | kW | Grid import (+) / export (-) |
 | Grid Status | `sensor.power_sync_grid_status` | — | Grid import/export/off-grid state where available |
 | Battery Power | `sensor.power_sync_battery_power` | kW | Charge (+) / discharge (-) |
@@ -70,7 +70,7 @@ Accumulated energy totals that reset at local midnight. Available for **all batt
 
 | Sensor | Entity ID | Unit | Description |
 |--------|-----------|------|-------------|
-| Daily Solar Energy | `sensor.power_sync_daily_solar_energy` | kWh | Solar generation today |
+| Daily Solar Energy | `sensor.power_sync_daily_solar_energy` | kWh | Solar generation today, including a separately configured Sungrow AC inverter |
 | Daily Grid Import | `sensor.power_sync_daily_grid_import` | kWh | Energy imported from grid today |
 | Daily Grid Export | `sensor.power_sync_daily_grid_export` | kWh | Energy exported to grid today |
 | Daily Battery Charge | `sensor.power_sync_daily_battery_charge` | kWh | Battery charge energy today |
