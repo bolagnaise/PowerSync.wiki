@@ -75,16 +75,16 @@ Custom / external controller systems always use this boundary. The selected tele
 
 When enabled:
 
-- PowerSync snapshots the current **Minimum discharge level** as the user's manual restore value.
+- PowerSync keeps **Optimizer Reserve** as the user's editable manual minimum.
 - After each optimizer solve, PowerSync reads the forecast recommendation, clamps it so it is not below the **Hardware backup reserve**, applies it to the software optimizer reserve, and re-solves once with the new floor.
-- The live **Minimum discharge level** may move up or down as forecasts change.
-- If the user edits **Minimum discharge level** while auto-apply is enabled, that edit becomes the new manual restore value before auto-tracking continues.
+- The app shows the forecast-adjusted live floor separately as **Auto-Applied Reserve**. This value may move up or down as forecasts change without replacing the visible manual setting.
+- If the user edits **Optimizer Reserve** while auto-apply is enabled, that edit becomes the new manual minimum before auto-tracking continues.
 - With **Profit Max** enabled, auto-apply can still lower the live software floor when the forecast recommendation says home load is covered to the next charging opportunity. Profit Max forced export respects that live optimizer floor and must not project SOC below it.
 - When an export window would otherwise leave too little energy for home load before the next charge opportunity, PowerSync can apply a higher export-only floor for that solve. The dashboard shows this separately as **Export Floor** so the global Auto Reserve value can stay low while planned export still stops at the higher home-load protection level.
 
 When disabled:
 
-- PowerSync restores **Minimum discharge level** to the saved manual value.
+- PowerSync restores the active software floor to **Optimizer Reserve**.
 - The saved manual value is kept for the next time auto-apply is enabled.
 - The auto state and saved manual reserve survive Home Assistant restarts.
 
