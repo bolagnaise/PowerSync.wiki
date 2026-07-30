@@ -487,6 +487,25 @@ Full support for Sungrow SH-series hybrid inverters via direct local connection.
 | Port | 502 |
 | Slave ID | 1 |
 
+### iHomeManager / WiNet-S telemetry-only connection
+
+Choose **Sungrow iHomeManager (telemetry only)** when the Sungrow gateway forwards
+read-only Modbus telemetry instead of exposing a direct inverter control
+connection. Use the gateway's plaintext forwarding port, normally **503** or
+**504**.
+
+This connection type is deliberately monitoring-only:
+
+- PowerSync reads solar, battery, grid, load, SOC, and health telemetry.
+- Monitoring Mode is permanently enabled for the connection.
+- Force modes, reserve changes, rate limits, export limits, and optimizer
+  hardware writes are blocked.
+- Switching an existing direct-control setup to iHomeManager restores normal
+  inverter operation before the connection is saved.
+
+Use the normal direct Modbus connection on port 502 when PowerSync should control
+the Sungrow battery.
+
 ### Dual Inverter Setup (Optional)
 
 If you have two Sungrow SH inverters — for example, a grid-facing primary and a secondary on the primary's backup port — PowerSync can manage both as a single combined system.

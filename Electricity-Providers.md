@@ -300,12 +300,30 @@ For Tesla Powerwall systems, Tesla's tariff remains the hardware source of truth
 2. Enter your custom tariff during setup, or skip it and add rates later from the integration options.
 3. Add one or more tariff periods with import rate, export rate, start time, end time, and applicable days.
 4. Add daily or monthly supply charges if you want cost sensors to include fixed charges.
+5. For plans with a capped free or discounted import allowance, enable **Daily
+   Import Allowance** and enter its window, daily kWh cap, and price after the
+   allowance.
 
 ### Tips
 
 - Set export rates to 0c outside periods where you want PowerSync to intentionally spend battery energy for export.
 - For special export windows such as GloBird ZEROHERO, make the boosted window positive and keep ordinary low FiT windows at 0c unless you deliberately want low-rate battery export.
 - For free import windows, enter 0c import rates. Smart Optimization will prefer those windows, and **Spread import across window** can smooth the planned charge if your battery supports target charge power.
+- A capped allowance is settled from the site's cumulative daily grid-import
+  telemetry, with continuous grid-power integration as a fallback. PowerSync
+  stops discretionary battery grid charging before the configured allowance is
+  exhausted when that option is enabled; unavoidable household import is not
+  interrupted.
+- To stop an EV charger or run another restore action at the measured threshold,
+  create an **Import kWh** automation with the same time window and daily kWh
+  threshold.
+
+### Ergon Energy Solar Sharer 12F
+
+The **Ergon Energy Solar Sharer (12F) — 2026** template includes the daily
+24 kWh import allowance from 11:00am to 2:00pm and the applicable time-of-use
+periods. Review the template rates against your current bill and set your
+applicable feed-in tariff before saving.
 
 ---
 
@@ -374,7 +392,10 @@ Standard NZ TOU periods (used by most retailers):
 
 ## EPEX Day-Ahead (Europe)
 
-Hourly day-ahead electricity pricing for European markets. Uses the free [EPEX Predictor API](https://epexpredictor.batzill.com) which sources data from ENTSO-E and Energy-charts.info. No API key or account required.
+Day-ahead electricity pricing for European markets. Belgium uses native
+15-minute market intervals; the other supported regions use hourly intervals.
+Uses the free [EPEX Predictor API](https://epexpredictor.batzill.com) which
+sources data from ENTSO-E and Energy-charts.info. No API key or account required.
 
 ### Supported Bidding Zones
 
@@ -410,7 +431,8 @@ Hourly day-ahead electricity pricing for European markets. Uses the free [EPEX P
 
 - Prices are fetched every 30 minutes from the EPEX Predictor API
 - Surcharges and tax are included in the returned prices — no manual calculation needed
-- Hourly intervals are automatically expanded to 5-minute resolution for the optimizer
+- Belgium's 15-minute intervals and other regions' hourly intervals retain
+  their published boundaries and are expanded to 5-minute optimizer slots
 - All features work seamlessly: Smart Optimization, TOU sync, curtailment at negative prices, export boost, chip mode
 
 ### Notes
