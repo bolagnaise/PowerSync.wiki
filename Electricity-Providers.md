@@ -9,7 +9,7 @@
 | **Flow Power** | Australia | AEMO Wholesale | No |
 | **Globird / AEMO VPP** | Australia | Static + Spike Detection | No |
 | **Octopus Energy** | UK | Dynamic 30-min | No for public price API; optional API key/account for Saving Sessions |
-| **EPEX Day-Ahead** | EU (DE, AT, BE, NL, DK, SE) | Hourly day-ahead | No (free API) |
+| **EPEX Day-Ahead** | EU (DE, AT, BE, NL, DK, SE) | Native 15-min in Belgium; hourly elsewhere | No (free API) |
 | **NZ TOU** | New Zealand | Static TOU (3-tier) | No |
 | **Other / Custom TOU** | Any | Manual import/export periods | No |
 
@@ -418,14 +418,14 @@ sources data from ENTSO-E and Energy-charts.info. No API key or account required
 2. Choose your **bidding zone** (e.g. BE for Belgium, DE for Germany)
 3. Enter your **surcharge** — fixed network fees, levies, and other per-kWh charges (ct/kWh)
 4. Enter your **tax percentage** — VAT applied on top of the total price (e.g. 21 for Belgium, 19 for Germany)
-5. Optionally set a **fixed export rate** — your feed-in tariff in ct/kWh. Leave at 0 to use the wholesale price for export valuation.
+5. Optionally set a **fixed export rate** — your feed-in tariff in ct/kWh. Leave it at 0 when unconfigured; exports then default to 0 ct/kWh unless an export price entity supplies values.
 
 | Option | Description | Default |
 |--------|-------------|---------|
 | **Bidding Zone** | Your EPEX electricity market region | DE |
 | **Surcharge** | Fixed additional charges per kWh (network fees, levies, etc.) | 0 ct/kWh |
 | **Tax %** | VAT percentage applied to the total price | 0% |
-| **Fixed Export Rate** | Feed-in tariff in ct/kWh (0 = use wholesale) | 0 ct/kWh |
+| **Fixed Export Rate** | Feed-in tariff in ct/kWh (0 = unconfigured; exports default to 0 ct/kWh unless an export price entity supplies values) | 0 ct/kWh |
 
 ### How It Works
 

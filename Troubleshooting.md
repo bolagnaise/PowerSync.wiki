@@ -118,7 +118,7 @@
 |-------|----------|
 | Prices are shifted or missing | Confirm the selected bidding zone matches your market and that the EPEX Predictor API has published data for the day |
 | Import prices look too low | Check surcharge and tax percentage in the provider settings; both are applied on top of the day-ahead wholesale price |
-| Export value is wrong | Set a fixed export rate if your feed-in tariff is fixed; leave it at 0 only if you want wholesale export valuation |
+| Export value is wrong | Set your feed-in tariff as the fixed export rate, or configure an export price entity. An unconfigured 0 value defaults export valuation to 0 ct/kWh unless an export price entity supplies values |
 
 ## Smart Optimization
 
