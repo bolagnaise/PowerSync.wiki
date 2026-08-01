@@ -468,6 +468,25 @@ Configure one of:
 
 For existing installations, go to **Settings > Devices & Services > PowerSync > Configure > Optimization**.
 
+### AI Plan Explanation (PowerSync mobile app)
+
+The mobile optimization screen can show an optional natural-language explanation of the existing 24-hour action plan. This feature is **descriptive only**: the AI response cannot change optimizer settings, replace the LP plan, call Home Assistant services, or send battery/inverter commands.
+
+To configure it:
+
+1. Open **Settings > Smart Optimization** in the PowerSync mobile app.
+2. Under **AI Plan Explanation**, choose **Gemini** or **Grok**.
+3. Enter your own provider API key and tap **Save Provider Key**.
+4. Return to the optimization screen and tap **Generate Explanation**.
+
+The key is submitted over the app's authenticated Home Assistant connection and stored in the PowerSync config entry. It is write-only through the API: PowerSync returns only whether a key is configured, never the saved key itself. Replacing providers requires a new key, and **Clear Provider Key** explicitly removes it.
+
+Generating an explanation is always a deliberate action. Opening, refreshing, or polling the optimization screen does not contact Gemini or Grok. A matching explanation is cached in memory for the current plan; **Refresh Explanation** deliberately makes a new request. The cache is cleared by a Home Assistant restart or provider/key change.
+
+PowerSync sends a compact plan snapshot to the selected provider: action-window times and types, boundary SOC, relevant prices, material forecasts and warnings, cost/savings values, EV planning totals, and optimizer constraints. It excludes provider keys, tokens, entity IDs, device/vehicle identifiers, raw logs, and hardware command payloads. Gemini requests use stateless mode. Provider account terms and data handling still apply.
+
+The provider returns structured text only. PowerSync validates it, rejects invented/unknown action-window references, and adds action names/times plus provider/model/timestamps from the deterministic plan on the server. If the plan changes while a response is being generated, the response is discarded. A previously generated explanation is visibly marked stale when it no longer matches the current plan.
+
 ### Via PowerSync Automations
 
 Use the mobile app's **Automations** screen to add **Enable Optimizer** and **Disable Optimizer** actions. These are PowerSync automation actions, not Home Assistant Developer Tools services. For Home Assistant YAML automations, call `power_sync.force_charge`, `power_sync.force_discharge`, or `power_sync.restore_normal` as needed, and use the PowerSync app control to change the optimizer state.
@@ -497,6 +516,7 @@ The optimization screen in the mobile app shows:
 | **Current/Next Action** | What the battery is doing now and what's coming next |
 | **Predicted Cost** | Estimated electricity cost for the day |
 | **Savings** | How much you're saving vs no optimization |
+| **AI Plan Explanation** | Optional, user-generated explanation of the current deterministic 24-hour plan |
 | **48-Hour Chart** | Visual timeline of battery level and power |
 | **Upcoming Actions** | List of scheduled charge/discharge periods |
 
