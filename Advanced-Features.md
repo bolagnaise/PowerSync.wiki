@@ -205,8 +205,8 @@ Some electricity plans (particularly network tariffs and commercial plans) bill 
 | **Apply demand charge to** | Whether demand charges apply to imports, exports, or both | Buy Only |
 | **Allow grid charging during demand windows** | When **off**, the battery will not charge from the grid while the peak window is active — even if prices are cheap | Off |
 | **Apply artificial price during peak (Tesla only)** | Adds a $2/kWh uplift to TOU import prices during the window, reinforcing that Tesla firmware also avoids importing | Off |
-| **Daily supply charge ($/day)** | Fixed daily charge tracked in cost sensors | $0 |
-| **Monthly supply charge ($/month)** | Fixed monthly charge tracked in cost sensors | $0 |
+
+Fixed supply charges are not demand charges. Configure **Daily Supply Charge** under **Configure > Optimization > Core Goals**, directly below **Cost Neutral**. Provider-specific legacy fields, such as AGL's monthly supply charge, remain available in that provider's pricing settings for compatibility.
 
 ---
 
@@ -260,6 +260,8 @@ For Tesla Powerwall users, **Apply artificial price during peak** pushes a $2/kW
 | `sensor.power_sync_total_monthly_cost` | $ | Demand charge + supply-charge estimate for the current cycle |
 
 The `peak_demand_this_cycle` sensor only tracks **grid imports** (exports don't count unless Apply to includes "Sell Only" or "Both").
+
+The supply-charge sensors use the shared saved supply-charge values; they do not make those charges part of peak-demand calculation. The daily value can also be used by Cost Neutral when calculating the amount of export credit needed to offset today's costs.
 
 ---
 

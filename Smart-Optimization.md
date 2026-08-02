@@ -40,6 +40,7 @@ It runs every 5 minutes, updating the plan as prices and solar forecasts change.
 | Price Integration | Works with Amber, Localvolts, Octopus, Flow Power, EPEX, AEMO, NZ TOU, and custom TOU tariffs |
 | EV Load Awareness | Incorporates planned EV charging into the load forecast |
 | Daily Cost Tracking | Actual cost (midnight to now) + predicted cost (now to midnight) |
+| Cost Neutral Goal | Optionally exports enough battery energy to offset today's supply and import costs, then preserves remaining battery energy for the home |
 | Zero Setup | Built-in — no external integrations needed beyond a supported solar forecast source |
 | Off-Grid Curtailment | Automatically islands the Powerwall during negative export prices (opt-in, Tesla only) |
 
@@ -51,6 +52,8 @@ These settings are available during setup and later under **Settings > Devices &
 |---------|------------------|
 | **Optimization mode** | Selects Smart Optimization or the battery's native/default behavior |
 | **Enable Smart Optimization** | Turns the LP optimizer on or off without deleting saved optimizer settings |
+| **Cost Neutral** | Allows discretionary battery export until today's fixed supply charge and import costs are offset by export credits |
+| **Daily Supply Charge** | Your fixed electricity supply charge in major currency units per day, shown directly below Cost Neutral while that goal is enabled |
 | **Auto-apply optimizer reserve** | Lets PowerSync adjust the software optimizer reserve floor from forecast recommendations |
 | **Planned EV load forecast sensor** | Optional Home Assistant sensor whose `planned_load` attribute is added to the load forecast without controlling an EV charger |
 | **Monitoring mode** | Blocks battery and inverter write commands while prices, sensors, forecasts, and plans keep updating |
@@ -89,6 +92,33 @@ When disabled:
 - The auto state and saved manual reserve survive Home Assistant restarts.
 
 This setting only changes PowerSync's software optimizer floor. It does **not** write the hardware backup reserve, change the startup restore reserve, or call `power_sync.set_backup_reserve`. Keep using **Hardware backup reserve** when you want to change the battery's physical reserve for grid outages.
+
+## Cost Neutral Mode (v2.12.997+; daily setting v2.12.1008+)
+
+**Cost Neutral** is an opt-in Smart Optimization goal for users who want the battery to earn enough export credit to cover today's electricity costs without continuing to empty the battery purely for additional profit.
+
+The daily target includes:
+
+- The configured **Daily Supply Charge**.
+- Grid import costs already incurred since local midnight.
+- Same-day grid import costs predicted by the final optimizer plan.
+- Export credits already earned and those predicted by the plan.
+
+Once those costs are offset, PowerSync stops scheduling additional discretionary battery export and preserves the remaining energy for household self-consumption. Natural solar export is not capped: surplus solar can still flow to the grid after the target is met. The accounting resets at local midnight.
+
+Cost Neutral remains subject to the normal optimizer safety and control boundaries, including optimizer and hardware reserve floors, site/network limits, export eligibility, Monitoring Mode, manual force controls, Charge By Time, and Spread Export. It is mutually exclusive with **Profit Maximisation**; enabling either goal disables the other in the same settings update.
+
+### Configure Cost Neutral
+
+In Home Assistant, open **Settings > Devices & Services > PowerSync > Configure > Optimization**, then under **Core Goals**:
+
+1. Enable **Cost Neutral**.
+2. Enter **Daily Supply Charge** in major currency units per day, such as `1.20` for AUD 1.20/day.
+3. Save the settings. PowerSync immediately recalculates the plan.
+
+In the PowerSync mobile app, open **Settings > Smart Optimization**. Cost Neutral appears under **Core Goals** when the connected PowerSync integration advertises support. **Daily Supply Charge** appears directly below it while Cost Neutral is enabled and uses the Home Assistant currency, for example `AUD/day`.
+
+Daily Supply Charge is a fixed retailer charge, not a demand charge or a cents-per-kWh energy rate. New configurations should use the daily field. Existing installations that only have the legacy monthly supply-charge value continue to work: PowerSync converts it to a daily amount using the number of days in the current month when no positive daily value is configured.
 
 ## Off-Grid Curtailment in the Optimizer (v2.12.0+)
 
@@ -461,7 +491,7 @@ Configure one of:
 1. **Configure a supported solar forecast source** (see prerequisites above)
 2. During initial PowerSync setup, choose your electricity provider and battery system first
 3. On the **Optimization Provider** step, select **Smart Optimization (Built-in LP)**
-4. Set battery capacity, maximum charge/discharge power, the optimizer backup reserve, hardware backup reserve, grid-charge allowance, optional **Maximum grid import** site cap, and any optional optimizer switches such as **Auto-apply optimizer reserve**, **Spread export across window**, **Spread import across window**, and Profit Max target settings
+4. Set battery capacity, maximum charge/discharge power, the optimizer backup reserve, hardware backup reserve, grid-charge allowance, optional **Maximum grid import** site cap, and any optional optimizer goals or switches such as **Cost Neutral** with its **Daily Supply Charge**, **Auto-apply optimizer reserve**, **Spread export across window**, **Spread import across window**, and Profit Max target settings
 5. Complete the battery connection step for your battery system
 6. In the mobile app: **Controls** > toggle **Enable** on the Smart Optimization card
 7. View the schedule by tapping **View Full Schedule**
@@ -548,6 +578,7 @@ Each solve uses these main inputs:
 |-------|----------------|
 | Import prices | Cost of drawing from the grid for each 5-minute slot |
 | Export prices | Value, or cost, of exporting to the grid for each slot |
+| Daily supply charge | Fixed retailer cost included in the local-day Cost Neutral target when that goal is enabled |
 | Solar forecast | Expected PV generation in kW from Solcast, Open-Meteo Solar Forecast, or Volcast |
 | Load forecast | Expected home load in kW, learned from Home Assistant recorder history |
 | Current SOC | Starting battery state of charge |
