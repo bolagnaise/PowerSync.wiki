@@ -69,7 +69,7 @@ New to PowerSync? Try **Demo Mode** in the mobile app to explore the interface w
 
 ## License
 
-PowerSync is licensed under the [PolyForm Noncommercial 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0) license. You are free to use, modify, and distribute the software for any noncommercial purpose. Commercial use requires separate permission from the author.
+PowerSync is licensed under the [PolyForm Noncommercial 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0) license. You are free to use, modify, and distribute the software for any noncommercial purpose. Commercial use requires separate permission from the author. To enquire about a commercial licence, contact [dev@powersync.cc](mailto:dev@powersync.cc).
 
 ## Support
 

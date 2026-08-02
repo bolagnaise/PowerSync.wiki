@@ -498,20 +498,20 @@ Configure one of:
 
 For existing installations, go to **Settings > Devices & Services > PowerSync > Configure > Optimization**.
 
-### AI Plan Explanation (PowerSync mobile app)
+### AI Plan Explanation
 
-The mobile optimization screen can show an optional natural-language explanation of the existing 24-hour action plan. This feature is **descriptive only**: the AI response cannot change optimizer settings, replace the LP plan, call Home Assistant services, or send battery/inverter commands.
+The PowerSync dashboard and mobile optimization screen can show an optional natural-language explanation of the existing 24-hour action plan. This feature is **descriptive only**: the AI response cannot change optimizer settings, replace the LP plan, call Home Assistant services, or send battery/inverter commands.
 
 To configure it:
 
-1. Open **Settings > Smart Optimization** in the PowerSync mobile app.
+1. Open **Settings > Devices & Services > PowerSync > Configure > Optimization** in Home Assistant.
 2. Under **AI Plan Explanation**, choose **Gemini** or **Grok**.
-3. Enter your own provider API key and tap **Save Provider Key**.
-4. Return to the optimization screen and tap **Generate Explanation**.
+3. Enter your provider API key. The key field always opens blank; leave it blank to retain the saved key.
+4. Save the settings, then use **Generate Explanation** on the dashboard or optimization screen.
 
-The key is submitted over the app's authenticated Home Assistant connection and stored in the PowerSync config entry. It is write-only through the API: PowerSync returns only whether a key is configured, never the saved key itself. Replacing providers requires a new key, and **Clear Provider Key** explicitly removes it.
+The key is submitted over the authenticated Home Assistant connection and stored in the PowerSync config entry. It is write-only through the API: PowerSync returns only whether a key is configured, never the saved key itself. Replacing providers requires a new key, and **Clear saved provider key** explicitly removes it.
 
-Generating an explanation is always a deliberate action. Opening, refreshing, or polling the optimization screen does not contact Gemini or Grok. A matching explanation is cached in memory for the current plan; **Refresh Explanation** deliberately makes a new request. The cache is cleared by a Home Assistant restart or provider/key change.
+Generating an explanation is always a deliberate action. Opening, refreshing, or polling the optimization screen does not contact the provider. A matching explanation is cached in memory for the current plan; **Refresh Explanation** deliberately makes a new request. The cache is cleared by a Home Assistant restart or provider/key change.
 
 PowerSync sends a compact plan snapshot to the selected provider: action-window times and types, boundary SOC, relevant prices, material forecasts and warnings, cost/savings values, EV planning totals, and optimizer constraints. It excludes provider keys, tokens, entity IDs, device/vehicle identifiers, raw logs, and hardware command payloads. Gemini requests use stateless mode. Provider account terms and data handling still apply.
 
