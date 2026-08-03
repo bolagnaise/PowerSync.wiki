@@ -263,6 +263,8 @@ Some older or plan-specific examples used shorter windows or different threshold
 
 The no-import daily credit is separate from the capped Super Export top-up. If grid import during the evening window exceeds the plan threshold, PowerSync marks the daily no-import credit as lost, but it still treats the remaining capped Super Export kWh as export revenue until that export cap is exhausted.
 
+The ZeroCharge free-import allowance is tracked separately. PowerSync treats the configured kWh value as a daily average and multiplies it by the number of days in the local calendar month to form one monthly pool. Every site import during the configured ZeroCharge window consumes that pool, including household use and battery charging. A single day can therefore exceed the daily-average value while monthly capacity remains; once the pool is exhausted, PowerSync stops applying the free-import credit and stops scheduling discretionary ZeroCharge battery charging until the next month. Check the allowance and window against your own plan documents because retailer terms can differ between offers.
+
 In PowerSync, export rates are also an optimizer signal. They tell the LP when it is worth spending battery energy for export, so configure the export periods intentionally:
 
 1. Set your **Super Export / ZEROHERO window** to the boosted total export value shown on your plan, commonly 15c/kWh for 6pm-9pm.

@@ -301,7 +301,7 @@ The pre-window SOC target is configurable. In **Settings > Devices & Services > 
 
 The target SOC is also configurable. The default is 100%, but sites with smaller batteries, uncertain solar, or a later overnight import risk can set a lower target so Profit Max aims for a partial fill before the export window instead of always targeting full.
 
-GloBird ZEROHERO is not hard-coded like Flow Power. PowerSync follows the tariff schedule it reads from Tesla or the custom tariff configured in PowerSync. For ZEROHERO, set the Super Export window, commonly 6pm-9pm, to the boosted export value from the user's plan, and set export rates outside that window to 0c if those low feed-in periods should not trigger battery export. Profit Max can then help prioritise the special export window, but it will not understand the daily kWh cap by itself.
+GloBird ZEROHERO is not hard-coded like Flow Power. PowerSync follows the tariff schedule it reads from Tesla or the custom tariff configured in PowerSync. For ZEROHERO, set the Super Export window, commonly 6pm-9pm, to the boosted export value from the user's plan, and set export rates outside that window to 0c if those low feed-in periods should not trigger battery export. Profit Max can then help prioritise the special export window. For ZeroCharge, PowerSync turns the configured daily-average kWh allowance into one local calendar-month pool, counts every site import inside the free window against it, and caps the optimiser's free-import bonus at the remaining monthly capacity.
 
 ### What Does Not Change
 
