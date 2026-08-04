@@ -283,6 +283,7 @@ By default, the LP optimizer is conservative with stored battery energy. It stil
 | What that means | Stored energy is treated as valuable, so the LP is reluctant to drain the battery unless the export margin is clearly worth it | Stored energy is treated as easier to replace, so the LP is more willing to discharge into strong export windows |
 | Dynamic price confidence | Above-average prices beyond 6 hours are discounted toward the average | Above-average prices are trusted for 12 hours before decay starts |
 | Flow Power Happy Hour | Happy Hour export prices are still shown and used, but the LP does not add a special "be full before Happy Hour" target | Adds a pre-window SOC target so the battery aims to be full before the next Happy Hour export window |
+| GloBird FOUR4FREE | Uses the account tariff's import prices to avoid grid purchases while preserving more future SOC | Uses the same import costs, with lower future-SOC weighting when profitable export opportunities also exist |
 | GloBird ZEROHERO | Works from the tariff's export-price schedule; low-value positive export rates can still invite small exports | More willing to spend battery energy in any positive export period, so set non-Super-Export periods to 0c if they should not trigger battery export |
 | Grid charging before exports | Charges only when the normal LP economics choose it | More likely to charge ahead of a known export window if grid charging is allowed |
 | Risk profile | Lower risk of finishing the day too empty | Higher risk of later grid import if solar underperforms or the next cheap charge period is missed |
@@ -302,6 +303,8 @@ The pre-window SOC target is configurable. In **Settings > Devices & Services > 
 The target SOC is also configurable. The default is 100%, but sites with smaller batteries, uncertain solar, or a later overnight import risk can set a lower target so Profit Max aims for a partial fill before the export window instead of always targeting full.
 
 GloBird ZEROHERO is not hard-coded like Flow Power. PowerSync follows the tariff schedule it reads from Tesla or the custom tariff configured in PowerSync. For ZEROHERO, set the Super Export window, commonly 6pm-9pm, to the boosted export value from the user's plan, and set export rates outside that window to 0c if those low feed-in periods should not trigger battery export. Profit Max can then help prioritise the special export window. For ZeroCharge, PowerSync turns the configured daily-average kWh allowance into one local calendar-month pool, counts every site import inside the free window against it, and caps the optimiser's free-import bonus at the remaining monthly capacity.
+
+GloBird FOUR4FREE is also account-specific. Select automatic tariff discovery when Tesla or another complete imported source supplies the schedule; otherwise select manual/custom and enter the exact Welcome Pack periods and rates. In either mode, the LP receives the import price for each slot and treats battery energy used behind the meter as avoided import cost. It can still preserve charge for forecast load or a higher-cost period, and it cannot cross the optimizer floor, hardware reserve, or inverter limits.
 
 ### What Does Not Change
 

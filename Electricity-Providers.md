@@ -259,6 +259,19 @@ The **AEMO VPP** provider is the generic version of this path for Australian pla
 
 For Sungrow systems on a GloBird-style VPP, PowerSync also exposes a Sungrow-specific AEMO spike option that uses the $3000/MWh dispatch threshold. The spike manager forces discharge during the spike and restores normal operation afterward.
 
+### GloBird FOUR4FREE
+
+FOUR4FREE rates and time windows can differ by account, state, signup date, and offer version. Use the exact tariff in your GloBird Welcome Pack or bill rather than copying rates from another customer or a current public offer.
+
+PowerSync provides two FOUR4FREE choices:
+
+- **FOUR4FREE — automatic from tariff source** uses a complete tariff schedule already supplied to PowerSync. Tesla Powerwall is the usual zero-configuration source because Tesla exposes the site's stored tariff, but automatic mode is not Tesla-only: another integration or imported custom schedule can also supply it.
+- **FOUR4FREE — manual/custom tariff** opens PowerSync's tariff editor so you can enter the exact import rates, export rates, periods, and applicable days from your own plan documents. Use this when no authoritative complete schedule is available or when the Tesla tariff needs to be overridden.
+
+Both choices are ordinary account tariffs, not ZEROHERO settlement presets. PowerSync therefore does not apply ZEROHERO export caps, no-import credits, or ZeroCharge allowances to FOUR4FREE.
+
+The selected tariff's import price is passed into every Smart Optimization slot. When the battery has usable energy, discharging to cover household load avoids that import cost; the optimizer continues to value avoided imports until constrained by the optimizer reserve floor, hardware reserve, power limits, forecast needs, or a cheaper upcoming charge opportunity. A brief grid import can still occur between control cycles or while the inverter is responding, so compare the timestamp with the decisions log and `sensor.power_sync_optimization_status` before treating it as a planned import.
+
 ### Globird ZEROHERO / Super Export
 
 If you are on GloBird ZEROHERO / Super Export, check your current GloBird fact sheet and bill before entering rates. GloBird's public [ZEROHERO](https://www.globirdenergy.com.au/energy-saver/zerohero/) material currently lists the **ZEROHERO Window / Super Export Window** as **6pm-9pm local time every day**, with credits applying to the first **15kWh** exported in that window. GloBird's [VPP FAQ](https://www.globirdenergy.com.au/help-support/faq-vpp/) says the Super Export credit tops up the normal feed-in rate so the total is **15c/kWh** during the Super Export window.
@@ -281,11 +294,11 @@ If you use Tesla Powerwall, put this same export-rate shape into the Tesla tarif
 
 ### Tesla Powerwall Setup
 
-If you use Tesla Powerwall, configure the Globird time-of-use tariff in Tesla before PowerSync can use it.
+If you use Tesla Powerwall and select an automatic GloBird plan, configure the time-of-use tariff in Tesla before PowerSync can use it.
 
 1. In the Tesla app, upload or select the correct Globird/TOU tariff for the Powerwall site.
 2. Restart Home Assistant or reload the PowerSync integration so PowerSync fetches the Tesla tariff and caches it as the normal baseline.
-3. Add or reconfigure PowerSync and choose **Globird** as the electricity provider and **Tesla Powerwall** as the battery system.
+3. Add or reconfigure PowerSync, choose **Globird** as the electricity provider and **Tesla Powerwall** as the battery system, then choose the automatic plan option. Choose the manual/custom FOUR4FREE option instead when you intentionally want PowerSync's tariff editor to override Tesla pricing.
 4. Check `sensor.power_sync_tariff_schedule` after startup. It should show the period and price that match the Tesla tariff for the current time. Also check the export prices in the LP export forecast: only the Super Export window should be positive if you want to avoid low-rate battery export.
 
 PowerSync does not upload a fresh Globird tariff to Tesla every 5 minutes. For Tesla + Globird, the Tesla tariff is the source of truth for normal TOU prices; PowerSync uses it for the tariff schedule sensor, Smart Optimization price inputs, EV planning, and restore-after-force-mode behaviour. If you change the tariff in Tesla later, restart Home Assistant or reload PowerSync again before trusting the optimizer.
