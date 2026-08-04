@@ -295,7 +295,7 @@ When the switch is **on**, PowerSync lowers that terminal SOC weight to `0.3`. T
 
 For dynamic providers other than Flow Power, Profit Max also extends the confidence horizon from 6 hours to 12 hours. That means a high export price later today is discounted less aggressively, so the LP is more likely to plan around it instead of assuming it may disappear.
 
-Flow Power is handled differently because Happy Hour is contractual rather than speculative. PowerSync does not apply confidence decay to Flow Power's fixed export window. With Profit Max on, Flow Power sites with a Happy Hour export rate get an additional pre-window SOC target: the LP tries to reach 100% before the next 17:30-19:30 Happy Hour window, with a 15-minute safety buffer. Happy Hour is 45c/kWh in NSW, QLD, and SA, 35c/kWh in VIC, and not available in TAS.
+Flow Power is handled differently because Happy Hour is contractual rather than speculative. PowerSync does not apply confidence decay to the configured Flow Power export window. In Flow Power setup or options, choose the 17:30-19:30 or 17:30-21:30 window shown on the account's plan or energy price fact sheet. With Profit Max on, sites with a Happy Hour export rate get an additional pre-window SOC target: the LP tries to reach 100% before the next configured Happy Hour window, with a 15-minute safety buffer.
 
 The pre-window SOC target is configurable. In **Settings > Devices & Services > PowerSync > Configure > Optimization**, set **Profit Max full by time** as an `HH:MM` local time. The default is `17:15`, which targets full SOC 15 minutes before a 17:30 export window. This setting is also exposed through the optimization settings API used by the mobile app.
 

@@ -45,7 +45,7 @@ import-price sensor attributes, so it changes when KWatch falls back and recover
 | Sensor | Entity ID | Unit | Description |
 |--------|-----------|------|-------------|
 | Flow Power Import Price | `sensor.power_sync_flow_power_price` | $/kWh | Import rate after PEA adjustment |
-| Flow Power Export Price | `sensor.power_sync_flow_power_export_price` | $/kWh | Happy Hour export rate or 0 |
+| Flow Power Export Price | `sensor.power_sync_flow_power_export_price` | $/kWh | Configured Happy Hour export rate inside the selected plan window, otherwise 0 |
 | Flow Power TWAP 30-Day Average | `sensor.power_sync_flow_power_twap` | c/kWh | Rolling 30-day wholesale average |
 | Flow Power Network Tariff | `sensor.power_sync_flow_power_network_tariff` | c/kWh | Current network tariff rate when configured |
 | Flow Power Amber Comparison | `sensor.power_sync_flow_power_amber_comparison` | $/kWh | Equivalent Amber-style rate for comparison |

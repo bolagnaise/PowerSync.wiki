@@ -159,9 +159,11 @@ PowerSync tracks the 30-day time-weighted average wholesale price automatically.
 
 ### Export Pricing (Happy Hour)
 
-Flow Power pays a fixed export rate during **Happy Hour** (5:30pm - 7:30pm daily). Outside Happy Hour, export is valued at 0 c/kWh. The optimizer uses these rates automatically.
+Flow Power accounts can use either a **5:30pm-7:30pm** or **5:30pm-9:30pm** Happy Hour window. In PowerSync setup or Flow Power options, set **Happy Hour plan end time** to the end time shown on your account's current plan or energy price fact sheet. Existing PowerSync installations remain on the 7:30pm end time until you change this setting. Outside the selected window, export is valued at 0 c/kWh.
 
-The Happy Hour export rate can be overridden in PowerSync options when your plan or contract differs from the default state rate. Set **Flow Power Happy Hour export rate** to the total export value in c/kWh. The override is used by price sensors, the tariff schedule, and Smart Optimization. If the value is 0, Happy Hour export is effectively disabled for optimizer planning.
+The Happy Hour export rate is configured separately. Set **Happy Hour export rate** to the total fixed export value in c/kWh stated by your plan. The selected window and fixed rate are used by price sensors, tariff schedules, cost tracking, and Smart Optimization without replacing Flow Power PEA import pricing. If the value is 0, Happy Hour export is effectively disabled for optimizer planning.
+
+Some current Flow Power offers publish daily export tiers or allowances. PowerSync currently applies one configured export rate across the selected Happy Hour window, so check your account-specific fact sheet rather than inferring the window or rate from your NEM region alone.
 
 ### Network Tariff Configuration
 
@@ -208,6 +210,8 @@ When network tariff is configured, PowerSync creates an Amber Comparison sensor 
 | **Price Source** | AEMO Direct or Amber API | AEMO |
 | **Network Tariff** | Your DNSP and tariff code | — |
 | **Base Rate** | Your Flow Power base rate in c/kWh (from your plan) | 34.0 |
+| **Happy Hour plan end time** | Select 7:30pm or 9:30pm to match your plan or fact sheet | 7:30pm |
+| **Happy Hour export rate** | Fixed export value used throughout the selected window | Region default |
 | **PEA Enabled** | Enable dynamic PEA pricing adjustment | Yes |
 | **Custom PEA** | Override the calculated PEA with a fixed value from your bill | Auto |
 | **TWAP Override** | Manually set TWAP instead of dynamic tracking (c/kWh) | Auto |
