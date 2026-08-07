@@ -639,6 +639,8 @@ PowerSync then adds a few practical terms:
 - Small tie-breaker values so equal-price periods form stable contiguous blocks instead of scattered one-slot actions.
 - A Profit Max terminal weight reduction when Profit Max is enabled, making future stored energy less valuable relative to near-term export revenue.
 
+When equal-price smoothing bridges a single self-consumption slot inside a planned export, target-power batteries keep the active export command for its validated 20-minute commitment instead of dropping to the bridge slot's lower natural-discharge target. Export eligibility and price, EV preservation, calibration, demand protection, projected reserve, site and network limits, and manual or external ownership remain immediate safety gates.
+
 ### Economic Model
 
 The LP does not simply compare the buy price and sell price directly. It models battery energy losses and the cost or opportunity cost of replacing stored energy later.
