@@ -84,6 +84,7 @@ When enabled:
 - If the user edits **Optimizer Reserve** while auto-apply is enabled, that edit becomes the new manual minimum before auto-tracking continues.
 - With **Profit Max** enabled, auto-apply can still lower the live software floor when the forecast recommendation says home load is covered to the next charging opportunity. Profit Max forced export respects that live optimizer floor and must not project SOC below it.
 - When an export window would otherwise leave too little energy for home load before the next charge opportunity, PowerSync can apply a higher export-only floor for that solve. The dashboard shows this separately as **Export Floor** so the global Auto Reserve value can stay low while planned export still stops at the higher home-load protection level.
+- Because Auto-Applied Reserve is one live software floor, only export episodes that begin on the current local calendar day can raise it. Future-day episodes are recalculated when that day begins, so tomorrow's forecast load cannot block an eligible export today.
 
 When disabled:
 
