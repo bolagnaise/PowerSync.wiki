@@ -60,6 +60,7 @@ These settings are available during setup and later under **Settings > Devices &
 | **Minimum discharge level** | Software reserve used by the LP and execution guard |
 | **Hardware backup reserve** | Physical reserve written to supported batteries as a safety floor |
 | **Battery capacity / maximum charge / maximum discharge** | Model values used by the optimizer and manual force controls |
+| **Learn battery efficiency** | Learns effective AC round-trip efficiency from completed battery cycles and applies it to physical SOC planning |
 | **Maximum grid import** | Optional total site import cap in kW. Set to `0` for no cap |
 | **Allow grid charging** | When off, Smart Optimization can still use solar surplus but will not import grid energy just to charge the battery |
 | **Spread export across window** | Smooths planned battery export across each eligible export window |
@@ -645,7 +646,8 @@ When equal-price smoothing bridges a single self-consumption slot inside a plann
 
 The LP does not simply compare the buy price and sell price directly. It models battery energy losses and the cost or opportunity cost of replacing stored energy later.
 
-PowerSync uses a default battery efficiency of `92%` in the optimizer model:
+PowerSync starts with a conservative default battery efficiency of `92%` in
+each direction:
 
 ```text
 stored_energy = charge_energy * 0.92
@@ -671,6 +673,27 @@ Examples:
 | 10c/kWh | 11.8c/kWh |
 | 20c/kWh | 23.6c/kWh |
 | 30c/kWh | 35.4c/kWh |
+
+With **Learn battery efficiency** enabled, PowerSync observes aggregate AC
+battery power and SOC during normal operation. It accepts an efficiency sample
+only after the battery completes a meaningful charge/discharge loop and returns
+to the same SOC band. Learning remains at the legacy `92%` value until there
+are at least five valid loops across three local days and at least 1.5
+equivalent full cycles. Implausible values, telemetry gaps, SOC/power direction
+mismatches, near-empty/full SOC periods, and changed battery topology are
+rejected or reset.
+
+The learned value changes gradually and is used for physical charge, discharge,
+and SOC conversion. Economic decisions remain at least as conservative as the
+legacy `0.92 × 0.92 = 84.64%` hurdle, so a high measured physical efficiency
+cannot create newly permissive grid-charge/export arbitrage. Turning the
+setting off keeps collecting evidence but restores the legacy value used by the
+optimizer.
+
+Current learner state is available in the `efficiency_learning` attribute of
+the Battery Power Forecast sensor. It includes confidence, valid cycle/day/EFC
+counts, candidate and applied efficiency, measurement boundary, and bounded
+rejection reasons.
 
 PowerSync does not currently add an explicit battery degradation or cycle-wear cost, such as `2c/kWh` cycled. The optimizer accounts for energy losses, reserve constraints, inverter power limits, export permission windows, and stored-energy acquisition cost, but it does not currently price long-term battery wear as a separate cost.
 

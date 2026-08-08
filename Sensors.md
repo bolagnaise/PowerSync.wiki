@@ -288,7 +288,7 @@ When the LP optimizer is running, PowerSync also creates forecast sensors:
 |--------|-----------|------|----------------|
 | Solar Forecast | `sensor.power_sync_lp_solar_forecast` | kWh | `peak_kw`, `forecast_values_kw` |
 | Load Forecast | `sensor.power_sync_lp_load_forecast` | kWh | `peak_kw`, `forecast_values_kw`, `planned_ev_load_peak_kw`, `planned_ev_load_kwh`, `planned_ev_load_forecast_w` when configured |
-| Battery Power Forecast | `sensor.power_sync_lp_battery_power_forecast` | kW | Planned battery power values over the optimizer horizon |
+| Battery Power Forecast | `sensor.power_sync_lp_battery_power_forecast` | kW | Planned battery power values over the optimizer horizon; `efficiency_learning` reports the battery learner state, evidence, confidence, applied values, and rejection reasons |
 | Import Price Forecast | `sensor.power_sync_lp_import_price_forecast` | $/kWh | `min_price`, `max_price`, `price_values` |
 | Export Price Forecast | `sensor.power_sync_lp_export_price_forecast` | $/kWh | `min_price`, `max_price`, `price_values` |
 | Load Forecast Today Remaining | `sensor.power_sync_load_forecast_today_remaining` | kWh | Away Mode recovery attributes when active |
