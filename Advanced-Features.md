@@ -240,6 +240,8 @@ The optimizer adjusts charge windows to finish **1 minute before the demand wind
 - Force charge commands issued during the window are rejected with a warning
 - This is a hard block — it applies even if prices are temporarily low inside the window
 
+For Tesla Powerwall, PowerSync pre-arms this grid-charging block **1 minute before** the configured start so API confirmation time cannot carry charging into the billed period. Demand sensors, peak tracking, and cost calculations still use the exact configured start and end times, so configure the utility window without adding manual padding.
+
 Turn this **on** only if you want the LP to be able to opportunistically charge during cheap slots inside the peak window (accepting some demand charge risk for a price arbitrage gain).
 
 #### 5 — Tesla TOU Uplift (optional)
