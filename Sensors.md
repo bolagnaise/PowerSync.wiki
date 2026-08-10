@@ -12,7 +12,7 @@ All battery systems get these real-time power sensors:
 |--------|-----------|------|-------------|
 | Solar Power | `sensor.power_sync_solar_power` | kW | Total solar generation, including a separately configured Sungrow AC inverter |
 | Grid Power | `sensor.power_sync_grid_power` | kW | Grid import (+) / export (-) |
-| Grid Status | `sensor.power_sync_grid_status` | — | Grid import/export/off-grid state where available |
+| Grid Status | `sensor.power_sync_grid_status` | — | Grid import/export/off-grid state where available; unknown or unavailable when the battery backend does not report a terminal grid state |
 | Battery Power | `sensor.power_sync_battery_power` | kW | Charge (+) / discharge (-) |
 | Home Load | `sensor.power_sync_home_load` | kW | Home consumption |
 | Battery Level | `sensor.power_sync_battery_level` | % | State of charge |
