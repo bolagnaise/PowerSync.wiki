@@ -272,7 +272,7 @@ While recovering, `sensor.power_sync_load_forecast_today_remaining` exposes thes
 
 ---
 
-## Profit Maximisation Mode (v2.12.158+)
+## Profit Maximisation Mode (v2.12.1058+)
 
 By default, the LP optimizer is conservative with stored battery energy. It still exports when the tariff makes export worthwhile, but it also values the battery charge left at the end of the planning horizon. That end-of-horizon value is the optimizer's "insurance" against bad solar forecasts, higher-than-expected overnight prices, or home load arriving after the visible export window.
 
@@ -286,7 +286,8 @@ By default, the LP optimizer is conservative with stored battery energy. It stil
 | End-of-horizon battery value | Full terminal SOC weight (`1.0`) | Reduced terminal SOC weight (`0.3`) |
 | What that means | Stored energy is treated as valuable, so the LP is reluctant to drain the battery unless the export margin is clearly worth it | Stored energy is treated as easier to replace, so the LP is more willing to discharge into strong export windows |
 | Dynamic price confidence | Above-average prices beyond 6 hours are discounted toward the average | Above-average prices are trusted for 12 hours before decay starts |
-| Flow Power Happy Hour | Happy Hour export prices are still shown and used, but the LP does not add a special "be full before Happy Hour" target | Adds a pre-window SOC target so the battery aims to be full before the next Happy Hour export window |
+| Flow Power Happy Hour | Happy Hour export prices are still shown and used, but the LP does not add a special "be full before Happy Hour" target | Makes the contractual export opportunity available and lowers future-SOC weighting; use Charge By Time for an explicit pre-window target |
+| High-value solar export | Solar surplus follows the battery's normal self-consumption mode | On supported Sigenergy systems, can hold charging at zero, export high-value solar directly, and replenish from a cheaper reachable interval later |
 | GloBird FOUR4FREE | Uses the account tariff's import prices to avoid grid purchases while preserving more future SOC | Uses the same import costs, with lower future-SOC weighting when profitable export opportunities also exist |
 | GloBird ZEROHERO | Works from the tariff's export-price schedule; low-value positive export rates can still invite small exports | More willing to spend battery energy in any positive export period, so set non-Super-Export periods to 0c if they should not trigger battery export |
 | Grid charging before exports | Charges only when the normal LP economics choose it | More likely to charge ahead of a known export window if grid charging is allowed |
@@ -300,11 +301,9 @@ When the switch is **on**, PowerSync lowers that terminal SOC weight to `0.3`. T
 
 For dynamic providers other than Flow Power, Profit Max also extends the confidence horizon from 6 hours to 12 hours. That means a high export price later today is discounted less aggressively, so the LP is more likely to plan around it instead of assuming it may disappear.
 
-Flow Power is handled differently because Happy Hour is contractual rather than speculative. PowerSync does not apply confidence decay to the configured Flow Power export window. In Flow Power setup or options, choose the 17:30-19:30 or 17:30-21:30 window shown on the account's plan or energy price fact sheet. With Profit Max on, sites with a Happy Hour export rate get an additional pre-window SOC target: the LP tries to reach 100% before the next configured Happy Hour window, with a 15-minute safety buffer.
+Flow Power is handled differently because Happy Hour is contractual rather than speculative. PowerSync does not apply confidence decay to the configured Flow Power export window. In Flow Power setup or options, choose the 17:30-19:30 or 17:30-21:30 window shown on the account's plan or energy price fact sheet. Profit Max makes that contractual export opportunity available, but it does not add a hidden pre-window target.
 
-The pre-window SOC target is configurable. In **Settings > Devices & Services > PowerSync > Configure > Optimization**, set **Profit Max full by time** as an `HH:MM` local time. The default is `17:15`, which targets full SOC 15 minutes before a 17:30 export window. This setting is also exposed through the optimization settings API used by the mobile app.
-
-The target SOC is also configurable. The default is 100%, but sites with smaller batteries, uncertain solar, or a later overnight import risk can set a lower target so Profit Max aims for a partial fill before the export window instead of always targeting full.
+For an explicit pre-window fill, enable **Charge By Time** in **Settings > Devices & Services > PowerSync > Configure > Optimization** and set its target time and SOC. This is a user-selected deadline rather than a hidden Profit Max top-up.
 
 GloBird ZEROHERO is not hard-coded like Flow Power. PowerSync follows the tariff schedule it reads from Tesla or the custom tariff configured in PowerSync. For ZEROHERO, set the Super Export window, commonly 6pm-9pm, to the boosted export value from the user's plan, and set export rates outside that window to 0c if those low feed-in periods should not trigger battery export. Profit Max can then help prioritise the special export window. For ZeroCharge, PowerSync turns the configured daily-average kWh allowance into one local calendar-month pool, counts every site import inside the free window against it, and caps the optimiser's free-import bonus at the remaining monthly capacity.
 
@@ -318,6 +317,8 @@ Profit Max does not allow battery export into negative or zero-value export slot
 
 Profit Max does not override demand charge protection, grid charging disabled settings, inverter limits, SOC limits, or force-mode/manual actions.
 
+On supported Sigenergy systems, Profit Max can defer solar charging during a high feed-in-price interval and export that solar directly when a cheaper, reachable replenishment interval exists later in the 48-hour plan. This is built into Profit Max rather than exposed as another switch or target SOC. The initial control path requires a verified finite Sigenergy export limit and a confirmed zero-charge hold. Monitoring mode, unsupported systems, unknown limits, or failed verification all retain normal self-consumption. Provider charge blocks stay separate, and Charge By Time remains authoritative: replacement energy must be reachable before its deadline.
+
 ### When to Use It
 
 Turn Profit Max **on** when you have a strong, predictable export window and you want the battery to prioritise that revenue. Good fits include Flow Power Happy Hour, GloBird ZEROHERO/Super Export when the tariff export rates are shaped correctly, and dynamic tariffs where export spikes are large and reasonably reliable.
@@ -328,9 +329,7 @@ Leave Profit Max **off** when you want a more conservative schedule, when solar 
 
 With Profit Max **off**, the LP may decide that keeping SOC for later self-consumption is more valuable than fully emptying into Happy Hour, especially if the next cheap charge period is not obvious inside the horizon.
 
-With Profit Max **on**, PowerSync treats Happy Hour as the target. If grid charging is allowed, the LP tries to fill the battery before the 17:30 start, blocks charging during the Happy Hour window itself, and is more willing to export stored energy during the high-rate period.
-
-If your export window starts at a different time, update **Profit Max full by time** to the local time you want the battery to be full. For example, a 18:00 export window usually pairs with a target around `17:45`.
+With Profit Max **on**, PowerSync makes the contractual Happy Hour export window available and is more willing to spend stored energy there. It does not force a pre-window fill or a hidden target SOC. Enable Charge By Time if the battery must reach a selected SOC before the window.
 
 Flow Power users can also enable **Disable idle mode** in **Settings > Devices & Services > PowerSync > Configure > Optimization**. This is a configuration-only option, not a Home Assistant switch. When enabled, Smart Optimization replaces planned `idle` hold actions with `self_consumption`, so the home load can keep using the battery instead of the optimizer holding SOC for later.
 
