@@ -272,7 +272,7 @@ While recovering, `sensor.power_sync_load_forecast_today_remaining` exposes thes
 
 ---
 
-## Profit Maximisation Mode (v2.12.1058+)
+## Profit Maximisation Mode (v2.12.1059+)
 
 By default, the LP optimizer is conservative with stored battery energy. It still exports when the tariff makes export worthwhile, but it also values the battery charge left at the end of the planning horizon. That end-of-horizon value is the optimizer's "insurance" against bad solar forecasts, higher-than-expected overnight prices, or home load arriving after the visible export window.
 
@@ -287,7 +287,7 @@ By default, the LP optimizer is conservative with stored battery energy. It stil
 | What that means | Stored energy is treated as valuable, so the LP is reluctant to drain the battery unless the export margin is clearly worth it | Stored energy is treated as easier to replace, so the LP is more willing to discharge into strong export windows |
 | Dynamic price confidence | Above-average prices beyond 6 hours are discounted toward the average | Above-average prices are trusted for 12 hours before decay starts |
 | Flow Power Happy Hour | Happy Hour export prices are still shown and used, but the LP does not add a special "be full before Happy Hour" target | Makes the contractual export opportunity available and lowers future-SOC weighting; use Charge By Time for an explicit pre-window target |
-| High-value solar export | Solar surplus follows the battery's normal self-consumption mode | On supported Sigenergy systems, can hold charging at zero, export high-value solar directly, and replenish from a cheaper reachable interval later |
+| High-value solar export | Solar surplus follows the battery's normal self-consumption mode | On supported control paths, can hold charging at zero, export high-value solar directly, and replenish from a cheaper reachable interval later |
 | GloBird FOUR4FREE | Uses the account tariff's import prices to avoid grid purchases while preserving more future SOC | Uses the same import costs, with lower future-SOC weighting when profitable export opportunities also exist |
 | GloBird ZEROHERO | Works from the tariff's export-price schedule; low-value positive export rates can still invite small exports | More willing to spend battery energy in any positive export period, so set non-Super-Export periods to 0c if they should not trigger battery export |
 | Grid charging before exports | Charges only when the normal LP economics choose it | More likely to charge ahead of a known export window if grid charging is allowed |
@@ -317,7 +317,13 @@ Profit Max does not allow battery export into negative or zero-value export slot
 
 Profit Max does not override demand charge protection, grid charging disabled settings, inverter limits, SOC limits, or force-mode/manual actions.
 
-On supported Sigenergy systems, Profit Max can defer solar charging during a high feed-in-price interval and export that solar directly when a cheaper, reachable replenishment interval exists later in the 48-hour plan. This is built into Profit Max rather than exposed as another switch or target SOC. The initial control path requires a verified finite Sigenergy export limit and a confirmed zero-charge hold. Monitoring mode, unsupported systems, unknown limits, or failed verification all retain normal self-consumption. Provider charge blocks stay separate, and Charge By Time remains authoritative: replacement energy must be reachable before its deadline.
+On systems with a reversible, readable charge-only control, Profit Max can defer solar charging during a high feed-in-price interval and export that solar directly when a cheaper, reachable replenishment interval exists later in the 48-hour plan. This is built into Profit Max rather than exposed as another switch or target SOC.
+
+The supported control paths are Sigenergy Modbus, Sungrow SH Modbus (including dual-inverter systems), FoxESS Modbus/entity/cloud variants with authoritative charge-limit readback, SolaX Modbus entities, Fronius Reserva/GEN24 Block Charging, and Neovolt No Battery Charge. Availability is checked for the actual configured variant before planning and again before hardware control. A supported family therefore remains on normal control when a required entity, device, current normal value, export limit, or verification readback is unavailable.
+
+PowerSync persists the exact adapter version, every target, and each target's current normal value before changing hardware. It reports Solar Export only after every target verifies the charge block. Any preparation, write, verification, or restoration failure attempts normal restoration on every target and executes ordinary self-consumption. Incomplete cleanup remains persisted for retry and prevents another hold.
+
+Tesla, GoodWe, AlphaESS, ESY Sunhome, SAJ H2, SolarEdge, Anker Solix, Custom controllers, and unsupported variants remain on normal control because their current PowerSync control surfaces do not provide a proven reversible, observable charge-only primitive. Monitoring mode remains write-free after cleaning any older hold. Provider charge blocks stay separate, and Charge By Time remains authoritative: replacement energy must be reachable before its deadline.
 
 ### When to Use It
 
