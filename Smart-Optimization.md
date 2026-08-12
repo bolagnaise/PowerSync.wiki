@@ -29,6 +29,13 @@ It runs every 5 minutes, updating the plan as prices and solar forecasts change.
 | **SELF_CONSUMPTION** | Battery operates naturally | Solar hours, moderate prices |
 | **OFF_GRID** | Physically disconnect from grid (Tesla only) | Negative export prices — avoids paying to export |
 
+When import and export prices are equal, the optimizer may deliberately hold
+SOC earlier in the price window and grid-charge later in that same window.
+PowerSync keeps that planned hold as **IDLE** so mode projection does not invent
+an avoidable discharge-and-recharge cycle. A later solar-only charge does not
+trigger this rule, and configurations that disable idle still use
+**SELF_CONSUMPTION** as requested.
+
 ## Features
 
 | Feature | Description |
