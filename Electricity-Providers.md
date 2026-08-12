@@ -39,6 +39,8 @@ These settings do not replace provider pricing. They improve the load and solar 
 
 Dynamic pricing with 5-minute and 30-minute resolution. Current prices update every 5 minutes; forecasts are available at 30-minute resolution.
 
+If Amber supplies a complete import forecast but no usable feed-in channel, PowerSync uses a conservative 0 c/kWh export schedule so the import tariff can still sync to Tesla. It does not invent export value. Partial schedules that still have too many unresolved periods after normal gap filling continue to preserve the last good tariff instead of uploading incomplete prices.
+
 **Setup:**
 1. Get an API token from [app.amber.com.au/developers](https://app.amber.com.au/developers)
 2. Select **Amber Electric** during PowerSync setup
