@@ -486,6 +486,7 @@ The **hardware backup reserve** is a floor that supported battery hardware enfor
 - This value is written through `power_sync.set_backup_reserve` using the `percent` field
 - The optimizer's backup reserve is a separate, software-level floor used during schedule planning
 - If **Auto-apply optimizer reserve** is enabled, that software floor can change from forecast recommendations; the hardware reserve remains user controlled
+- On Tesla Powerwall, PowerSync may initially align a reserve above the current SOC down to the current whole-percent SOC so self-consumption does not trigger an unintended grid charge. That temporary safety target is held for the rest of the optimizer session instead of following a falling SOC downward; disabling and re-enabling the optimizer starts a fresh alignment.
 - Typically set the hardware reserve a few percent below the optimizer reserve as a safety margin
 - ESY Sunhome and SAJ H2/HS2 do not expose backup reserve writes, so this hardware floor is not available on those systems
 - Fronius Reserva exposes this when the upstream Fronius Modbus integration provides the Reserva minimum SOC entity
