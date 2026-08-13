@@ -16,8 +16,8 @@ All battery systems get these real-time power sensors:
 | Battery Power | `sensor.power_sync_battery_power` | kW | Charge (+) / discharge (-) |
 | Home Load | `sensor.power_sync_home_load` | kW | Home consumption |
 | Battery Level | `sensor.power_sync_battery_level` | % | State of charge |
-| Battery Max Charge Power | `sensor.power_sync_battery_max_charge_power` | kW | BMS or configured maximum charge power used by force modes and app sliders |
-| Battery Max Discharge Power | `sensor.power_sync_battery_max_discharge_power` | kW | BMS or configured maximum discharge power used by force modes and app sliders |
+| Battery Max Charge Power | `sensor.power_sync_battery_max_charge_power` | kW | BMS or configured maximum charge power used by force modes and app sliders; the FoxESS entity bridge uses a usable live pack-voltage entity when converting current limits to power |
+| Battery Max Discharge Power | `sensor.power_sync_battery_max_discharge_power` | kW | BMS or configured maximum discharge power used by force modes and app sliders; the FoxESS entity bridge uses a usable live pack-voltage entity when converting current limits to power |
 | Battery Mode | `sensor.power_sync_battery_mode` | — | Current PowerSync mode: normal, force charge, force discharge, hold SOC, or self-consumption |
 
 ---
@@ -70,7 +70,7 @@ Accumulated energy totals that reset at local midnight. Available for **all batt
 
 | Sensor | Entity ID | Unit | Description |
 |--------|-----------|------|-------------|
-| Daily Solar Energy | `sensor.power_sync_daily_solar_energy` | kWh | Solar generation today, including a separately configured Sungrow AC inverter |
+| Daily Solar Energy | `sensor.power_sync_daily_solar_energy` | kWh | Solar generation today, including a separately configured Sungrow AC inverter and positive FoxESS CT2 AC-coupled generation when exposed by the selected `foxess_modbus` entry |
 | Daily Grid Import | `sensor.power_sync_daily_grid_import` | kWh | Energy imported from grid today |
 | Daily Grid Export | `sensor.power_sync_daily_grid_export` | kWh | Energy exported to grid today |
 | Daily Battery Charge | `sensor.power_sync_daily_battery_charge` | kWh | Battery charge energy today |
@@ -155,7 +155,7 @@ FoxESS users get additional sensors from data PowerSync already reads from the i
 | PV1 Power | `sensor.power_sync_pv1_power` | kW | DC string 1 power |
 | PV2 Power | `sensor.power_sync_pv2_power` | kW | DC string 2 power |
 | PV3 Power | `sensor.power_sync_pv3_power` | kW | DC string 3 power on FoxESS H3-Pro / H3 Smart models that expose it |
-| CT2 Power | `sensor.power_sync_ct2_power` | kW | AC-coupled inverter power (e.g. Solis behind FoxESS) |
+| CT2 Power | `sensor.power_sync_ct2_power` | kW | AC-coupled inverter power (for example Enphase or Solis behind FoxESS), read from the selected `foxess_modbus` entry when using the entity bridge |
 | Inverter Work Mode | `sensor.power_sync_work_mode` | — | Self Use / Feed-in / Backup |
 | Minimum SOC | `sensor.power_sync_min_soc` | % | Backup reserve setting |
 | Daily Battery Charge | `sensor.power_sync_daily_battery_charge_foxess` | kWh | Today's charge energy |
