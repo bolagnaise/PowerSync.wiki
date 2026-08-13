@@ -1016,7 +1016,7 @@ SolarEdge support covers SolarEdge Home Battery telemetry, battery dispatch, and
 
 ### Features
 
-- **Battery telemetry bridge** - PowerSync maps SolarEdge HA entities into the standard `battery_level`, `battery_power`, `solar_power`, `grid_power`, and `load_power` fields used by sensors, usage stats, and the app live-flow view.
+- **Battery telemetry bridge** - PowerSync maps SolarEdge HA entities into the standard `battery_level`, `battery_power`, `solar_power`, `grid_power`, and `load_power` fields used by sensors, usage stats, and the app live-flow view. On a DC-coupled battery system it prefers complete PV-string telemetry, or reconstructs PV from inverter DC plus every discovered battery DC channel, so battery discharge is not reported as solar generation.
 - **Battery dispatch bridge** - PowerSync maps SolarEdge HA storage-control entities into force charge, force discharge, restore normal, backup reserve, Hold SOC, AEMO spike export, Saving Sessions, Smart Optimization, and mobile controls.
 - **Active-power curtailment** - PowerSync sets the SolarEdge active power limit to 0% during low-value or negative export periods and restores it to 100% when export recovers.
 - **Load-following conversion** - PowerSync uses the rated AC power setting to convert load-following requests into SolarEdge's 0-100% active power limit.
@@ -1030,12 +1030,15 @@ SolarEdge support covers SolarEdge Home Battery telemetry, battery dispatch, and
 3. Enable **SolarEdge export curtailment** if PowerSync should automatically limit export during uneconomic periods.
 4. Confirm that `sensor.power_sync_battery_level` and the PowerSync live-flow dashboard populate. If curtailment is enabled, confirm that `sensor.power_sync_inverter_status` reports SolarEdge status after setup.
 
+The configured inverter host and Modbus port are used for direct curtailment/control. Energy telemetry still comes from the SolarEdge entities in Home Assistant.
+
 ### Known Limitations
 
 - Some firmware versions or grid profiles reject third-party active-power writes. If setup fails, check SolarEdge Modbus TCP, power-control permissions, firmware support, and installer/grid profile settings.
 - PowerSync does not upload tariff schedules to SolarEdge hardware. Dispatch is live control through Home Assistant storage-control entities.
 - If the storage-control entities are missing, telemetry and curtailment can still work, but force charge/discharge, backup reserve, Hold SOC, and optimizer dispatch fail with a missing-entities error.
 - If both direct Modbus and entity fallback are unavailable, setup stops with a SolarEdge connection error.
+- On a battery system, incomplete battery DC telemetry—or incomplete inverter DC when PV-string telemetry is unavailable—is treated as not ready instead of falling back to inverter AC power, because inverter AC can include battery discharge.
 
 ---
 
