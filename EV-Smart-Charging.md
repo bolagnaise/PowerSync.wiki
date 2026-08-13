@@ -58,6 +58,10 @@ For BLE-style providers, the entity prefix must match the ESPHome or Teslemetry 
 
 With Solar Surplus enabled, PowerSync uses Tesla charging state and measured charging power to distinguish an active charge from a stopped session. When reliable telemetry reports stopped at 0 W, stale commanded current is removed from the surplus calculation and PowerSync can restart charging after the configured sustained-surplus delay. If either signal is unavailable, the previous commanded-load fallback remains in place rather than assuming the vehicle has stopped.
 
+For a Tesla Smart Schedule start, an accepted Home Assistant service call is not treated as proof that the vehicle began charging. PowerSync waits up to 90 seconds for fresh, vehicle-specific charging state plus measured current or power before it creates the managed session. A vehicle already proven to be charging, such as after a Home Assistant reload, is recovered into the managed session without another start request. If a new start is not physically confirmed, PowerSync sends a vehicle-scoped compensating stop request, records whether Home Assistant accepted that request, rebuilds the plan from current SOC, and retries with a bounded backoff; the failed attempt does not leave a timer or ownership lease behind.
+
+The configured maximum current is a ceiling, not an instruction to overwrite a lower limit reported by the currently attached charger or vehicle. For example, if Smart Schedule is configured for 32 A but the active Tesla charging path reports 15 A, planning and commands remain capped at 15 A and the mismatch is logged. Raise that limit in the charger or Tesla controls only after confirming the circuit and EVSE support the higher current.
+
 ### Zaptec
 
 PowerSync supports either a Zaptec charger entity from the Zaptec HA integration or direct Zaptec Cloud API mode. Standalone Zaptec Cloud mode can use the Zaptec installation ID for current limiting and does not require the HA integration to expose the charger switch.
