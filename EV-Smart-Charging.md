@@ -19,6 +19,12 @@ Both the battery and EV plans update every 5 minutes.
 | **Cheapest** | Charge during cheapest periods (grid or solar) |
 | **Meet Deadline** | Charge to meet departure time, using cheapest available windows |
 
+When more than one automatic charging mode is enabled for the same vehicle,
+PowerSync keeps a single physical owner for that charging session. A mode is
+shown as active only after its start command has successfully acquired that
+ownership; another mode's blocked start or stop decision does not replace the
+active owner or send a duplicate charger command.
+
 ## Supported EV Chargers
 
 > EV charger support is **experimental** and depends on the HA integration for your charger exposing the right entities and services.
