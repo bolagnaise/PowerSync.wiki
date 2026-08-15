@@ -29,8 +29,11 @@ remaining energy stays in the later deadline plan.
 During a free-grid Smart Schedule session, the home battery keeps priority and
 the EV uses only remaining site-import headroom. PowerSync follows measured
 battery charging rather than assuming the battery can always hold its configured
-maximum: as battery acceptance tapers, EV current can rise, and it falls again
-if battery demand or other site load returns. Tesla BLE and Teslemetry Bluetooth
+maximum. It learns a lower live acceptance rate from consistent samples with
+proven grid headroom at any SOC, keeps a safety margin, and relearns each charging
+session rather than carrying a stale curve forward. As battery acceptance tapers,
+EV current can rise; if battery demand or other site load returns, that demand is
+reserved immediately and EV current falls. Tesla BLE and Teslemetry Bluetooth
 sessions normally refresh this allocation every 10 seconds; cloud-only sessions
 normally refresh every 30 seconds. The active charger current limit remains a
 hard ceiling.
