@@ -14,10 +14,26 @@ Both the battery and EV plans update every 5 minutes.
 
 | Mode | Description |
 |------|-------------|
-| **Solar Only** | Only charge from excess solar production |
+| **Solar Only** | Charge from excess solar, plus active free-grid periods |
 | **Prefer Solar** | Prefer solar, use grid during cheap periods if needed |
 | **Cheapest** | Charge during cheapest periods (grid or solar) |
 | **Meet Deadline** | Charge to meet departure time, using cheapest available windows |
+
+An active free-grid period (0 c/kWh, allowing only tiny tariff rounding noise)
+is used by every enabled Smart Schedule mode, including Solar Only. Target SOC,
+vehicle location, plug state, demand-window policy, charger capability, and
+explicit grid-import constraints still apply. Meet Deadline also uses a partial
+free period immediately when it cannot supply the entire departure target; any
+remaining energy stays in the later deadline plan.
+
+During a free-grid Smart Schedule session, the home battery keeps priority and
+the EV uses only remaining site-import headroom. PowerSync follows measured
+battery charging rather than assuming the battery can always hold its configured
+maximum: as battery acceptance tapers, EV current can rise, and it falls again
+if battery demand or other site load returns. Tesla BLE and Teslemetry Bluetooth
+sessions normally refresh this allocation every 10 seconds; cloud-only sessions
+normally refresh every 30 seconds. The active charger current limit remains a
+hard ceiling.
 
 When more than one automatic charging mode is enabled for the same vehicle,
 PowerSync keeps a single physical owner for that charging session. A mode is
