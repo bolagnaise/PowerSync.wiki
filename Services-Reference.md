@@ -122,8 +122,13 @@ Tesla sites also expose number/select/switch/binary entities for backup reserve,
 
 The mobile app's Automations engine also exposes actions such as Enable Optimizer, Disable Optimizer, AEMO spike export, EV charging actions, and grid-status workflows. These are PowerSync automation actions, not separate Home Assistant Developer Tools services.
 
-The **Import kWh** trigger measures cumulative site grid import inside a required
-daily time window. It fires once when the configured kWh threshold is crossed,
-persists its window state across restarts, and resets for the next local tariff
-day. Use it with actions such as stopping EV charging or restoring normal
-battery operation for a capped electricity-plan allowance.
+The **Import kWh** and **Export kWh** triggers measure cumulative site grid
+energy in the selected direction inside a required daily time window. Each
+fires once when its configured kWh threshold is crossed, persists its window
+state across restarts, and resets for the next local window. Import uses only
+point-of-common-coupling import and Export uses only point-of-common-coupling
+export; unavailable counters fall back to bounded live grid-power integration
+instead of treating missing telemetry as zero. Use the existing IF conditions
+and actions to apply the measured threshold safely. Export kWh is exposed only
+when the Home Assistant backend advertises support; Cloud automations do not
+accept this trigger.
