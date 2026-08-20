@@ -171,13 +171,39 @@ In Home Assistant, the same connection settings are available under **Settings >
 | **Home Battery Minimum** | Don't discharge home battery below this for EV charging |
 | **Max Grid Price** | Maximum price (c/kWh) willing to pay for grid charging |
 
+The per-day overrides for these settings are part of the same policy. The
+optimizer uses the effective setting for each forecast slot, rather than only
+the global default.
+
 ## Optimizer Integration
 
 When EV integration is enabled, the optimizer automatically:
-1. Reads the planned EV charging windows
-2. Adds the expected EV power draw to the household load forecast
-3. Runs with the combined load (household + EV)
-4. Adjusts the battery schedule — for example, charges the battery earlier to avoid competing for grid import during EV charging windows
+1. Reads each vehicle's own Smart Schedule windows, charger limit, target energy, and departure deadline
+2. Co-optimizes EV power with household load, solar, the home battery, and the site import limit
+3. Keeps each vehicle's power and deadline separate when more than one EV is configured
+4. Attributes planned EV energy to grid, solar, or home-battery supply and shows that EV demand in the battery SoC and grid-flow forecast
+5. Adjusts the battery schedule — for example, charging the battery earlier instead of promising the same import headroom to both the battery and EV
+
+The battery model follows the effective Smart Schedule safety settings in each
+slot:
+
+- **Minimum battery to start** blocks a new EV session below the configured
+  home-battery SoC. An already-running session may continue. A solar session
+  can start below the threshold only when parallel charging is enabled and the
+  forecast has enough strict surplus for both the configured battery-charge
+  reserve and the EV minimum power.
+- **Consume battery** allows the EV plan to use home-battery energy only down
+  to its configured floor. With **Stop at battery floor** enabled, the EV stops
+  at that floor. With it disabled, the EV may continue from an allowed grid or
+  solar source without taking more battery energy.
+- **Preserve home battery** prevents the optimizer from allocating home-battery
+  discharge while that EV is charging.
+- **Limit grid import** prefers permitted solar and home-battery energy while
+  usable battery energy remains, then follows the runtime controller's grid
+  fallback once the battery can no longer discharge.
+- The current per-day priority, maximum grid price, demand-window policy,
+  vehicle availability, and charger minimum/maximum power remain hard planning
+  gates. An old window is not reused after one of those policies blocks it.
 
 The battery and EV plans update together every 5 minutes.
 
