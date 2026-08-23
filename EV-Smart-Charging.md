@@ -44,6 +44,15 @@ shown as active only after its start command has successfully acquired that
 ownership; another mode's blocked start or stop decision does not replace the
 active owner or send a duplicate charger command.
 
+For Tesla vehicles, charging that starts outside PowerSync (for example, from
+the Tesla app or the vehicle's own schedule) is recorded as externally owned
+for that vehicle. Smart Schedule, Price-Level, Scheduled Charging, and Solar
+Surplus then yield instead of stopping or changing that session. The external
+owner remains until the vehicle is unplugged; an explicit PowerSync Manual or
+Boost command can take control sooner. Recent PowerSync commands and fresh
+restart recovery state take priority over delayed Tesla telemetry, so
+PowerSync's own session is not misclassified as external.
+
 ## Supported EV Chargers
 
 > EV charger support is **experimental** and depends on the HA integration for your charger exposing the right entities and services.
