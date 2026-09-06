@@ -3,6 +3,7 @@
 - [Installation](Installation)
 - [Electricity Providers](Electricity-Providers)
 - [Battery System Setup](Battery-System-Setup)
+- [SolarEdge Control Recovery](SolarEdge-Control-Recovery)
 - [Smart Optimization](Smart-Optimization)
 - [EV Smart Charging](EV-Smart-Charging)
 - [Advanced Features](Advanced-Features)

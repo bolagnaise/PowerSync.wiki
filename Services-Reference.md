@@ -27,7 +27,15 @@ PowerSync services are battery-agnostic where possible. Brand-specific control i
 - Custom / external controller systems are planner-only. These services do not dispatch hardware for that battery system; use the optimizer sensors as inputs to your own controller or automations.
 - `power_w` is best-effort. ESY Sunhome is mode-only, and SAJ H2/HS2 uses a percentage of rated power through the upstream SAJ integration.
 - `hold_battery_soc` is strongest on Modbus systems with a standby/backup mode. Tesla and AlphaESS are best-effort; solar surplus can still move SOC.
-- Force charge/discharge state is persisted across Home Assistant restarts. If a timed force mode is still valid after restart, PowerSync restores the mode and its expiry timer; if it expired during downtime, PowerSync restores normal operation.
+- Force charge/discharge state is persisted across Home Assistant restarts. If a timed force mode is still valid after restart, PowerSync restores the mode and its expiry timer; if it expired during downtime, PowerSync restores normal operation. SolarEdge is an exception: startup does not replay persisted force commands or timers. Retained or uncertain controls require [supervised reconciliation](SolarEdge-Control-Recovery).
+
+## SolarEdge Control Recovery
+
+| Service | Description | Parameters |
+|---------|-------------|------------|
+| `power_sync.reconcile_solaredge_control` | Read fresh storage settings and clear the persistent control block only when a safe baseline is verified; sends no inverter writes | `entry_id` required; `acknowledge: true` required |
+
+Inspect the inverter under supervision before calling this service. A restart or a successful service request alone does not establish safe device settings. See [SolarEdge Control Recovery](SolarEdge-Control-Recovery) for the procedure and the limitation for uncertain active-power curtailment writes.
 
 ## Backup Reserve
 
