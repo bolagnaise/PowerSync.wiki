@@ -777,6 +777,10 @@ Execution is battery-system specific:
 
 When leaving `idle`, PowerSync restores the pre-idle reserve or work mode before applying the new action. This prevents a temporary hold value from becoming the user's permanent hardware reserve.
 
+**FoxESS (v2.12.1243+):** IDLE selects Backup mode, which prevents discharge into household load, without raising the inverter's minimum SOC. A failed or unavailable Backup command is retried instead of using a reserve change as a fallback. This applies to the direct Modbus, foxess_modbus entity, and FoxESS Cloud connections.
+
+If an older hold left minimum SOC elevated after a Home Assistant restart, update PowerSync and reset the inverter's minimum SOC to your intended value once. The update does not automatically lower an existing setting because it may have been set by you or another controller. A FoxCloud Mode Scheduler or third-party-control lock is separate: if the setting is blocked or returns again, check its control ownership and capture logs covering the recurrence.
+
 ### Optimizer Reserve vs Hardware Reserve
 
 The optimizer backup reserve is a software floor. It means the LP must not plan forced discharge/export below that SOC, and the executor must stop forced/max discharge once the battery reaches the floor.
