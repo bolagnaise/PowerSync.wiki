@@ -281,6 +281,31 @@ While recovering, `sensor.power_sync_load_forecast_today_remaining` exposes thes
 
 ## Profit Maximisation Mode (v2.12.1059+)
 
+### Minimum battery export price and solar export
+
+In **Settings > Devices & Services > PowerSync > Configure > Optimization**,
+set **Minimum battery export price** to the lowest feed-in price at which the
+optimizer may intentionally export stored battery energy. Enter c/kWh: `30`
+means 30c/kWh. A price equal to the floor is eligible; `0` disables the extra
+floor. Reserves, economic checks and site limits still apply.
+
+The battery can still supply household loads, and solar surplus can still
+export below this floor. For example, with a 30c battery floor, Profit Max can
+export solar at 9c now and resume charging from solar at 3c later when its
+supported charge-hold, export-limit and cheaper-replenishment checks pass.
+An insufficient forecast or a Charge By Time deadline can prevent that hold.
+Disable **Chip Mode** for this use case: its separate price suppression can
+still block lower-price Solar Export.
+
+The floor controls optimizer battery export, not user-owned manual force
+controls or external controllers, and is not a physical zero-export guarantee.
+`sensor.power_sync_optimization_status` exposes `battery_export_price_policy`
+with the configured floor, evaluated price, permission and reason. The separate
+`profit_max_solar_export` attributes explain solar eligibility and hold state.
+A passing price check alone does not mean a command was sent or accepted.
+
+### How Profit Max values stored energy
+
 By default, the LP optimizer is conservative with stored battery energy. It still exports when the tariff makes export worthwhile, but it also values the battery charge left at the end of the planning horizon. That end-of-horizon value is the optimizer's "insurance" against bad solar forecasts, higher-than-expected overnight prices, or home load arriving after the visible export window.
 
 **Profit Maximisation Mode** tells the LP to value near-term export revenue more than that future recharge insurance.
