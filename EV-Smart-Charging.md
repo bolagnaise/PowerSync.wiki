@@ -84,6 +84,13 @@ Tesla EV charging is separate from the Tesla Powerwall energy-site provider. Con
 
 For BLE-style providers, the entity prefix must match the ESPHome or Teslemetry Bluetooth entity names. For multiple vehicles, enter comma-separated prefixes.
 
+In combined setups, manual plug/location checks select usable entities for the same vehicle across Tesla Fleet and Teslemetry, including Home Assistant's numbered entity names such as `_2`. A second vehicle's BLE plug cache cannot authorize a start.
+
+A BLE bridge being online or discovering the car does not mean the vehicle has woken successfully. PowerSync requires fresh vehicle wake evidence before sending BLE start, current-limit or charge-limit commands. If wake-up fails, **Both** mode can use its configured fallback provider. Repeated wake attempts to that failed bridge are briefly delayed; another vehicle's bridge remains independent.
+
+After a BLE command is sent, PowerSync checks fresh vehicle readback. An uncertain response is not an immediate reason to repeat the write through another provider. An uncertain start uses the vehicle-specific physical charging check; if charging cannot be confirmed, PowerSync requests a stop for that same vehicle. Charging-state aliases are supported, and actual current or power is required for start confirmation. Weak BLE coverage can still require moving or repairing the bridge; a software update cannot repair the radio connection itself.
+
+
 With Solar Surplus enabled, PowerSync uses Tesla charging state and measured charging power to distinguish an active charge from a stopped session. When reliable telemetry reports stopped at 0 W, stale commanded current is removed from the surplus calculation and PowerSync can restart charging after the configured sustained-surplus delay. If either signal is unavailable, the previous commanded-load fallback remains in place rather than assuming the vehicle has stopped.
 
 For a Tesla Smart Schedule start, an accepted Home Assistant service call is not treated as proof that the vehicle began charging. PowerSync waits up to 90 seconds for fresh, vehicle-specific charging state plus measured current or power before it creates the managed session. A vehicle already proven to be charging, such as after a Home Assistant reload, is recovered into the managed session without another start request. If a new start is not physically confirmed, PowerSync sends a vehicle-scoped compensating stop request, records whether Home Assistant accepted that request, rebuilds the plan from current SOC, and retries with a bounded backoff; the failed attempt does not leave a timer or ownership lease behind.
