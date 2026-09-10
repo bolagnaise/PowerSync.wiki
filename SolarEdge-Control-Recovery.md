@@ -6,11 +6,21 @@ The control block survives Home Assistant restart. Startup does not replay persi
 
 The Battery Integration Details sensor exposes `control_health`, `control_mutation_active`, and `last_control_mutation`. A value of `reconciliation_required` means that further control requests remain blocked. This state does not say that battery power is zero or that the last command stopped.
 
+From v2.12.1272, an automatic curtailment or restore request rejected because its permission was disabled before the inverter call records `outcome: rejected` and `possibly_transmitted: false`. It leaves control ready and does not require reconciliation. This also covers permission changing while PowerSync saves its control journal. A failed or uncertain inverter call still blocks further control, and upgrading does not clear an existing reconciliation block.
+
 ## Supervised recovery
 
 Inspect the inverter and its upstream SolarEdge Modbus Multi connection. Establish safe storage settings using the inverter's supported controls under supervision. Keep automatic dispatch disabled during this inspection.
 
 Then call `power_sync.reconcile_solaredge_control` with the PowerSync configuration entry ID and `acknowledge: true`:
+
+To find that entry ID, open **Developer Tools → Template** and enter:
+
+```jinja
+{{ config_entry_id('sensor.power_sync_battery_integration_details') }}
+```
+
+Use your actual Battery Integration Details entity ID if it has been renamed or has a suffix. Copy the returned configuration entry ID into `entry_id` below.
 
 ```yaml
 action: power_sync.reconcile_solaredge_control
