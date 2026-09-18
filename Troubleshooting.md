@@ -21,6 +21,24 @@
 | Globird tariff schedule shows the wrong period/rate | Set the correct Globird/TOU tariff in the Tesla app, remove any stale PowerSync custom tariff fallback if present, then restart Home Assistant or reload PowerSync |
 | Globird exports outside the ZEROHERO/Super Export window | Set export/feed-in rates outside the Super Export window to 0c in the Tesla or PowerSync tariff, then reload PowerSync. Keep only the boosted Super Export window positive unless you deliberately want low-rate battery export |
 
+## Tesla BLE EV Charging
+
+Smart Schedule can own an active charging controller while the car is paused or
+waiting for sustained solar. Its internal `is_charging` flag alone does not prove
+that the car is drawing power. Compare the vehicle's charging state and measured
+current or power with the controller's reason and target amps.
+
+From v2.12.1314, BLE-only vehicles reporting fresh `Stopped` and `0 A` can recover
+an interrupted Smart Schedule session even if the bridge exposes no charging
+power sensor. Recovery still follows the selected window, available surplus,
+optimizer limits and normal start confirmation. A writable current limit or a
+stale reading does not establish physical charging or stopping.
+
+For a BLE start failure, retain the log through the physical confirmation and
+retry, not just the wake command. Capture about five minutes either side of the
+attempt, including charging state, measured current, target amps and the decision
+reason. A wake acknowledgement does not establish that charging started.
+
 ## FoxESS
 
 | Issue | Solution |
