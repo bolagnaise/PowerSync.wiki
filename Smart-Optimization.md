@@ -605,6 +605,11 @@ The optimization screen in the mobile app shows:
 | **48-Hour Chart** | Visual timeline of battery level and power |
 | **Upcoming Actions** | List of scheduled charge/discharge periods |
 
+OpenRouter explanations use the selected model's default sampling temperature so
+reasoning routes that do not support a temperature parameter remain eligible.
+Strict structured-output support is still required. Changing only the OpenRouter
+model preserves the saved API key; switching providers requires that provider's key.
+
 <p align="center">
   <img src="images/app-optimization.png" alt="Smart Optimization summary — current & next action" width="200"/>
   <img src="images/app-action-plan.png" alt="24-hour action plan" width="200"/>

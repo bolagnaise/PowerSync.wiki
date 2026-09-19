@@ -264,6 +264,13 @@ Tesla sites may also expose binary sensors for site capabilities and local-contr
 | DC Solar Curtailment | `sensor.power_sync_solar_curtailment` | Current DC curtailment state and reason |
 | Inverter Status | `sensor.power_sync_inverter_status` | AC-coupled inverter curtailment state and last action |
 
+DC Solar `Active` can mean that a curtailment command was acknowledged. The
+dashboard shows **Command acknowledged; export unverified** unless the sensor
+also reports `effect_confirmed: true`. A confirmed label means fresh export is
+below the supported confirmation threshold (250 W), not necessarily exactly zero.
+Generic command-only routes, including Sungrow, explicitly report
+`effect_confirmed: false`; the label does not prove that the inverter stopped exporting.
+
 ---
 
 ## Optimizer Sensors
