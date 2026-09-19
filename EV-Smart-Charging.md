@@ -44,6 +44,15 @@ shown as active only after its start command has successfully acquired that
 ownership; another mode's blocked start or stop decision does not replace the
 active owner or send a duplicate charger command.
 
+Scheduled Charging reconciles each eligible Tesla separately, including cars
+already charging under Solar Surplus. It can take over Solar Surplus through
+the existing ownership policy, but preserves Manual, external and Smart
+Schedule ownership. A rejected start remains eligible for a later retry;
+partial success is reported per vehicle. When the window ends or Scheduled
+Charging is disabled, cleanup targets its own sessions even if Price-Level
+charging continues on another car. An active mode describes accepted control,
+not independent proof that the vehicle is drawing power.
+
 For Tesla vehicles, charging that starts outside PowerSync (for example, from
 the Tesla app or the vehicle's own schedule) is recorded as externally owned
 for that vehicle. Smart Schedule, Price-Level, Scheduled Charging, and Solar
@@ -92,6 +101,15 @@ After a BLE command is sent, PowerSync checks fresh vehicle readback. An uncerta
 
 
 With Solar Surplus enabled, PowerSync uses Tesla charging state and measured charging power to distinguish an active charge from a stopped session. When reliable telemetry reports stopped at 0 W, stale commanded current is removed from the surplus calculation and PowerSync can restart charging after the configured sustained-surplus delay. If either signal is unavailable, the previous commanded-load fallback remains in place rather than assuming the vehicle has stopped.
+
+After Solar Surplus requests a stop, the loadpoint shows a pending, unsuccessful
+or unconfirmed stop instead of an expired stop-delay countdown. The requested
+target is zero while the previous commanded current and measured current remain
+separate. An unsuccessful result does not establish whether a backend sent the
+command. Stop warnings clear after a successful result, renewed surplus, or a
+newer same-vehicle stopped observation with fresh zero power; that independent
+observation does not establish that PowerSync caused the stop. BLE stops still
+require the existing wake and fresh vehicle-readback checks.
 
 For a Tesla Smart Schedule start, an accepted Home Assistant service call is not treated as proof that the vehicle began charging. PowerSync waits up to 90 seconds for fresh, vehicle-specific charging state plus measured current or power before it creates the managed session. A vehicle already proven to be charging, such as after a Home Assistant reload, is recovered into the managed session without another start request. If a new start is not physically confirmed, PowerSync sends a vehicle-scoped compensating stop request, records whether Home Assistant accepted that request, rebuilds the plan from current SOC, and retries with a bounded backoff; the failed attempt does not leave a timer or ownership lease behind.
 
