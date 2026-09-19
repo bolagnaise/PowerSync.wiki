@@ -47,6 +47,10 @@ Supported reserve writes: Tesla Powerwall, Sigenergy, Sungrow, FoxESS, GoodWe, S
 
 Tesla currently rejects reserve values from 81-99%; PowerSync clamps those requests to 100%.
 
+From v2.12.1320, Tesla backup reserve changes, including optimizer and restore requests, use the Tesla cloud API and require a separate matching reserve readback. Local pairing does not provide offline reserve control. If cloud access or confirmation fails, PowerSync reports the reserve change as unconfirmed and retains its existing restore/retry safeguards. Other local telemetry and controls remain available.
+
+PowerSync no longer guesses the user-facing reserve from local gateway configuration or treats a pending local write as a measured reserve. The Backup Reserve entity uses the cloud value, with its existing saved-value fallback when cloud data is unavailable; local raw reserve remains diagnostic data. Previously saved user preferences are not automatically rewritten. Confirm your intended reserve after updating if you previously saw unexpected settings.
+
 ## Tesla Powerwall Settings
 
 | Service | Description | Parameters |
