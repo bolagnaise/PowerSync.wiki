@@ -33,7 +33,7 @@ PowerSync services are battery-agnostic where possible. Brand-specific control i
 
 | Service | Description | Parameters |
 |---------|-------------|------------|
-| `power_sync.reconcile_solaredge_control` | Read fresh storage settings and clear the persistent control block only when a safe baseline is verified; sends no inverter writes | `entry_id` required; `acknowledge: true` required |
+| `power_sync.reconcile_solaredge_control` | Read fresh storage settings and clear the persistent control block only when a safe baseline is verified; writes only to restore the baseline of a dispatch PowerSync itself completed | `entry_id` required; `acknowledge: true` required |
 
 Inspect the inverter under supervision before calling this service. A restart or a successful service request alone does not establish safe device settings. See [SolarEdge Control Recovery](SolarEdge-Control-Recovery) for the procedure and the limitation for uncertain active-power curtailment writes.
 
