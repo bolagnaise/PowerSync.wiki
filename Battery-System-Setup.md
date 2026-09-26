@@ -347,7 +347,7 @@ Leave this field blank — Sigenergy no longer requires a Device ID for authenti
 4. Find the `token` POST request > **Payload** tab > look for **userDeviceId** (13 digits)
 
 **Getting Station ID:**
-- Ask SigenAI in the app: "Tell me my StationID"
+- Ask SigenAI in the Sigenergy app: "Tell me my SN code"
 - Or find it in the browser dev tools network requests
 
 ### Force Charge/Discharge (v2.5.0+)
