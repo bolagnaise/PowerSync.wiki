@@ -67,6 +67,8 @@ PowerSync no longer guesses the user-facing reserve from local gateway configura
 
 Before starting Tesla force charge or force discharge, PowerSync records the current Grid Charging setting so normal operation can restore it exactly. If neither paired local control nor Tesla's cloud response exposes that setting and PowerSync has no remembered preference, the force command is rejected before any Powerwall setting changes. Set the **Grid Charging** control in PowerSync once, then retry; the confirmed preference is remembered for later force sessions.
 
+From v2.12.1338, Tesla setup and **Settings → Tesla API connection** include temporary **Force-discharge buy price** and **Force-discharge sell price** fields. They are prefilled at $0.55/kWh and $25.00/kWh. The sell price must exceed the buy price. These values are Tesla control signals during the force-discharge window, not your retail import or feed-in tariff; PowerSync restores the saved tariff afterward. Changing the fields affects the next force-discharge session. Tesla may still choose not to export, so confirm the uploaded tariff and live battery/grid power before concluding that discharge occurred.
+
 ## Tesla Powerwall Local Control
 
 | Service | Description | Parameters |
