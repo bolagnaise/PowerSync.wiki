@@ -503,7 +503,7 @@ When it is off, the optimizer may plan `idle` slots when it wants to hold batter
 
 Use this when you want home load to keep using the battery between charging and export windows instead of allowing the optimizer to hold SOC in `idle`. This can pair with Profit Max and Auto-apply optimizer reserve: Profit Max can still lower the planning reserve for profitable Flow Power export windows, while Disable idle prevents the hold action itself from being used.
 
-An explicit Charge By Time target is the exception: PowerSync may retain a short `idle` hold when using the battery would make that SOC deadline unreachable. On GoodWe systems, this retained hold uses EMS `conserve` without changing the inverter's persistent DOD / backup reserve, then restores Auto / General operation when the hold ends.
+An explicit Charge By Time target is the exception: PowerSync may retain a short `idle` hold when using the battery would make that SOC deadline unreachable, including when the battery starts near or above the target and later load would spend the reserved SOC. On GoodWe systems, this retained hold uses EMS `conserve` without changing the inverter's persistent DOD / backup reserve, then restores Auto / General operation when the hold ends.
 
 ### How to Enable
 
