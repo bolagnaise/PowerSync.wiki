@@ -76,6 +76,10 @@ These settings are available during setup and later under **Settings > Devices &
 
 **Maximum grid import** is a site-level cap for total grid import, not a battery charge limit. When set, the optimizer keeps planned grid import at or below this value after accounting for forecast home load and solar generation. The battery's own maximum charge power remains separate, so available solar can still let the battery charge faster than the grid-only headroom would allow.
 
+Smart Schedule also passes this configured limit to the live EV controller. The controller uses the lowest available positive ceiling from the EV session, optimizer, Tesla site and Home Power settings; an explicit session limit can reduce the ceiling but cannot raise it. The first Smart Schedule charging command checks live site headroom for every charger type and waits when telemetry is unavailable or the available power is below the charger's minimum current.
+
+Deadline charging remains dynamically adjustable within the site import ceiling. Deadline sessions skip discretionary battery-charge reservation during initial and periodic control, including shared Tesla sessions, while preserving the vehicle's maximum-current setting. Whole-site power balancing uses site power telemetry. Optional per-phase current protection additionally requires fresh mains-current sensors in amps; a grid-power sensor in kW is not a phase-current sensor.
+
 Monitoring mode is a control boundary, not a data boundary. It is useful for observing plans or debugging setup because PowerSync still refreshes tariffs and sensors, but it suppresses battery and inverter writes.
 
 Custom / external controller systems always use this boundary. The selected telemetry entities still feed optimizer state, daily cost tracking, solar/load planning, and forecast sensors, but PowerSync never attempts hardware dispatch for that battery system.
