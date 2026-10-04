@@ -133,6 +133,8 @@ Use Generic Charger for any charger that exposes simple Home Assistant entities.
 
 The fallback SOC sensor is useful when one integration exposes charger state and another exposes the car battery level. PowerSync only uses it as a fallback, so a healthy primary SOC sensor remains authoritative.
 
+Generic managed starts, including Price-Level charging, allow up to 60 seconds after the control service returns for fresh charging-status or positive measured-power feedback. This accommodates cloud chargers whose entities update slowly. An accepted start or an on switch alone does not create a managed session, start notification, or home-battery preserve request. If confirmation never arrives, PowerSync attempts a compensating stop and leaves the start unmanaged; cancellation during confirmation also attempts that stop. Explicitly disconnected vehicles remain blocked before starting.
+
 ### Forecast-only EV load
 
 If PowerSync cannot or should not control your charger, use **Configure > Optimization > Planned EV load forecast sensor** instead of setting up a controllable EV charger. This is intended for dumb EVSEs, read-only charger integrations, Node-RED flows, templates, MQTT sensors, or any other Home Assistant sensor that can publish expected EV demand.
