@@ -185,6 +185,12 @@ Third-party paid proxy. Use this if you prefer a managed service or already have
 3. Copy your API key
 4. Choose **Teslemetry** in the PowerSync setup and paste your API key
 
+### Negative prices in Tesla tariff sync
+
+When TOU Sync is enabled, PowerSync sends signed import and export rates to Tesla. This includes negative retail rates from Amber, AEMO wholesale, and Flow Power after the selected plan's charges and adjustments. PowerSync Cloud's Tesla TOU Sync uses the same signed rates. The PowerSync price sensors and cost tracking also show the signed rates instead of replacing them with zero.
+
+Tesla accepted and returned negative buy and sell rates in a short test on a configured Powerwall, then the original rate plan was restored. Whether the Powerwall charges or exports in a particular negative-price period still depends on its operational mode, site permissions, backup reserve, and Tesla's own forecast and control decisions. Use Savings (Time-Based Control) if you want Tesla's optimiser to act on the synced tariff, and check the Tesla app and PowerSync tariff sensor after a price update.
+
 ### Powerwall Local Control Pairing
 
 Pairing is separate from the Tesla provider choice above. The provider gives PowerSync access to your Tesla energy site; pairing registers a PowerSync RSA key with Tesla so Home Assistant can send signed Powerwall gateway commands and read the richer BMS data used for local control and per-pack battery health.
