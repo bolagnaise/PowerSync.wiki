@@ -7,6 +7,7 @@
 | No sensors appearing | Check that the integration is enabled in Settings > Devices & Services |
 | Invalid API token | Verify tokens at Amber and Tesla provider (PowerSync/Teslemetry/Fleet) |
 | TOU sync failing | Check Home Assistant logs for detailed error messages |
+| GloBird account or billing sensors are unavailable after portal login | PowerSync retries a failed initial portal refresh and adds the account sensors when the portal recovers. If they remain unavailable, capture the GloBird refresh error with debug logging and confirm the portal credentials are valid |
 
 ## Tesla Powerwall
 
