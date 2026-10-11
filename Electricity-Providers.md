@@ -66,6 +66,26 @@ Amber provides three price forecasts for each interval. PowerSync uses these to 
 
 Configure in: **Settings > Electricity Provider > Amber > Amber Forecast Type**
 
+### Amber Spike Protection
+
+Enable **Spike Protection** under **Settings > Electricity Provider > Amber** in PowerSync Mobile, or **Enable spike protection** in Home Assistant's **PowerSync > Configure > Amber Electric options**.
+
+With Smart Optimization enabled, this blocks automatic grid battery charging in intervals Amber marks **spike** or **potential**. Starting with **v2.12.1376**, PowerSync keeps the selected real import prices for charts, charge-price limits and Cost Neutral accounting, and uses a separate charging restriction. A newly flagged live interval also stops an optimizer-owned Force Charge, including a cached action. Solar charging remains available. A Charge By Time target still respects this restriction; it may become unreachable if no permitted charging opportunity remains.
+
+Spike Protection does not guarantee zero household imports: the home may still need grid power when the battery is at reserve or cannot cover the load. It does not take over a user-started **Force Charge**, guarantee export, or make a forecast spike certain.
+
+Native tariff sync uses a price override to discourage the battery's own charging decisions. Tesla raises buy prices above the highest scheduled sell price. Sigenergy raises buy prices above 100 c/kWh toward an override above the highest scheduled sell price and never lowers an already higher buy price. These native tariff adjustments are separate from Smart Optimization's direct control.
+
+Earlier releases could lower spike prices to 50 c/kWh in the optimizer and Sigenergy tariff sync. That could make expensive charging look cheaper, distort the optimizer chart/accounting, and undermine protection. Update through HACS and restart Home Assistant before evaluating the corrected behaviour.
+
+### Amber Forecast Confidence Alert
+
+**Enable Amber forecast confidence alert** compares Amber's **Predicted** and **High** import forecasts. The default average-difference threshold is **10 c/kWh**. An alert such as “forecasts differ by avg 14c/kWh” reports disagreement between estimates; it does not mean a spike will happen or that PowerSync charged the battery.
+
+The alert does not change your forecast mode or charging permissions. **High** assumes higher prices and can encourage holding energy for later, so changing to High is an intentional planning choice, not a general way to stop imports. Leave **Predicted** selected when that matches your preference, and use Spike Protection or Smart Optimization's **Maximum grid-charge price** to restrict automatic battery charging.
+
+For overnight battery holds, see [Disable Idle](Smart-Optimization#disable-idle) and [Confidence Decay](Smart-Optimization#confidence-decay-dynamic-pricing-only).
+
 ### Amber Usage Tracking
 
 PowerSync can also track actual metered Amber usage costs when usage tracking is enabled. This creates sensors for yesterday's billed cost, yesterday's estimated battery savings, month-to-date billed cost, and month-to-date battery savings. These values come from Amber usage data rather than the live price forecast, so they are useful for reconciling the daily cost estimate against your bill.

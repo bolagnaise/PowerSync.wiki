@@ -163,16 +163,16 @@ When using dynamic pricing (Amber, Localvolts, AEMO, Octopus Agile/Flux, Flow Po
 
 Without adjustment, the optimizer might charge overnight at 20c for a "spike" 18 hours away that never materialises, when cheaper midday solar charging is available in between.
 
-**Confidence decay** pulls far-future above-average prices toward the average as they get further from now:
+**Confidence decay** pulls far-future above-median prices toward the median as they get further from now:
 
 | Parameter | Value | Description |
 |-----------|-------|-------------|
-| **Horizon** | 6 hours | Prices within 6h are trusted completely (no decay) |
+| **Horizon** | 6 hours; 12 hours with Profit Max | Prices within the horizon are unchanged; above-median prices beyond it are discounted |
 | **Decay rate** | 0.15 | How quickly speculative prices are discounted beyond the horizon |
 
 ### Example
 
-With an average of 21c/kWh and a raw forecast price of 30c/kWh:
+With a median of 21c/kWh and a raw forecast price of 30c/kWh:
 
 | Hours ahead | Decayed price |
 |-------------|---------------|
@@ -183,9 +183,9 @@ With an average of 21c/kWh and a raw forecast price of 30c/kWh:
 
 ### Asymmetric Decay
 
-The decay is **asymmetric** — only above-average prices are decayed. Below-average (cheap) prices are preserved because cheap periods are structurally reliable: midday solar dumps and off-peak overnight rates are predictable, not speculative.
+The decay is **asymmetric** — only above-median prices are decayed. Below-median (cheap) prices are preserved because cheap periods are structurally reliable: midday solar dumps and off-peak overnight rates are predictable, not speculative.
 
-This ensures the optimizer can see that midday at 15c is genuinely cheaper than overnight at 18c, and won't pre-charge overnight for a dubious far-future spike when cheaper daytime charging is available.
+This keeps midday at 15c cheaper than overnight at 18c in the price model. It discounts distant spikes rather than removing them: a very large forecast can still influence charging and holds. Solar availability, forecast load, reserve constraints and Charge By Time also affect the result. The table above uses the normal 6-hour horizon; Profit Max starts decay after 12 hours.
 
 > **Note:** Confidence decay is not applied to static TOU providers (GloBird, custom tariffs) where prices are known and fixed.
 
@@ -383,7 +383,7 @@ With Profit Max **off**, the LP may decide that keeping SOC for later self-consu
 
 With Profit Max **on**, PowerSync makes the contractual Happy Hour export window available and is more willing to spend stored energy there. It does not force a pre-window fill or a hidden target SOC. Enable Charge By Time if the battery must reach a selected SOC before the window.
 
-Flow Power users can also enable **Disable idle mode** in **Settings > Devices & Services > PowerSync > Configure > Optimization**. This is a configuration-only option, not a Home Assistant switch. When enabled, Smart Optimization replaces planned `idle` hold actions with `self_consumption`, so the home load can keep using the battery instead of the optimizer holding SOC for later.
+Users of any provider can enable **Disable idle mode** in **Settings > Devices & Services > PowerSync > Configure > Optimization**. This is a configuration-only option, not a Home Assistant switch. When enabled, Smart Optimization replaces planned `idle` hold actions with `self_consumption`, so the home load can keep using the battery instead of the optimizer holding SOC for later.
 
 ### Example: GloBird ZEROHERO
 
@@ -499,21 +499,13 @@ switch.power_sync_optimization_spread_import
 
 ---
 
-## Flow Power Disable Idle
+## Disable Idle
 
-**Disable idle mode** is an optional Smart Optimization configuration field shown only for Flow Power users.
+**Disable idle mode** is available for every electricity provider, including Amber. Enable it under **Settings > Devices & Services > PowerSync > Configure > Optimization > Dispatch behaviour**, or in PowerSync Mobile's **Smart Optimization settings > Dispatch behaviour**. It is a configuration setting rather than a Home Assistant switch.
 
-When it is off, the optimizer may plan `idle` slots when it wants to hold battery SOC for a later opportunity, such as Happy Hour export. When it is on, PowerSync post-processes the optimizer plan and converts `idle` slots to `self_consumption` before the schedule is shown or executed.
+When it is off, the optimizer can plan `idle` to preserve SOC for a later opportunity while the home imports from the grid. With it on, PowerSync replaces every planned `idle` action with `self_consumption` before displaying or executing the schedule, so the battery can serve the house subject to its hardware reserve.
 
-Use this when you want home load to keep using the battery between charging and export windows instead of allowing the optimizer to hold SOC in `idle`. This can pair with Profit Max and Auto-apply optimizer reserve: Profit Max can still lower the planning reserve for profitable Flow Power export windows, while Disable idle prevents the hold action itself from being used.
-
-An explicit Charge By Time target is the exception: PowerSync may retain a short `idle` hold when using the battery would make that SOC deadline unreachable, including when the battery starts near or above the target and later load would spend the reserved SOC. On GoodWe systems, this retained hold uses EMS `conserve` without changing the inverter's persistent DOD / backup reserve, then restores Auto / General operation when the hold ends.
-
-### How to Enable
-
-For existing Flow Power installations, go to **Settings > Devices & Services > PowerSync > Configure > Optimization** and enable **Disable idle mode**.
-
-This option is intentionally not exposed as a Home Assistant switch entity. It is only available in configuration, and it only applies while the active electricity provider is Flow Power.
+This takes precedence over Charge By Time holds. Spending stored energy on household load can make a later SOC target unreachable, and the plan must account for that consumption. It does not disable planned grid charging or guarantee no imports; use **Allow grid charging**, **Maximum grid-charge price**, or [Amber Spike Protection](Electricity-Providers#amber-spike-protection) for those charging restrictions.
 
 ---
 
@@ -801,11 +793,13 @@ The LP solves power flows, not Home Assistant service calls. After solving, Powe
 | `self_consumption` | Natural battery operation: solar charging, battery serving home load, or no forced action needed. |
 | `off_grid` | A Tesla-only post-LP curtailment overlay physically disconnects the site from grid during eligible low-value export periods. |
 
-The action threshold is 100 W, which avoids rapid action changes from tiny solver values.
+The action threshold is 100 W, which avoids rapid action changes from tiny solver values. A short export window near this threshold may earn less than one cent, so its displayed estimate can round to $0.00. That is a small planned export, not evidence that a command ran. **Minimum export price** can exclude low-price battery exports, but it is a price threshold rather than a minimum dollar return per window. Forecast updates can change or remove future windows.
+
+A forecast showing export value above import cost can support charging now and exporting later when enabled and feasible. PowerSync does not schedule simultaneous grid import and export as a pass-through profit strategy; its battery, site-flow, efficiency and ownership constraints still apply.
 
 `idle` is deliberately different from `self_consumption`. In `idle`, PowerSync is trying to hold SOC for later, so it may use a hold mode or a temporary reserve change. In `self_consumption`, the battery should behave naturally and serve the house, subject to the hardware reserve.
 
-For Flow Power users with **Disable idle mode** enabled, PowerSync converts planned `idle` actions to `self_consumption` after the LP solve, before the schedule is displayed or executed.
+With **Disable idle mode** enabled for any provider, PowerSync converts planned `idle` actions to `self_consumption` after the LP solve, before the schedule is displayed or executed.
 
 ### Execution Layer
 
