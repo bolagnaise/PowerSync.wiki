@@ -99,6 +99,7 @@ PowerSync does not use GoodWe Off-grid mode as an automatic curtailment fallback
 | Force charge/discharge fails with missing control entities | Confirm Home Assistant exposes writable SolarEdge storage-control entities for control mode, command mode, charge power limit, and discharge power limit. Telemetry can work without these entities, but dispatch cannot |
 | Backup reserve or Hold SOC fails | Confirm the SolarEdge integration exposes a writable backup reserve or minimum SOC number. Without it, Hold SOC falls back to best-effort command idle only when the dispatch controls are present |
 | Curtailment triggers but export continues | Some SolarEdge firmware/grid profiles reject power-control writes. Check Home Assistant logs for write failures and confirm installer permissions |
+| Curtailment error says `run_external_mutation() got an unexpected keyword argument 'determinate'` | Fixed in PowerSync v2.12.1374. This is a PowerSync coordinator interface error before the inverter write. Update through HACS, reload PowerSync, and verify curtailment and restoration with logs, inverter state, and grid power |
 
 ## Neovolt / Bytewatt
 
