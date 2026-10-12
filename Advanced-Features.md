@@ -23,6 +23,14 @@ Works with any battery system that supports force charge/discharge:
 
 **Monitoring Frequency:** Checks AEMO prices every 1 minute.
 
+### Turning spike detection off
+
+From **v2.12.1380**, saving **Spike Detection → off** blocks new AEMO spike discharge commands immediately. Saving the enable switch, NEM region, or spike threshold also reloads PowerSync automatically so the running handler uses the saved settings. In the mobile app, tap **Save Changes** after editing the switch.
+
+If PowerSync already started a spike event, disabling the feature restores the tariff and operation mode it saved before that event. Tesla recovery also runs after a restart when spike detection is off. Failed restoration stays pending and is retried; PowerSync does not return Tesla to autonomous mode while its spike tariff still needs restoration. If the saved tariff is missing or invalid, check the warning log and restore the correct tariff in the Tesla app.
+
+Monitoring Mode blocks new hardware commands and preserves pending recovery until control is permitted again. AEMO spike detection is separate from Amber Spike Protection and Price Spike Alerts. Turning it off does not stop ordinary Tesla tariff behaviour, Smart Optimization, or a user-started discharge.
+
 ---
 
 ## Solar Curtailment
