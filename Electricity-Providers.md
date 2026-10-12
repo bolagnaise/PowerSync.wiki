@@ -80,6 +80,8 @@ Earlier releases could lower spike prices to 50 c/kWh in the optimizer and Sigen
 
 ### Amber Forecast Confidence Alert
 
+**Amber Forecast Confidence** is a separate, opt-in Smart Optimization setting that reduces reliance on future export spikes. Enable it in **Battery & Forecast Inputs** on a supporting HA integration or mobile client. It changes planning valuation, keeps displayed and settlement rates intact, and may miss a later peak. See [Amber Forecast Confidence](Amber-Forecast-Confidence) for fallback behaviour and mode interactions.
+
 **Enable Amber forecast confidence alert** compares Amber's **Predicted** and **High** import forecasts. The default average-difference threshold is **10 c/kWh**. An alert such as “forecasts differ by avg 14c/kWh” reports disagreement between estimates; it does not mean a spike will happen or that PowerSync charged the battery.
 
 The alert does not change your forecast mode or charging permissions. **High** assumes higher prices and can encourage holding energy for later, so changing to High is an intentional planning choice, not a general way to stop imports. Leave **Predicted** selected when that matches your preference, and use Spike Protection or Smart Optimization's **Maximum grid-charge price** to restrict automatic battery charging.

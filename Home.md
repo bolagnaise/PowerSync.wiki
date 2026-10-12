@@ -36,6 +36,7 @@ See [Battery System Setup](Battery-System-Setup) for connection guides and capab
 ## Features
 
 - [Smart Optimization](Smart-Optimization)
+- [Amber Forecast Confidence](Amber-Forecast-Confidence)
 - [EV Smart Charging](EV-Smart-Charging)
 - [Advanced Features](Advanced-Features)
 - [AC-Coupled Inverter Curtailment](AC-Inverter-Curtailment)
