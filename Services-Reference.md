@@ -22,6 +22,7 @@ PowerSync services are battery-agnostic where possible. Brand-specific control i
 **Coverage notes:**
 
 - Force charge/discharge routes through Tesla, Sigenergy, Sungrow, FoxESS, GoodWe, AlphaESS, Solax Hybrid, ESY Sunhome, SAJ H2/HS2, Fronius Reserva, SolarEdge, and Anker Solix where the configured hardware exposes the required controls.
+- Sigenergy manual Force Discharge and optimizer export use PV-first discharge whenever live DC or third-party AC solar is present, even when solar is below the grid-export ceiling. ESS-first is selected only when live solar is known to be zero. The configured grid-export ceiling and ESS discharge limits still apply; PV-first prioritizes solar but does not guarantee a particular battery discharge rate.
 - Neovolt / Bytewatt is also supported when the upstream Neovolt integration exposes dispatch mode, power, duration, charge target, and discharge cutoff entities.
 - Anker Solix direct X1 Modbus and the official local HA bridge support dispatch when third-party control/write entities are available. The unofficial Anker cloud bridge can be telemetry-only when owner-account or writable preset entities are missing.
 - Custom / external controller systems are planner-only. These services do not dispatch hardware for that battery system; use the optimizer sensors as inputs to your own controller or automations.
