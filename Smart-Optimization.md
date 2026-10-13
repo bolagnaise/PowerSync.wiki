@@ -42,6 +42,20 @@ an avoidable discharge-and-recharge cycle. A later solar-only charge does not
 trigger this rule, and configurations that disable idle still use
 **SELF_CONSUMPTION** as requested.
 
+### Charge By Time fallback plans
+
+When PowerSync uses a fallback plan, Charge By Time includes unused forecast
+solar that the battery can absorb after serving the house. This allows
+household self-consumption before the deadline when later solar can still
+reach the selected battery level on time. The extra solar charging is included
+in the planned battery power, battery level, and grid flows.
+
+Holds remain necessary when solar availability, charge-rate limits, charging
+restrictions, or manual controls prevent enough recharging. Forecast changes
+can change the plan; current inverter readings establish actual charging.
+Warnings about an earlier unsuccessful calculation can still appear when
+PowerSync produces a fallback plan.
+
 ## Features
 
 | Feature | Description |
