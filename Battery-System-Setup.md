@@ -431,6 +431,31 @@ Full support for GoodWe hybrid inverters. Local connection only — no cloud API
 
 > **Note:** If setup reports "no battery support", your inverter is a grid-only model (DT/MS/XS series) which does not have battery control capabilities.
 
+### Whole-site solar for AC-coupled arrays
+
+If the property has solar on both the GoodWe hybrid and a separate AC-coupled
+array, select **Whole-site solar power sensor (all PV)** on **Battery connection
+method & sensors** during setup. Choose a sensor reporting the total instantaneous
+production of all arrays, including the GoodWe PV strings. The sensor can use W,
+kW or MW. Leave the field empty when all solar is connected to the GoodWe.
+
+Existing installations can select, replace or clear the sensor through the
+**Battery connection method & sensors** options form or the direct GoodWe
+connection options. Saving reloads the integration and applies the selection to
+both direct and Home Assistant entity telemetry.
+
+PowerSync uses the whole-site reading, with the inverter's own PV as a lower
+bound, and calculates household load from solar, grid and battery power. This
+also handles negative inverter house-consumption readings that can occur with
+AC-coupled generation. Corrected readings feed solar nowcasting, forecast
+learning and daily energy accumulation.
+
+If the selected sensor is missing, unavailable, non-numeric, non-finite or
+negative, the displayed readings remain inverter-only. PowerSync marks the solar
+sample invalid, skips solar nowcasting and forecast learning for that sample,
+and skips its daily energy accumulation. Clearing the optional field restores
+the normal inverter-only telemetry.
+
 ### Modbus TCP Gateway Setup
 
 If your GoodWe inverter is connected via a Modbus TCP gateway (rather than a direct WiFi/LAN dongle), force charge and force discharge require an extra configuration step. GoodWe's operation mode registers only accept writes over the proprietary UDP protocol on port 8899 — TCP writes are silently ignored.
