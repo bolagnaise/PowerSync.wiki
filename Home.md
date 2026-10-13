@@ -9,6 +9,7 @@ Welcome to the PowerSync wiki. This is the detailed reference for setting up and
 ## Getting Started
 
 - [Installation](Installation)
+- [HA optimiser access and subscriptions](HA-Optimiser-Access)
 - [Electricity Providers](Electricity-Providers)
 - [Battery System Setup](Battery-System-Setup)
 

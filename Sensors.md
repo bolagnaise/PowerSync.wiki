@@ -316,3 +316,7 @@ Created when PowerSync's built-in Solcast client is enabled. When the Solcast, O
 | Solar Forecast Today | `sensor.power_sync_solcast_today_forecast` | kWh | Forecast production for today |
 | Solar Forecast Tomorrow | `sensor.power_sync_solcast_tomorrow_forecast` | kWh | Forecast production for tomorrow |
 | Solar Forecast Current | `sensor.power_sync_solcast_current_estimate` | kW | Current forecast production estimate |
+
+## Optimiser subscription status
+
+Subscription access is shown in integration options → **Optimiser access**, the optimisation API's `licensing` object, and compatible mobile versions. The licence status API is `/api/power_sync/licensing?entry_id=<entry>`; no new subscription sensor entity is introduced by this change. Paid eligibility, optimiser enablement, pending hardware restoration and physical command confirmation are separate states. Monitoring and manual controls remain free.

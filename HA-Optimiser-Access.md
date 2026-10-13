@@ -1,0 +1,24 @@
+# HA optimiser access
+
+## HA optimiser access
+
+The HA optimiser runs locally and uses PowerSync to verify a separate subscription: A$4/month directly, or a qualifying recurring GitHub sponsorship of at least US$3/month while active. Existing US$4/month and higher sponsors are included. Monitoring, dashboards and manual controls remain free; a PowerSync Cloud subscription does not include HA optimiser access.
+
+Direct signup requires a card and provides one seven-day HA trial, then automatic A$4 monthly billing until cancelled. The trial starts at completed signup, independently of the existing-user transition. GitHub sponsorship starts paying immediately and has no HA trial. Paid HA subscriptions and qualifying sponsors include priority HA support without a response-time guarantee.
+
+Open the integration options and choose **Optimiser access** → **Start pairing**. Sign in on the [HA account page](https://powersync.cc/app/ha), choose one payment option or link your sponsoring GitHub account, and approve your own temporary code. Return to HA and choose **Finish pairing**. After an access gap, refresh and explicitly **Resume optimisation** for the intended entry. [Full setup and cancellation guide](https://powersync.cc/ha-optimiser).
+
+The licensing release starts in shadow mode. A fixed transition deadline will be published and configured once activation is available; reinstalling and pairing do not change it. Removing the integration or unlinking GitHub/Discord does not cancel payments. Use the billing portal or GitHub Sponsors to cancel.
+
+
+## Optimiser access and recovery
+
+Use integration options → **Optimiser access** → **Refresh access** to verify account status. Licence permission can last up to seven days offline, capped by its source deadline; failed verification cannot extend a trial or expired permission. The phone's Cloud login does not grant HA access.
+
+If access ends, new optimiser actions pause and PowerSync attempts to restore only controls it owns. Failed restoration remains pending for retry, including after restart. Manual controls remain available. A newer manual or Boost EV session is preserved. If HA restarted and EV ownership is uncertain, stop the old optimiser session with the charger's normal manual controls. Do not remove a charger configuration while its recovery is pending.
+
+Once recovery is complete and subscription access is verified, explicitly choose **Resume optimisation** for the intended entry. PowerSync clears the old plan and requests a fresh one. For pairing a replacement HA server, first disconnect the old installation on the HA account page; local Reset pairing does not release the hosted installation slot or reset trial history.
+
+The authenticated status API is `GET /api/power_sync/licensing?entry_id=<entry>`. It exposes enforcement mode, access state, fixed validity times, pairing, recovery and Resume flags. Activation, refresh and Resume mutations require an HA administrator. Do not post `.storage/power_sync.ha_licensing`, pairing codes, account tokens or payment credentials in support tickets.
+
+Link your Discord account in the HA account page to verify priority HA support. Unlinking queues role removal and does not cancel your subscription.

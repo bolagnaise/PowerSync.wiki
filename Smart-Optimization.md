@@ -9,6 +9,16 @@ PowerSync includes a built-in optimizer that calculates the optimal battery char
 
 For **Custom / external controller** battery systems, Smart Optimization is planner-only. PowerSync reads the Home Assistant entities selected during Battery System setup, generates the same plan and optimizer sensors, and keeps monitoring mode enabled so no battery or inverter commands are sent. Use your existing controller or automations if you want to act on those decisions.
 
+## HA optimiser access
+
+The HA optimiser runs locally and uses PowerSync to verify a separate subscription: A$4/month directly, or a qualifying recurring GitHub sponsorship of at least US$3/month while active. Existing US$4/month and higher sponsors are included. Monitoring, dashboards and manual controls remain free; a PowerSync Cloud subscription does not include HA optimiser access.
+
+Direct signup requires a card and provides one seven-day HA trial, then automatic A$4 monthly billing until cancelled. The trial starts at completed signup, independently of the existing-user transition. GitHub sponsorship starts paying immediately and has no HA trial. Paid HA subscriptions and qualifying sponsors include priority HA support without a response-time guarantee.
+
+Open the integration options and choose **Optimiser access** → **Start pairing**. Sign in on the [HA account page](https://powersync.cc/app/ha), choose one payment option or link your sponsoring GitHub account, and approve your own temporary code. Return to HA and choose **Finish pairing**. After an access gap, refresh and explicitly **Resume optimisation** for the intended entry. [Full setup and cancellation guide](https://powersync.cc/ha-optimiser).
+
+The licensing release starts in shadow mode. A fixed transition deadline will be published and configured once activation is available; reinstalling and pairing do not change it. Removing the integration or unlinking GitHub/Discord does not cancel payments. Use the billing portal or GitHub Sponsors to cancel.
+
 ## How It Works
 
 The optimizer finds the cheapest way to run your home over the next 48 hours. It works out:
