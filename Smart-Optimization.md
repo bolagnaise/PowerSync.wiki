@@ -29,6 +29,12 @@ It runs every 5 minutes, updating the plan as prices and solar forecasts change.
 | **SELF_CONSUMPTION** | Battery operates naturally | Solar hours, moderate prices |
 | **OFF_GRID** | Physically disconnect from grid (Tesla only) | Negative export prices — avoids paying to export |
 
+The charging plan's grid import and export include solar, battery charging and
+discharging, household use, and planned EV charging. When the battery serves the
+home while exporting, household use is counted once: for example, 6 kW of
+battery discharge serving a 1 kW home load leaves 5 kW for grid export. These
+are forecast values; use current power readings to confirm actual grid flow.
+
 When import and export prices are equal, the optimizer may deliberately hold
 SOC earlier in the price window and grid-charge later in that same window.
 PowerSync keeps that planned hold as **IDLE** so mode projection does not invent
