@@ -53,14 +53,11 @@ Charging is disabled, cleanup targets its own sessions even if Price-Level
 charging continues on another car. An active mode describes accepted control,
 not independent proof that the vehicle is drawing power.
 
-For Tesla vehicles, charging that starts outside PowerSync (for example, from
-the Tesla app or the vehicle's own schedule) is recorded as externally owned
-for that vehicle. Smart Schedule, Price-Level, Scheduled Charging, and Solar
-Surplus then yield instead of stopping or changing that session. The external
-owner remains until the vehicle is unplugged; an explicit PowerSync Manual or
-Boost command can take control sooner. Recent PowerSync commands and fresh
-restart recovery state take priority over delayed Tesla telemetry, so
-PowerSync's own session is not misclassified as external.
+Externally started charging follows the vehicle's **Externally Started Charging** policy. **PowerSync controls charging - recommended** is the default: enabled automatic modes can enforce their limits and change current. **Allow hands-off external charging** leaves an external session alone until unplugged; an explicit Manual or Boost command can take control sooner. Saved hands-off policies on older anonymous Generic/OCPP profiles remain associated with the exact configured charger; ambiguous profiles or conflicting charger mappings are not borrowed. A car's automatic start-on-plug and a start from the car app can look identical, so choose the policy for the behavior you want.
+
+Price-Level applies the configured price and home-battery minimum to Generic and OCPP plug-in starts as well as sessions started by PowerSync. Untracked charging must have current charging-status or delivered-power telemetry from that exact configured charger. An on switch alone, stale readings, another charger's readings, and OCPP offered power do not establish charging. Other PowerSync owners, away/unplugged vehicles, and the hands-off policy remain protected. A pending PowerSync Generic start is cancelled when its Price-Level decision becomes ineligible or the mode is disabled.
+
+Recent PowerSync commands and fresh restart recovery state take priority over delayed telemetry. A stop acknowledgement is not proof that charging physically stopped; check fresh charger power/status when confirming the result.
 
 ## Supported EV Chargers
 
@@ -133,7 +130,11 @@ Use Generic Charger for any charger that exposes simple Home Assistant entities.
 
 The fallback SOC sensor is useful when one integration exposes charger state and another exposes the car battery level. PowerSync only uses it as a fallback, so a healthy primary SOC sensor remains authoritative.
 
-Generic managed starts, including Price-Level charging, allow up to 60 seconds after the control service returns for fresh charging-status or positive measured-power feedback. This accommodates cloud chargers whose entities update slowly. An accepted start or an on switch alone does not create a managed session, start notification, or home-battery preserve request. If confirmation never arrives, PowerSync attempts a compensating stop and leaves the start unmanaged; cancellation during confirmation also attempts that stop. Explicitly disconnected vehicles remain blocked before starting.
+Generic managed starts, including Price-Level charging, wait up to **150 seconds by default** for fresh charging-status or positive measured-power feedback after the start command. Set **Generic charger start confirmation timeout** under **Configure > EV Charging** to a value from **30 to 300 seconds** for your charger's polling interval. This applies to existing installations too; an invalid saved value falls back to 150 seconds.
+
+An accepted command or an on switch alone does not create a managed session, start notification, or home-battery preserve request. If confirmation never arrives, PowerSync attempts a compensating stop and leaves the start unmanaged; cancellation also attempts that stop unless another owner has taken over. Explicitly disconnected vehicles remain blocked before starting.
+
+Late feedback after a timeout does not retroactively turn the failed start into a managed session. Subsequent Price-Level evaluation reconciles current Generic/OCPP charging through the normal policy and ownership checks: PowerSync control can stop an ineligible untracked charge, while hands-off external charging remains protected. Configure a working stop control as well as status/power telemetry; a measurement sensor alone cannot stop a granny charger.
 
 ### Forecast-only EV load
 
