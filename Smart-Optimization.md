@@ -790,7 +790,9 @@ The LP is bounded by physical and user-configured constraints:
 - Charge can be blocked inside export-only windows so the battery charges before the window rather than during it.
 - Profit Max can add a pre-window SOC floor so the battery targets full SOC before a known high-value export period.
 
-If the current SOC is already below the optimizer reserve, the normal LP would be infeasible. PowerSync temporarily uses the current SOC as the effective reserve for that solve. That lets the LP plan recovery without allowing the battery to discharge any further. If the LP is still infeasible, PowerSync relaxes the reserve as a fallback; if SciPy is unavailable or the solve fails, it falls back to a greedy scheduler.
+If the current SOC is already below the optimizer reserve, the normal LP would be infeasible. PowerSync temporarily uses the current SOC as the effective reserve for that solve. That lets the LP plan recovery without allowing the battery to discharge any further. An infeasible first calculation can use a native self-consumption fallback without authorizing battery export or grid charging. A failed calculation without a usable result can instead use the greedy scheduler.
+
+If a later command-mode projection fails, PowerSync can retain the previous usable plan. From v2.12.1395, the log and optimization JSON distinguish a timeout or iteration limit from genuine infeasibility. The retained plan keeps its own calculation status; `mode_projection_failure_status` and `mode_projection_failure_message` describe the failed later pass. PowerSync still checks the retained plan against the charging deadline and removes its reserve recommendation if that deadline is unmet. A retained plan or solver warning does not prove a hardware command or physical result.
 
 ### Export Permissions
 
