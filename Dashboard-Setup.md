@@ -71,6 +71,12 @@ The dashboard includes feature sections that are shown only when the relevant en
 | Tesla Local | Powerwall local pairing configured |
 | EV Charging | EV smart charging configured |
 
+### Buy and Sell Prices on the Energy Chart
+
+The **Energy - 24 Hours** card includes optional **Buy Price** and **Sell Price** lines when the matching price sensors exist. Both start hidden. Select either legend button to show or hide that line; the buttons also work with a keyboard. Your choice stays in place while the card is open, and a newly opened card starts with prices hidden.
+
+Prices use their own scale alongside power in kW and battery level in percent. The chart covers the current calendar day in Home Assistant's configured timezone, including daylight-saving changes. Price lines use recorder observations and the current sensor reading, preserve negative prices, and stop at now. If recorder history is unavailable, the card shows only a current price with a known observation time; it does not reconstruct earlier prices or show a future tariff schedule.
+
 ## Duration Selectors
 
 The Force Charge and Force Discharge duration selectors are created automatically by the integration. No manual helper setup is required.
