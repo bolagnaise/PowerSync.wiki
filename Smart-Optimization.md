@@ -141,6 +141,8 @@ Once those costs are offset, PowerSync stops scheduling additional discretionary
 
 While the target is still uncovered, eligible positive-price slots may use battery energy above the optimizer's protected floor even when PowerSync's conservative stored-energy acquisition estimate is higher than the feed-in rate. That exception is limited to the remaining Cost Neutral amount; it does not turn on Profit Maximisation or bypass reserve, charging-deadline, site, or network constraints.
 
+Cost Neutral prioritizes electricity costs before filling the battery in a free electricity window. It avoids unnecessary paid battery top-ups when the forecast can reach the free window without them, and applies the optimizer reserve to every planned battery export. It can still plan paid charging to meet an earlier Charge By Time target or to avoid more expensive electricity before the free window. Cost Neutral does not mean that all household grid imports are forbidden.
+
 Cost Neutral remains subject to the normal optimizer safety and control boundaries, including optimizer and hardware reserve floors, site/network limits, export eligibility, Monitoring Mode, manual force controls, Charge By Time, and Spread Export. It is mutually exclusive with **Profit Maximisation**; enabling either goal disables the other in the same settings update.
 
 ### Configure Cost Neutral
