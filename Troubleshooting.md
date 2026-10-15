@@ -22,6 +22,46 @@
 | Globird tariff schedule shows the wrong period/rate | Set the correct Globird/TOU tariff in the Tesla app, remove any stale PowerSync custom tariff fallback if present, then restart Home Assistant or reload PowerSync |
 | Globird exports outside the ZEROHERO/Super Export window | Set export/feed-in rates outside the Super Export window to 0c in the Tesla or PowerSync tariff, then reload PowerSync. Keep only the boosted Super Export window positive unless you deliberately want low-rate battery export |
 
+### Tesla integrations fail after a PowerSync update
+
+An affected upgrade can leave incompatible shared Tesla libraries installed.
+One reported startup error is `cannot import name 'CurrentVehicleState' from
+'tesla_protocol.command.vehicle_pb2'`. Tesla Fleet, Teslemetry or Tessie may
+fail to load, leaving their entities and PowerSync dashboards unavailable.
+
+PowerSync v2.12.1395 removed the shared Tesla protocol dependency. Updating
+removes the requirement, but does not necessarily remove a previously installed
+package. A normal restart can retain it. From v2.12.1403, PowerSync checks the
+installed libraries after startup for enabled Tesla Fleet, Teslemetry and Tessie
+entries. When their dependency requirements conflict, **Settings > System >
+Repairs** shows the versions and recovery steps. This check does not change
+shared packages or issue device commands.
+
+1. Update PowerSync through HACS to **v2.12.1403 or newer**.
+2. Create a Home Assistant backup.
+3. On **Home Assistant OS**, open **Terminal & SSH** and run:
+
+   ```bash
+   ha core rebuild
+   ```
+
+4. Wait for Home Assistant to finish starting. Check the affected integration in
+   **Settings > Devices & services** and confirm its entities are available.
+
+Rebuilding restores Core's packaged environment while preserving its current
+version and your configuration. For a **Container** installation, recreate the
+container from the same official Home Assistant image and retain the
+configuration volume. For other installations, restore the Python environment
+appropriate to the exact Home Assistant version. Avoid manually pinning shared
+Tesla or protobuf packages: different Core versions have different requirements.
+
+The repair clears when a startup check confirms compatible packages. That does
+not by itself verify authentication or hardware control. If setup still fails,
+provide the first complete startup traceback after recovery, the exact Home
+Assistant and PowerSync versions, and which Tesla integration failed. This
+specific dependency conflict does not establish that every unrelated integration
+failure has the same cause.
+
 ## Tesla BLE EV Charging
 
 Smart Schedule can own an active charging controller while the car is paused or
