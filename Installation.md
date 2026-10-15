@@ -69,6 +69,16 @@ The **Configure** button opens a menu in this order:
 
 If you enter through **Electricity provider options** and continue through the full provider path, PowerSync then chains through demand charges, curtailment, optional AC inverter connection, weather/solar forecast, and EV charging.
 
+## HA optimiser access
+
+Open **Settings > Devices & Services > PowerSync > Configure > HA optimiser access** to check access and pair this HA server with your PowerSync account.
+
+The **free existing-user transition period** is separate from the seven-day trial offered with direct subscription signup. The dialog shows the transition deadline and whether this HA server is paired. Linking GitHub or Discord on the website does not complete HA server pairing: choose **Start pairing**, approve the displayed code on your account page, then return to HA and choose **Finish pairing**.
+
+Follow the next step shown in the dialog. Use **Resume optimisation** only when requested, after access is available and recovery has completed. When it says no Resume action is needed, you can close the window. Access availability does not turn on Smart Optimization or turn off Monitoring Mode.
+
+**Reset pairing** disconnects this HA server locally. Revoke the old installation in your account before pairing a replacement. Monitoring, dashboards, manual controls and recovery remain available.
+
 ## Verify Setup
 
 After setup, go to **Settings > Devices & Services > PowerSync**. You should see your battery and energy sensors listed under the integration. Key sensors to check:
