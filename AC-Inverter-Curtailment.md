@@ -4,7 +4,9 @@ PowerSync can directly control a separate AC-coupled solar inverter to stop grid
 
 ## How It Works
 
-PowerSync curtails AC-coupled solar when exporting would lose money or when negative import pricing makes grid import preferable. In practice this means curtailment can trigger when import price is below 0 c/kWh, or when the site is exporting and export earnings are negative or near-zero. When prices recover, the inverter is restored to full output.
+PowerSync curtails AC-coupled solar when exporting would lose money or when negative import pricing makes grid import preferable. In practice this means curtailment can trigger when import price is below 0 c/kWh, or when the site is exporting and export earnings fall below the configured threshold (below 0 c/kWh by default). Export at exactly 0 c/kWh does not meet the default export-earnings trigger. When prices recover, the inverter is restored to full output.
+
+Battery export curtailment and Sigenergy DC solar curtailment have separate opt-ins. Sigenergy DC curtailment requires Modbus write access. In Monitoring Mode, also enable **Allow curtailment control in Monitoring Mode** for automatic curtail and restore commands; unrelated battery and EV controls remain blocked.
 
 **Load-Following Mode:** Most supported brands can track your real-time home load. Instead of shutting the inverter down to zero, the output limit is set to match your current consumption — solar keeps powering the house and charging the battery, only the grid export is blocked. A fast 30-second update timer re-applies the limit as your load changes throughout the day. If home load data is unavailable, the inverter falls back to zero export.
 
