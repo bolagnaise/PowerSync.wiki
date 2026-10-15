@@ -293,6 +293,8 @@ For Anker Solix cloud-bridge systems without writable control entities, the opti
 
 When the LP optimizer is running, PowerSync also creates forecast sensors:
 
+The dashboard forecast summary labels each solar, load, and average-price value with its forecast window, such as **Next 48 hours**. These values cover the forecast from the optimizer run, rather than a calendar-day total. Each label uses that sensor's actual forecast duration (`forecast_hours`), so shorter price forecasts can show a different window. If the duration is unavailable, the label reads **Optimizer forecast window**.
+
 | Sensor | Entity ID | Unit | Key Attributes |
 |--------|-----------|------|----------------|
 | Solar Forecast | `sensor.power_sync_lp_solar_forecast` | kWh | `peak_kw`, `forecast_values_kw` |
