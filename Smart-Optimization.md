@@ -52,6 +52,20 @@ an avoidable discharge-and-recharge cycle. A later solar-only charge does not
 trigger this rule, and configurations that disable idle still use
 **SELF_CONSUMPTION** as requested.
 
+### Charge By Time fallback plans
+
+When PowerSync uses a fallback plan, Charge By Time includes unused forecast
+solar that the battery can absorb after serving the house. This allows
+household self-consumption before the deadline when later solar can still
+reach the selected battery level on time. The extra solar charging is included
+in the planned battery power, battery level, and grid flows.
+
+Holds remain necessary when solar availability, charge-rate limits, charging
+restrictions, or manual controls prevent enough recharging. Forecast changes
+can change the plan; current inverter readings establish actual charging.
+Warnings about an earlier unsuccessful calculation can still appear when
+PowerSync produces a fallback plan.
+
 ## Features
 
 | Feature | Description |
@@ -136,6 +150,8 @@ The daily target includes:
 Once those costs are offset, PowerSync stops scheduling additional discretionary battery export and preserves the remaining energy for household self-consumption. Natural solar export is not capped: surplus solar can still flow to the grid after the target is met. The accounting resets at local midnight.
 
 While the target is still uncovered, eligible positive-price slots may use battery energy above the optimizer's protected floor even when PowerSync's conservative stored-energy acquisition estimate is higher than the feed-in rate. That exception is limited to the remaining Cost Neutral amount; it does not turn on Profit Maximisation or bypass reserve, charging-deadline, site, or network constraints.
+
+Cost Neutral prioritizes electricity costs before filling the battery in a free electricity window. It avoids unnecessary paid battery top-ups when the forecast can reach the free window without them, and applies the optimizer reserve to every planned battery export. It can still plan paid charging to meet an earlier Charge By Time target or to avoid more expensive electricity before the free window. Cost Neutral does not mean that all household grid imports are forbidden.
 
 Cost Neutral remains subject to the normal optimizer safety and control boundaries, including optimizer and hardware reserve floors, site/network limits, export eligibility, Monitoring Mode, manual force controls, Charge By Time, and Spread Export. It is mutually exclusive with **Profit Maximisation**; enabling either goal disables the other in the same settings update.
 
@@ -786,7 +802,9 @@ The LP is bounded by physical and user-configured constraints:
 - Charge can be blocked inside export-only windows so the battery charges before the window rather than during it.
 - Profit Max can add a pre-window SOC floor so the battery targets full SOC before a known high-value export period.
 
-If the current SOC is already below the optimizer reserve, the normal LP would be infeasible. PowerSync temporarily uses the current SOC as the effective reserve for that solve. That lets the LP plan recovery without allowing the battery to discharge any further. If the LP is still infeasible, PowerSync relaxes the reserve as a fallback; if SciPy is unavailable or the solve fails, it falls back to a greedy scheduler.
+If the current SOC is already below the optimizer reserve, the normal LP would be infeasible. PowerSync temporarily uses the current SOC as the effective reserve for that solve. That lets the LP plan recovery without allowing the battery to discharge any further. An infeasible first calculation can use a native self-consumption fallback without authorizing battery export or grid charging. A failed calculation without a usable result can instead use the greedy scheduler.
+
+If a later command-mode projection fails, PowerSync can retain the previous usable plan. From v2.12.1395, the log and optimization JSON distinguish a timeout or iteration limit from genuine infeasibility. The retained plan keeps its own calculation status; `mode_projection_failure_status` and `mode_projection_failure_message` describe the failed later pass. PowerSync still checks the retained plan against the charging deadline and removes its reserve recommendation if that deadline is unmet. A retained plan or solver warning does not prove a hardware command or physical result.
 
 ### Export Permissions
 
