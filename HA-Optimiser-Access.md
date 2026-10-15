@@ -8,7 +8,7 @@ Direct signup requires a card and provides one seven-day HA trial, then automati
 
 Open the integration options and choose **Optimiser access** → **Start pairing**. Sign in on the [HA account page](https://powersync.cc/app/ha), choose one payment option or link your sponsoring GitHub account, and approve your own temporary code. Return to HA and choose **Finish pairing**. After an access gap, refresh and explicitly **Resume optimisation** for the intended entry. [Full setup and cancellation guide](https://powersync.cc/ha-optimiser).
 
-The licensing release starts in shadow mode. A fixed transition deadline will be published and configured once activation is available; reinstalling and pairing do not change it. Removing the integration or unlinking GitHub/Discord does not cancel payments. Use the billing portal or GitHub Sponsors to cancel.
+Subscription enforcement begins on **23 October 2026 at 00:00 UTC (11:00 am AEDT)**. Sign up and pair your HA installation before then. This is a fixed deadline; reinstalling and pairing do not change it. Removing the integration or unlinking GitHub/Discord does not cancel payments. Use the billing portal or GitHub Sponsors to cancel.
 
 
 ## Optimiser access and recovery
