@@ -1,5 +1,20 @@
 # AlphaESS
 
+[Battery connections](Battery-System-Setup) · [Connection methods and sensors](Connection-Methods) · [Configuration index](Configuration)
+
+Choose the battery during initial setup. Later, use **Settings > Devices & Services > PowerSync > Configure > Battery connection method & sensors** to choose its telemetry/control route. Edit connection details under **Configure > AlphaESS connection**.
+
+## Connection choices
+
+| Connection method | What this route provides |
+| --- | --- |
+| PowerSync Modbus with optional cloud data | Direct device connection. Operations depend on the supported model, firmware and enabled write permissions. |
+| AlphaESS Cloud API — monitoring only | Monitoring and planning only; this route does not enable battery dispatch. |
+| AlphaESS Home Assistant integration — monitoring only | Monitoring and planning only; this route does not enable battery dispatch. |
+
+Select one route for PowerSync. A second integration using the same device connection can cause conflicts; the companion-integration route is appropriate when that integration should own communications. See [source discovery and switching](Connection-Methods).
+
+
 PowerSync supports AlphaESS SMILE and Storion hybrid inverter-battery systems via Modbus TCP. An optional Cloud API can supplement telemetry when Modbus is temporarily unreachable.
 
 ## Supported models
@@ -61,7 +76,7 @@ During initial setup, select **AlphaESS** as your battery system and enter:
 
 ### 2. DC curtailment toggle
 
-The **Enable DC curtailment** toggle activates zero-export curtailment. When enabled, PowerSync monitors feed-in prices and writes 0% to the AlphaESS export-limit register (0x0800) when export is uneconomical (feed-in price below 1 c/kWh). It restores normal export when prices recover.
+The **Enable DC curtailment** toggle activates zero-export curtailment. When enabled, PowerSync monitors feed-in prices and writes 0% to the AlphaESS export-limit register (0x0800) when export earnings fall below the configured curtailment threshold (negative earnings by default). It requests restoration when prices recover. Check readback and measured power; the request is not a zero-export guarantee.
 
 **This toggle has no effect unless Modbus curtailment is enabled in the inverter firmware first** (see [Prerequisites](#prerequisites)).
 
@@ -85,7 +100,7 @@ When curtailment is triggered, PowerSync:
 
 1. Releases any active force-charge or force-discharge dispatch (register 0x0880 = 0) — active dispatch overrides the export-limit register on Smile firmware and must be cleared first
 2. Writes 0% to the export-limit register (0x0800)
-3. The inverter firmware enforces zero grid export — solar continues to power the home and charge the battery, only grid feed-in is blocked
+3. The intended supported-firmware response is to limit grid export while solar can still serve home load and charge the battery. Verify the actual grid/solar response rather than treating a register write as proof
 
 When curtailment is lifted, PowerSync restores 0x0800 to the previously stored value (or 100% if none was stored).
 
@@ -130,3 +145,45 @@ The inverter auto-stops when the dispatch timer elapses, so a lost connection wi
 - Confirm the battery SOC is not already at the target level
 - Check logs for `AlphaESS dispatch CHARGE/DISCHARGE` — confirms the full dispatch block was written
 - Verify the inverter is not in a fault or protection state (check the AlphaESS app)
+
+
+## Check the result
+
+After saving connection changes, allow the integration reload to complete. Check fresh battery SOC, grid/solar/battery power and home-load readings for the selected site. Compare signs and totals with the vendor/upstream readings. Planning sensors can update on a monitoring route; that does not establish dispatch capability. Verify any permitted control separately using readback and measured power.
+
+## Field reference
+
+The tables use the current form labels and help text. They list the conditional field union: a field can be hidden for a different battery, provider, route or available integration. The instructions above explain those conditions. Existing saved/discovered values take precedence over fresh fallbacks. Rate units follow the provider; check the displayed currency/energy unit.
+
+### AlphaESS connection type — initial setup
+
+| Field | Meaning / input | Fallback / limits |
+| --- | --- | --- |
+| Connection type | Use the value or available choice shown in this form; existing saved/detected values take precedence. | Saved/detected value or the form’s shown fallback |
+| AlphaESS IP address | Use the value or available choice shown in this form; existing saved/detected values take precedence. | Saved/detected value or the form’s shown fallback |
+| Modbus TCP port | Use the value or available choice shown in this form; existing saved/detected values take precedence. | Fallback 502; 1–65535; step 1 |
+| Slave ID | Use the value or available choice shown in this form; existing saved/detected values take precedence. | Fallback 85; 1–255; step 1 |
+| Export limit | Use the value or available choice shown in this form; existing saved/detected values take precedence. | 0.0–100.0 kW; step 0.1 |
+| Enable DC curtailment | Reduce DC solar output independently of battery export curtailment. Requires local Modbus control; Monitoring Mode also requires curtailment-control permission. | Fallback Off |
+
+### AlphaESS Cloud API — initial setup
+
+| Field | Meaning / input | Fallback / limits |
+| --- | --- | --- |
+| Cloud App ID | Use the value or available choice shown in this form; existing saved/detected values take precedence. | Saved/detected value or the form’s shown fallback |
+| Cloud App Secret | Use the value or available choice shown in this form; existing saved/detected values take precedence. | Saved/detected value or the form’s shown fallback |
+| Cloud serial number | Use the value or available choice shown in this form; existing saved/detected values take precedence. | Saved/detected value or the form’s shown fallback |
+
+### AlphaESS connection — existing installation
+
+| Field | Meaning / input | Fallback / limits |
+| --- | --- | --- |
+| Connection type | Use the value or available choice shown in this form; existing saved/detected values take precedence. | Saved/detected value or the form’s shown fallback |
+| AlphaESS IP address | Use the value or available choice shown in this form; existing saved/detected values take precedence. | Saved/detected value or the form’s shown fallback |
+| Modbus TCP port | Use the value or available choice shown in this form; existing saved/detected values take precedence. | 1–65535; step 1 |
+| Slave ID | Use the value or available choice shown in this form; existing saved/detected values take precedence. | 1–255; step 1 |
+| Export limit | Use the value or available choice shown in this form; existing saved/detected values take precedence. | 0.0–100.0 kW; step 0.1 |
+| Enable DC curtailment | Use the value or available choice shown in this form; existing saved/detected values take precedence. | Saved/detected value or the form’s shown fallback |
+| Cloud App ID | Use the value or available choice shown in this form; existing saved/detected values take precedence. | Saved/detected value or the form’s shown fallback |
+| Cloud App Secret | Use the value or available choice shown in this form; existing saved/detected values take precedence. | Saved/detected value or the form’s shown fallback |
+| Cloud serial number | Use the value or available choice shown in this form; existing saved/detected values take precedence. | Saved/detected value or the form’s shown fallback |

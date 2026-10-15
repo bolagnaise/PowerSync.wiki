@@ -1,12 +1,14 @@
 # AC-Coupled Inverter Curtailment
 
+[Configuration index](Configuration) · [Battery connections](Battery-System-Setup)
+
 PowerSync can directly control a separate AC-coupled solar inverter to stop grid export during negative price periods — regardless of which battery system you have. This is useful when your solar inverter is a different brand from your battery, or when your battery system doesn't have its own export control.
 
 ## How It Works
 
 PowerSync curtails AC-coupled solar when exporting would lose money or when negative import pricing makes grid import preferable. In practice this means curtailment can trigger when import price is below 0 c/kWh, or when the site is exporting and export earnings fall below the configured threshold (below 0 c/kWh by default). Export at exactly 0 c/kWh does not meet the default export-earnings trigger. When prices recover, the inverter is restored to full output.
 
-Battery export curtailment and Sigenergy DC solar curtailment have separate opt-ins. Sigenergy DC curtailment requires Modbus write access. In Monitoring Mode, also enable **Allow curtailment control in Monitoring Mode** for automatic curtail and restore commands; unrelated battery and EV controls remain blocked.
+Battery export curtailment and Sigenergy DC solar curtailment have separate opt-ins. Sigenergy DC curtailment requires Modbus write access. In Monitoring Mode, also enable **Allow curtailment control in Monitoring Mode** for automatic curtail and restore commands; ordinary automatic battery dispatch remains blocked. Manual/user-source calls on control-capable routes and owned-state recovery have separate rules; see [Curtailment](Curtailment).
 
 **Load-Following Mode:** Most supported brands can track your real-time home load. Instead of shutting the inverter down to zero, the output limit is set to match your current consumption — solar keeps powering the house and charging the battery, only the grid export is blocked. A fast 30-second update timer re-applies the limit as your load changes throughout the day. If home load data is unavailable, the inverter falls back to zero export.
 
@@ -307,3 +309,32 @@ H1, H3, H3-Pro, H3-Smart, KH
 | Host | Inverter IP address |
 | Port | 502 |
 | Slave ID | 247 |
+
+## Field reference
+
+The tables use the current form labels and help text. They list the conditional field union: a field can be hidden for a different battery, provider, route or available integration. The instructions above explain those conditions. Existing saved/discovered values take precedence over fresh fallbacks. Rate units follow the provider; check the displayed currency/energy unit.
+
+### AC-coupled inverter brand — existing installation
+
+| Field | Meaning / input | Fallback / limits |
+| --- | --- | --- |
+| Inverter brand | The brand of your AC-coupled solar inverter. PowerSync uses brand-specific protocols for shutdown commands. | Saved/detected value or the form’s shown fallback |
+
+### Selected-brand inverter configuration — existing installation
+
+| Field | Meaning / input | Fallback / limits |
+| --- | --- | --- |
+| Restore SOC threshold (%) | Restore inverter when battery drops below this %. Ensures battery stays topped up before evening peak. Default: 98%. | 50–100 %; step 1 |
+| Inverter model | Use the value or available choice shown in this form; existing saved/detected values take precedence. | Saved/detected value or the form’s shown fallback |
+| GoodWe entity prefix | Prefix used by GoodWe Experimental entities. For sensor.goodwe_pv_power, enter goodwe. | Saved/detected value or the form’s shown fallback |
+| IP address / hostname | Local IP address of your inverter or gateway. | Saved/detected value or the form’s shown fallback |
+| Port | 502 for Modbus (Sungrow, Fronius, GoodWe, Huawei), 443 for Enphase. | 1–65535; step 1 |
+| Modbus slave ID | Usually 1. GoodWe uses 247 by default. | 1–247; step 1 |
+| JWT token (manual) | Optional if using Enlighten credentials. Manual tokens expire in 12 hours for installer accounts. | Saved/detected value or the form’s shown fallback |
+| Enlighten email | Your Enlighten account email for automatic JWT token refresh (recommended). | Saved/detected value or the form’s shown fallback |
+| Enlighten password | Your Enlighten account password. | Saved/detected value or the form’s shown fallback |
+| Envoy serial (optional) | Leave blank to auto-detect from IQ Gateway. | Saved/detected value or the form’s shown fallback |
+| Normal grid profile name | Full name of your normal grid profile. Example: 'AS/NZS 4777.2:2020 Australia A'. | Saved/detected value or the form’s shown fallback |
+| Zero export grid profile name | Full name of a zero-export grid profile if available (for fallback curtailment). | Saved/detected value or the form’s shown fallback |
+| Use installer account | Enable if using an installer Enlighten account. Required for grid profile switching. | Saved/detected value or the form’s shown fallback |
+| Enable load following mode | Enable if you do NOT have a 0W export limit. Uses calculated power limits based on home load. Leave off if you have a 0W export profile (most users). | Saved/detected value or the form’s shown fallback |

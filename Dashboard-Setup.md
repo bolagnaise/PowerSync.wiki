@@ -1,5 +1,7 @@
 # Dashboard Setup
 
+[Configuration index](Configuration) · [Battery connections](Battery-System-Setup)
+
 PowerSync includes an **auto-generated Lovelace dashboard** that adapts to your configuration. The dashboard checks which entities exist and only builds cards for features you have set up.
 
 ## HACS Frontend Cards

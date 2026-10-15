@@ -1,5 +1,7 @@
 # Services Reference
 
+[Configuration index](Configuration) · [Battery connections](Battery-System-Setup)
+
 PowerSync services are battery-agnostic where possible. Brand-specific control is routed through the configured coordinator, so most automations should use the generic `power_sync.*` services instead of brand names.
 
 ## Core Services
@@ -124,8 +126,8 @@ These are Home Assistant entities, not Developer Tools services, but they are pa
 | `select.power_sync_force_discharge_duration` | Default duration used by force-discharge controls |
 | `number.power_sync_force_power_kw` | Preferred manual force charge/discharge power target in kW; 0 uses inverter/BMS maximum |
 | `switch.power_sync_optimization_enabled` | Turns Smart Optimization on or off without deleting saved optimizer settings |
-| `switch.power_sync_monitoring_mode` | Blocks battery and inverter write commands while still allowing prices, sensors, forecasts, and plans to update |
-| `switch.power_sync_auto_update` | Enables PowerSync's HACS update automation; configure the update time in **Configure > PowerSync auto-update** |
+| `switch.power_sync_monitoring_mode` | Blocks ordinary battery dispatch while telemetry and planning continue; independently permitted curtailment and owned-state recovery have separate rules |
+| `switch.power_sync_auto_update` | Enables PowerSync's HACS update automation; configure the update time in **Configure > Advanced settings > PowerSync auto-update** |
 | `switch.power_sync_away_mode` | Makes the load forecaster recover from holiday/low-load periods |
 | `switch.power_sync_profit_max_mode` | Uses the more aggressive LP terminal value profile for strong export windows |
 | `switch.power_sync_optimization_spread_export` | Smooths planned battery export across eligible export windows when supported |
@@ -147,3 +149,13 @@ instead of treating missing telemetry as zero. Use the existing IF conditions
 and actions to apply the measured threshold safely. Export kWh is exposed only
 when the Home Assistant backend advertises support; Cloud automations do not
 accept this trigger.
+
+## Shared vehicle selection and history migration
+
+| HA service | Parameters and effect |
+| --- | --- |
+| `power_sync.set_connected_ev` | Required `loadpoint_id`; optional `vehicle_id` and `entry_id`. Selects the vehicle profile for a shared physical non-Tesla charger. Omitting/clearing vehicle_id selects no vehicle and disables automated control until a profile is selected. It is not proof that a cable or vehicle changed physically. |
+| `power_sync.preview_history_relink` | Optional `entry_id`. Previews matching Sungrow entity relinks without changing entities. |
+| `power_sync.apply_history_relink` | Optional `entry_id`, required `confirm: true`. Applies ready relinks; it does not rewrite recorder statistics. Create a backup and inspect the preview first. |
+
+See [Sungrow history relink](Sungrow-History-Relink) for identity checks and verification. These are HA services, not the normal connection-source selector or mobile charging-mode buttons.

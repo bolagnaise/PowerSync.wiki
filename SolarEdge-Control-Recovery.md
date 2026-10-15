@@ -1,5 +1,7 @@
 # SolarEdge control recovery
 
+[Configuration index](Configuration) · [Battery connections](Battery-System-Setup)
+
 PowerSync stops SolarEdge control writes when an entity service call may have reached the inverter but its result cannot be confirmed. A failed call does not establish that the inverter rejected the command or returned to normal operation. PowerSync preserves the prior baseline and records the uncertain write. It does not attempt rollback, zero the charge or discharge limits, or retry the command.
 
 The control block survives Home Assistant restart. Startup does not replay persisted SolarEdge force commands or expiry timers.

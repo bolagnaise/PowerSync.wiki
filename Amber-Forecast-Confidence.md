@@ -1,5 +1,7 @@
 # Amber Forecast Confidence
 
+[Configuration index](Configuration) · [Battery connections](Battery-System-Setup)
+
 **Amber Forecast Confidence** is an optional Smart Optimization setting that reduces reliance on high future export forecasts. It can favour an export opportunity available now when a larger later spike is uncertain. It is **off by default**.
 
 It is a scheduling heuristic, not a measured probability or a guarantee of better returns. Exporting earlier can miss a higher price later. It does not guarantee a partial export now or reserve a fixed percentage for each outcome.

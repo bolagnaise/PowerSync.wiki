@@ -1,5 +1,7 @@
 # Troubleshooting
 
+[Configuration index](Configuration) · [Battery connections](Battery-System-Setup)
+
 ## General
 
 | Issue | Solution |
@@ -20,7 +22,7 @@
 | `psync_` token rejected as invalid | Tokens start with `psync_` followed by 43 characters. Make sure you copied the whole token from the success page |
 | Live status returns wrong values | If you've moved between regions, revoking and re-authenticating will refresh the cached region |
 | Globird tariff schedule shows the wrong period/rate | Set the correct Globird/TOU tariff in the Tesla app, remove any stale PowerSync custom tariff fallback if present, then restart Home Assistant or reload PowerSync |
-| Globird exports outside the ZEROHERO/Super Export window | Set export/feed-in rates outside the Super Export window to 0c in the Tesla or PowerSync tariff, then reload PowerSync. Keep only the boosted Super Export window positive unless you deliberately want low-rate battery export |
+| Globird exports outside the ZEROHERO/Super Export window | Check the exact preset, real base FiT, remaining capped bonus, minimum battery export price and active controller. Do not replace real base rates with zero or the uncapped boosted total. See [GloBird](Provider-GloBird) |
 
 ### Tesla integrations fail after a PowerSync update
 
@@ -196,7 +198,7 @@ PowerSync does not use GoodWe Off-grid mode as an automatic curtailment fallback
 | Optimizer not starting | Try restarting Home Assistant; check logs for dependency errors |
 | Incorrect cost during force mode | Expected — force modes use temporary rate overrides; costs recalculate when mode ends |
 | Globird optimizer plans grid charge during a known peak window | Check `sensor.power_sync_tariff_schedule`. If it does not match the Tesla app tariff for the current time, reload PowerSync or restart Home Assistant so the Tesla tariff baseline is refreshed |
-| Profit Max has little effect on Globird | Check the export price forecast. Profit Max needs a positive Super Export window and 0c export outside it; a flat low FiT across the day gives the LP no clear special window to target |
+| Profit Max has little effect on Globird | Check the real tariff, matching ZEROHERO model, remaining allowance, reserve/site limits and forecast. Profit Max changes valuation; it does not change the account rates or cap. See [Optimization settings](Optimization-Settings) |
 
 ## Mobile App
 
@@ -227,3 +229,7 @@ If access ends, new optimiser actions pause and PowerSync attempts to restore on
 Once recovery is complete and subscription access is verified, explicitly choose **Resume optimisation** for the intended entry. PowerSync clears the old plan and requests a fresh one. For pairing a replacement HA server, first disconnect the old installation on the HA account page; local Reset pairing does not release the hosted installation slot or reset trial history.
 
 The authenticated status API is `GET /api/power_sync/licensing?entry_id=<entry>`. It exposes enforcement mode, access state, fixed validity times, pairing, recovery and Resume flags. Activation, refresh and Resume mutations require an HA administrator. Do not post `.storage/power_sync.ha_licensing`, pairing codes, account tokens or payment credentials in support tickets.
+
+## Configuration flow limitations
+
+For a missing control, an unexpected provider screen after a Tesla token edit, or a brand switch that was closed before validation, check [current version-specific limitations](Known-Limitations). Do not assume closing a flow rolls back earlier persistence or that every declared field is rendered.

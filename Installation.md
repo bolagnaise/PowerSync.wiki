@@ -2,72 +2,29 @@
 
 ## Prerequisites
 
-- Home Assistant installed and running
-- [HACS](https://hacs.xyz/) (Home Assistant Community Store) installed
-- A supported battery system with network access
-- Electricity provider API credentials if required (see [Electricity Providers](Electricity-Providers))
+Home Assistant and [HACS](https://hacs.xyz/) must be running. Check the [battery connection reference](Battery-System-Setup) for device protocol, companion-integration and write-permission requirements, and the [provider reference](Electricity-Providers) for credentials and written tariff terms. Have fresh site telemetry and a supported [solar forecast source](Weather-and-Solar-Forecasts) for Smart Optimization.
 
 ## Install via HACS
 
-1. Open HACS in Home Assistant
-2. Click the three dots in the top right
-3. Select **Custom repositories**
-4. Add repository URL: `https://github.com/bolagnaise/PowerSync`
-5. Category: **Integration**
-6. Click **Add**
-7. Click **Download** on the PowerSync integration
-8. Restart Home Assistant
+1. In HACS, open **Custom repositories**.
+2. Add `https://github.com/bolagnaise/PowerSync` as an **Integration** repository.
+3. Download PowerSync and restart Home Assistant.
 
 ## Add the Integration
 
-1. Go to **Settings > Devices & Services**
-2. Click **+ Add Integration**
-3. Search for **PowerSync**
-4. Click to add
+Open **Settings > Devices & Services > Add Integration**, search for **PowerSync** and add it. A duplicate installation is rejected; use the existing entry's Configure menu to edit settings.
 
 ## Configure
 
-The initial Home Assistant setup flow follows this order:
+1. Select the electricity provider and complete its account/site, region, tariff or plan screens. Available choices are Amber, Localvolts, Flow Power, AGL Battery Rewards, GloBird, CovaU SolarMax, AEMO VPP, Octopus, EPEX, New Zealand TOU and Other / Custom TOU.
+2. Select the battery system. **Custom / external controller** takes its own telemetry/planner-only path.
+3. For other batteries, complete the initial optimizer settings. **Optimization mode** is part of this form, along with the applicable goals, reserves and limits; it is not a separate universal setup screen.
+4. Select the connection method and source/sensor options. Integration-based monitoring, GoodWe HA and SolarEdge HA-only can finish after source discovery; other routes continue to their battery connection screens.
+5. Complete any API/site, IP/serial, optional cloud or companion-integration details requested for that route.
 
-1. Select your **electricity provider**:
-   - **Australia:** Amber Electric, Localvolts, Flow Power, Globird, AEMO VPP
-   - **UK:** Octopus Energy
-   - **Europe:** EPEX Day-Ahead
-   - **New Zealand:** NZ TOU
-   - **Any region:** Other / Custom TOU
-2. Complete the provider-specific pricing step:
-   - Amber Electric: API token, then site/NMI selection
-   - Flow Power: NEM region and base rate, then network tariff
-   - Localvolts: API key, Partner ID, and NMI
-   - Octopus Energy: product and GSP region
-   - EPEX: market region and VAT/tax settings
-   - Globird and AEMO VPP: AEMO spike settings. For Tesla Powerwall sites, set the correct Globird/TOU tariff in the Tesla app before continuing; PowerSync reads that Tesla tariff when Home Assistant starts.
-   - Other/Custom TOU and NZ TOU: static tariff / retailer details
-3. Select your **battery system**:
-   - Tesla Powerwall, FoxESS, Sigenergy, GoodWe, Sungrow SH-series, AlphaESS, Solax Hybrid, ESY Sunhome, SAJ H2/HS2, Fronius Reserva, Neovolt/Bytewatt, or SolarEdge Home Battery / curtailment
-4. Select your **optimization provider**:
-   - Smart Optimization (PowerSync LP), or the battery's native/built-in optimizer
-5. If Smart Optimization is selected, enter optimizer basics:
-   - battery capacity, maximum charge/discharge power, optimizer backup reserve, hardware backup reserve, optional maximum grid import site cap, grid-charge allowance, and optional optimizer goals or switches such as Cost Neutral with its Daily Supply Charge, Auto-apply optimizer reserve, Spread Export Across Window, Spread Import Across Window, Disable Idle, and Profit Max target settings
-6. Enter battery connection details (see [Battery System Setup](Battery-System-Setup))
+Use [Connection methods](Connection-Methods) to choose ownership/capability, [Tariffs and time periods](Tariffs-and-Time-Periods) to enter rates, and [Optimization settings](Optimization-Settings) for field meanings. Provider account login, pricing discovery and battery control are separate steps and may require different credentials.
 
-Initial setup ends after the battery connection step. Fine-tuning is done afterwards from **Settings > Devices & Services > PowerSync > Configure** or from the mobile app.
-
-If you use **Tesla Powerwall + Globird**, change the tariff in the Tesla app first, then restart Home Assistant or reload the PowerSync integration before relying on the optimizer. PowerSync caches the Tesla tariff as the baseline for `sensor.power_sync_tariff_schedule` and for restoring normal tariff behaviour after force charge/discharge or AEMO spike events.
-
-The **Configure** button opens a menu in this order:
-
-1. Electricity provider options
-2. Battery connection settings for your selected battery system
-3. Optimization settings
-4. AC inverter settings
-5. Solar curtailment settings
-6. Demand charge settings
-7. EV charging settings
-8. Weather and solar forecast settings
-9. Auto-update settings
-
-If you enter through **Electricity provider options** and continue through the full provider path, PowerSync then chains through demand charges, curtailment, optional AC inverter connection, weather/solar forecast, and EV charging.
+Later, **Settings > Devices & Services > PowerSync > Configure** opens the [configuration menu](Configuration). It has dedicated pricing, battery, optimizer, access, EV and Advanced entries. A section edit usually saves directly; it does not require continuing through every specialist screen. Review [current configuration limitations](Known-Limitations) before switching battery brand or saving existing blackout-window settings.
 
 ## HA optimiser access
 
@@ -81,12 +38,16 @@ Follow the next step shown in the dialog. Use **Resume optimisation** only when 
 
 ## Verify Setup
 
-After setup, go to **Settings > Devices & Services > PowerSync**. You should see your battery and energy sensors listed under the integration. Key sensors to check:
+Check fresh battery SOC, solar, grid, battery and household-load sensors for the intended site. Verify units and import/discharge signs. Check the current provider price/tariff schedule and source timestamps. An available plan in monitoring mode is not proof of control.
 
-- `sensor.power_sync_solar_power`
-- `sensor.power_sync_grid_power`
-- `sensor.power_sync_battery_power`
-- `sensor.power_sync_home_load`
-- `sensor.power_sync_battery_level`
+For dispatch, confirm the selected route supports it, access is available, the optimizer is enabled and ownership/Monitoring mode permits the intended action. Verify device readback and measured power separately from a successful save. Use [Troubleshooting](Troubleshooting) when required telemetry or source discovery fails.
 
-If sensors are missing, check **Settings > System > Logs** for errors from `custom_components.power_sync`.
+## Field reference
+
+The tables use the current form labels and help text. They list the conditional field union: a field can be hidden for a different battery, provider, route or available integration. The instructions above explain those conditions. Existing saved/discovered values take precedence over fresh fallbacks. Rate units follow the provider; check the displayed currency/energy unit.
+
+### Electricity provider — initial setup
+
+| Field | Meaning / input | Fallback / limits |
+| --- | --- | --- |
+| Electricity provider | If your retailer is not listed, choose Other / Custom TOU to enter rates manually. | Fallback amber |

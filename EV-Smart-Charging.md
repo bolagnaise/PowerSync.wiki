@@ -1,5 +1,7 @@
 # EV Smart Charging
 
+[Configuration index](Configuration) · [Battery connections](Battery-System-Setup)
+
 PowerSync coordinates EV charging alongside battery optimization. The EV charging plan is included in the battery optimizer's schedule so both systems plan around each other — the EV won't compete with the battery for grid import at the worst time.
 
 ## How It Works
@@ -11,6 +13,8 @@ During the day, excess solar that can't go into the battery or power the house g
 Both the battery and EV plans update every 5 minutes.
 
 ## Charging Modes
+
+The table below describes strategies within **Smart Schedule**. The mobile EV screen also has separate **Solar Surplus**, **Scheduled Charging** and **Price-Level Charging** entries; they are not all one HA configuration dropdown.
 
 | Mode | Description |
 |------|-------------|
@@ -138,7 +142,7 @@ Late feedback after a timeout does not retroactively turn the failed start into 
 
 ### Forecast-only EV load
 
-If PowerSync cannot or should not control your charger, use **Configure > Optimization > Planned EV load forecast sensor** instead of setting up a controllable EV charger. This is intended for dumb EVSEs, read-only charger integrations, Node-RED flows, templates, MQTT sensors, or any other Home Assistant sensor that can publish expected EV demand.
+If PowerSync cannot or should not control your charger, use **Configure > Smart Optimization > Planned EV load forecast sensor** instead of setting up a controllable EV charger. This is intended for dumb EVSEs, read-only charger integrations, Node-RED flows, templates, MQTT sensors, or any other Home Assistant sensor that can publish expected EV demand.
 
 The sensor must expose a `planned_load` attribute. PowerSync adds that planned load to the optimizer's household load forecast, but it does not start, stop, throttle, or otherwise own the charger. Controllable Smart EV Charging and forecast-only EV load can be used together; their load overlays are added before the battery optimizer runs.
 
@@ -186,17 +190,11 @@ These sensors are used by the dashboard power flow card and are available for au
 
 ## Configuration
 
-<p align="center">
-  <img src="images/app-ev-charging.png" alt="EV Charging" width="250"/>
-</p>
+In HA, open **Settings > Devices & Services > PowerSync > Configure > EV charging**. Configure the actual Tesla, OCPP, Generic, Zaptec or Sigenergy charger connection shown for the supported path. Select status/power and optional SoC/current entities from the correct charger/vehicle. A sensor alone does not provide stop/current control. The field reference below covers the connection choices and conditional inputs.
 
-1. In the mobile app: **Settings** > **EV Charging**
-2. Enable **Smart EV Charging**
-3. Select your **Charger Type**
-4. Enter charger connection details
-5. Set your **Grid Capacity** (typically 7kW single phase, 22kW three phase)
+Configure phase-current telemetry separately under **Configure > EV load management**. Use the installation's actual mains/EVSE limits rather than assuming a universal single/three-phase power value. The optimizer's total-site kW cap, session limit and phase-current limits are separate ceilings.
 
-In Home Assistant, the same connection settings are available under **Settings > Devices & Services > PowerSync > Configure > EV charging**. Mobile app charging modes and automation actions are app-level PowerSync controls; they are not separate Home Assistant Developer Tools services.
+In PowerSync Mobile, **Settings > EV Charging** opens **Smart Schedule**, **Solar Surplus**, **Scheduled Charging**, **Price-Level Charging**, **Home Power Setup** and **Your EVs & Chargers**. Choose the relevant mode or setup entry. These app controls and PowerSync automation actions are separate from HA Developer Tools services; see [Mobile App](Mobile-App) and [Controls and automations](Controls-and-Automations).
 
 ### Charging Parameters
 
@@ -245,3 +243,56 @@ slot:
 The battery and EV plans update together every 5 minutes.
 
 Forecast-only EV load uses the same load forecast overlay step, but it does not require EV integration to be enabled and does not create charger commands.
+
+## Field reference
+
+The tables use the current form labels and help text. They list the conditional field union: a field can be hidden for a different battery, provider, route or available integration. The instructions above explain those conditions. Existing saved/discovered values take precedence over fresh fallbacks. Rate units follow the provider; check the displayed currency/energy unit.
+
+### Teslemetry vehicle token — initial setup
+
+| Field | Meaning / input | Fallback / limits |
+| --- | --- | --- |
+| Teslemetry API token | Get a token from [https://teslemetry.com](https://teslemetry.com). This is only used for vehicle commands -- your Powerwall uses a separate connection. | Saved/detected value or the form’s shown fallback |
+
+### Vehicle API token — existing installation
+
+| Field | Meaning / input | Fallback / limits |
+| --- | --- | --- |
+| Teslemetry API token | Get a token from [https://teslemetry.com](https://teslemetry.com). This is only used for vehicle commands -- your Powerwall uses a separate connection. | Saved/detected value or the form’s shown fallback |
+
+### EV charging settings — existing installation
+
+| Field | Meaning / input | Fallback / limits |
+| --- | --- | --- |
+| Enable Tesla EV charging | Enable smart charging for Tesla vehicles. Not required for OCPP or Zaptec chargers. | Saved/detected value or the form’s shown fallback |
+| Tesla control method | Fleet API/Teslemetry = cloud API. Tesla BLE = local Bluetooth via ESPHome. Both = BLE with Fleet API fallback. | Saved/detected value or the form’s shown fallback |
+| Tesla BLE entity prefix | Must match your ESPHome device name(s). For multiple vehicles: my_tesla, wifes_tesla. Default: tesla_ble. | Saved/detected value or the form’s shown fallback |
+| Tesla VIN to BLE bridge mapping | Required for multiple Fleet vehicles in Both mode. Enter VIN=prefix pairs separated by commas, for example 5YJTEST0000000001=tesla_bridge_a,5YJTEST0000000002=tesla_bridge_b. Unmapped vehicles use Fleet commands only. | Saved/detected value or the form’s shown fallback |
+| Enable OCPP charger integration | Use chargers exposed by the HACS OCPP integration for status, sessions, and smart charging control. | Saved/detected value or the form’s shown fallback |
+| Legacy OCPP WebSocket port | Legacy setting kept for existing installs. PowerSync uses the HACS OCPP integration for charger communication. | 1–65535; step 1 |
+| Zaptec charger entity (HA) | Entity ID from the Zaptec HA integration (e.g. switch.zaptec_charger). Leave blank if using standalone mode. | Saved/detected value or the form’s shown fallback |
+| Zaptec installation ID | Installation device ID for current limiting. Leave blank to auto-detect. | Saved/detected value or the form’s shown fallback |
+| Enable Zaptec Cloud API | Connect directly to Zaptec Cloud API without the HA integration. | Saved/detected value or the form’s shown fallback |
+| Generic charger start confirmation timeout | Seconds to wait for fresh charging status or measured power after starting. Default 150 seconds; choose 30–300 seconds for your charger. An accepted command alone does not confirm charging. | 30–300 s; step 1 |
+| Enable generic charger | Control any charger with a switch entity in Home Assistant. | Saved/detected value or the form’s shown fallback |
+| Charger switch entity | Entity ID of the switch that starts/stops charging. Required. | Saved/detected value or the form’s shown fallback |
+| Charger amps entity | Entity ID for charge current control in amps. Leave blank if not supported. | Saved/detected value or the form’s shown fallback |
+| Connector status sensor | Entity ID reporting connector status. Leave blank to skip plug detection. | Saved/detected value or the form’s shown fallback |
+| EV charging power sensor | Entity ID reporting measured EV charging power in W or kW. Used for dashboard power and charging-state detection; leave blank if unavailable. | Saved/detected value or the form’s shown fallback |
+| EV battery SoC sensor | Entity ID reporting EV battery SoC as a percentage. Leave blank if unavailable. | Saved/detected value or the form’s shown fallback |
+| Fallback EV battery SoC sensor | Optional second EV battery SoC sensor. Used only when the primary SoC sensor is unavailable or invalid. | Saved/detected value or the form’s shown fallback |
+| Usable EV battery capacity | Optional usable capacity for the anonymous EV connected to this shared charger. Leave blank to use the estimated 60 kWh fallback. | 1.0–250.0 kWh; step 0.1 |
+| Enable Sigenergy EV charger | Use Sigenergy Modbus for EVAC/EVDC charger status and start/stop control. | Saved/detected value or the form’s shown fallback |
+| Sigenergy charger type | EVAC supports repeated starts. EVDC keeps conservative one-shot start protection; dynamic rate control is enabled when a charge power limit number entity is configured or detected. | Saved/detected value or the form’s shown fallback |
+| Sigenergy charger Modbus host | IP address of the Sigenergy Modbus endpoint. Defaults to the inverter Modbus host when blank. | Saved/detected value or the form’s shown fallback |
+| Sigenergy charger Modbus port | Modbus TCP port. Default: 502. | 1–65535; step 1 |
+| Sigenergy charger slave ID | Modbus slave ID for the charger or inverter exposing the EV charger registers. | 1–247; step 1 |
+| EVDC charge power limit entity | Optional HA number entity for EVDC max charging power in kW. Leave blank to auto-detect number.sigen_inverter_dc_charger_max_charging_power_limit. | Saved/detected value or the form’s shown fallback |
+| EVDC discharge power limit entity | Optional HA number entity for EVDC max discharging power in kW. Stored for V2X capability visibility; PowerSync does not schedule EVDC discharge. | Saved/detected value or the form’s shown fallback |
+
+### Zaptec Cloud credentials — existing installation
+
+| Field | Meaning / input | Fallback / limits |
+| --- | --- | --- |
+| Zaptec email | Your Zaptec account email (same as Zaptec Portal login). | Saved/detected value or the form’s shown fallback |
+| Zaptec password | Your Zaptec account password. | Saved/detected value or the form’s shown fallback |

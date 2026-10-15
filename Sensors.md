@@ -1,5 +1,7 @@
 # Sensors
 
+[Configuration index](Configuration) · [Battery connections](Battery-System-Setup)
+
 PowerSync automatically creates sensor entities for energy monitoring. The sensors available depend on your battery system and whether Smart Optimization is enabled.
 
 ---
