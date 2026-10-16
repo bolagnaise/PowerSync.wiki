@@ -112,6 +112,14 @@ newer same-vehicle stopped observation with fresh zero power; that independent
 observation does not establish that PowerSync caused the stop. BLE stops still
 require the existing wake and fresh vehicle-readback checks.
 
+From v2.12.1415, these stop warnings also cover Solar Surplus pauses caused by
+the home-battery floor, including Parallel Charging. If a stop fails or remains
+unconfirmed, PowerSync retains the previous commanded current and retries no
+more often than every 30 seconds while the pause remains in effect. It keeps
+checking fresh vehicle readings during the pause, including while the battery
+is between the pause and resume thresholds. A pending stop is no longer shown
+as a completed zero-current command.
+
 For a Tesla Smart Schedule start, an accepted Home Assistant service call is not treated as proof that the vehicle began charging. PowerSync waits up to 90 seconds for fresh, vehicle-specific charging state plus measured current or power before it creates the managed session. A vehicle already proven to be charging, such as after a Home Assistant reload, is recovered into the managed session without another start request. If a new start is not physically confirmed, PowerSync sends a vehicle-scoped compensating stop request, records whether Home Assistant accepted that request, rebuilds the plan from current SOC, and retries with a bounded backoff; the failed attempt does not leave a timer or ownership lease behind.
 
 The configured maximum current is a ceiling, not an instruction to overwrite a lower limit reported by the currently attached charger or vehicle. For example, if Smart Schedule is configured for 32 A but the active Tesla charging path reports 15 A, planning and commands remain capped at 15 A and the mismatch is logged. Raise that limit in the charger or Tesla controls only after confirming the circuit and EVSE support the higher current.
