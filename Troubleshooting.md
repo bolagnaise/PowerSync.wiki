@@ -202,9 +202,9 @@ PowerSync does not use GoodWe Off-grid mode as an automatic curtailment fallback
 
 ### ChatGPT connection storage
 
-ChatGPT plan explanations are optional. From v2.12.1420, a new connection's details are saved only when you choose **Continue with ChatGPT**, rather than during startup or a connection-status check.
+ChatGPT plan explanations are optional. From v2.12.1421, startup reads ChatGPT storage only when ChatGPT is the selected explanation provider. This also avoids checking registration-only files left by earlier versions when another provider is selected. A new connection's details are saved only when you choose **Continue with ChatGPT**.
 
-If `ChatGPT connection unavailable during setup: storage_unavailable` persists for an existing connection, this update does not repair the underlying storage problem. Include any Home Assistant storage errors from the same startup when reporting it. The warning does not prevent PowerSync from completing setup.
+If `ChatGPT connection unavailable during setup: storage_unavailable` appears while ChatGPT is selected, include any Home Assistant storage errors from the same startup when reporting it. Selecting ChatGPT restores a saved connection, but does not repair an underlying storage problem. The warning does not prevent PowerSync from completing setup.
 
 ## Mobile App
 
