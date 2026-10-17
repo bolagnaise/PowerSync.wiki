@@ -200,6 +200,12 @@ PowerSync does not use GoodWe Off-grid mode as an automatic curtailment fallback
 | Globird optimizer plans grid charge during a known peak window | Check `sensor.power_sync_tariff_schedule`. If it does not match the Tesla app tariff for the current time, reload PowerSync or restart Home Assistant so the Tesla tariff baseline is refreshed |
 | Profit Max has little effect on Globird | Check the real tariff, matching ZEROHERO model, remaining allowance, reserve/site limits and forecast. Profit Max changes valuation; it does not change the account rates or cap. See [Optimization settings](Optimization-Settings) |
 
+### ChatGPT connection storage
+
+ChatGPT plan explanations are optional. From v2.12.1420, a new connection's details are saved only when you choose **Continue with ChatGPT**, rather than during startup or a connection-status check.
+
+If `ChatGPT connection unavailable during setup: storage_unavailable` persists for an existing connection, this update does not repair the underlying storage problem. Include any Home Assistant storage errors from the same startup when reporting it. The warning does not prevent PowerSync from completing setup.
+
 ## Mobile App
 
 | Issue | Solution |
