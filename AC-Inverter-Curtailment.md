@@ -338,3 +338,7 @@ The tables use the current form labels and help text. They list the conditional 
 | Zero export grid profile name | Full name of a zero-export grid profile if available (for fallback curtailment). | Saved/detected value or the form’s shown fallback |
 | Use installer account | Enable if using an installer Enlighten account. Required for grid profile switching. | Saved/detected value or the form’s shown fallback |
 | Enable load following mode | Enable if you do NOT have a 0W export limit. Uses calculated power limits based on home load. Leave off if you have a 0W export profile (most users). | Saved/detected value or the form’s shown fallback |
+
+## Negative retail import prices
+
+The optional [negative import solar policy](Negative-Import-Solar) stops PV generation rather than only limiting grid export. It supports native production controls where available and explicitly selected PV-production entities for any brand. It is off by default and includes exact-setting recovery and separate physical confirmation.

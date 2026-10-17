@@ -324,3 +324,7 @@ Created when PowerSync's built-in Solcast client is enabled. When the Solcast, O
 ## Optimiser subscription status
 
 Subscription access is shown in integration options → **Optimiser access**, the optimisation API's `licensing` object, and compatible mobile versions. The licence status API is `/api/power_sync/licensing?entry_id=<entry>`; no new subscription sensor entity is introduced by this change. Paid eligibility, optimiser enablement, pending hardware restoration and physical command confirmation are separate states. Monitoring and manual controls remain free.
+
+### Solar Production Control
+
+The Solar Production Control sensor separates stop requests, command acknowledgement, device-limit readback, physical solar reduction and pending restoration. `Stopped` requires fresh controlled-PV power falling from over 100 W before the command to at most 100 W afterward. Zero grid export or a zero solar reading at night does not establish that transition. See [Negative Import Solar](Negative-Import-Solar) for configuration and inverter coverage.

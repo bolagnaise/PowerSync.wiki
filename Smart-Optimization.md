@@ -168,3 +168,7 @@ model preserves the saved API key; switching providers requires that provider's 
 | <a id="confidence-decay-dynamic-pricing-only"></a><a id="example"></a><a id="asymmetric-decay"></a><a id="opt-in-amber-forecast-confidence"></a><a id="technical-optimizer-details"></a><a id="solve-cycle"></a><a id="inputs"></a><a id="price-processing"></a><a id="lp-formulation"></a><a id="economic-model"></a><a id="constraints"></a><a id="export-permissions"></a><a id="action-mapping"></a><a id="execution-layer"></a><a id="optimizer-reserve-vs-hardware-reserve"></a><a id="runtime-safeguards"></a><a id="why-the-schedule-may-look-conservative"></a>[Optimization Technical Reference](Optimization-Technical-Reference) | Earlier detailed links lead to this reference. |
 | <a id="away-mode"></a><a id="how-to-use"></a><a id="recovery-status"></a>[Controls and Automations](Controls-and-Automations) | Earlier detailed links lead to this reference. |
 | <a id="forecast-sensors"></a>[Sensors](Sensors) | Earlier detailed links lead to this reference. |
+
+## Negative import solar production control
+
+The optional [negative import solar policy](Negative-Import-Solar) can remove controlled PV from the plan during negative retail buy-price slots. Whole-site forecasting requires the explicit all-PV setting and confirmed device controls. Deliberate stops are excluded from solar forecast learning. Off-grid projections exclude negative import slots.
