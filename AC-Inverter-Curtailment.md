@@ -12,7 +12,7 @@ Battery export curtailment and Sigenergy DC solar curtailment have separate opt-
 
 **Load-Following Mode:** Most supported brands can track your real-time home load. Instead of shutting the inverter down to zero, the output limit is set to match your current consumption — solar keeps powering the house and charging the battery, only the grid export is blocked. A fast 30-second update timer re-applies the limit as your load changes throughout the day. If home load data is unavailable, the inverter falls back to zero export.
 
-Some hardware paths are zero-export only: Sigenergy and AlphaESS rely on their inverter export-limit registers, and Enphase grid-profile fallback can only switch to a configured zero-export profile. Fronius defaults to using the inverter's preconfigured export limit unless Load-Following Mode is enabled in PowerSync.
+Some hardware paths are zero-export only: Sigenergy and AlphaESS rely on their inverter export-limit registers, and Enphase grid-profile fallback can only switch to a configured zero-export profile. Fronius GEN24 prefers an available native Export soft limit control from the Fronius Modbus companion integration. Otherwise, Fronius uses the inverter's preconfigured export limit unless Load-Following Mode is enabled in PowerSync.
 
 **Restore SOC Threshold:** If curtailment is active but your battery level drops below this value (default 98%), the inverter is restored to full output so the battery can charge. Raise this if you want curtailment to hold longer; lower it if you want the battery to have more room before restoration kicks in.
 
@@ -75,13 +75,23 @@ SG2.5RS, SG3.0RS, SG3.6RS, SG4.0RS, SG5.0RS, SG6.0RS, SG7.0RS, SG8.0RS, SG10RS, 
 | Port | 502 |
 | Slave ID | 1 |
 
+### GEN24 native Export soft limit
+
+From v2.12.1424, PowerSync prefers the Fronius Modbus companion integration’s **Export soft limit** number when it belongs to the configured solar inverter. With a Fronius Smart Meter, setting this site limit to 0 W lets the inverter follow household demand internally. This addresses setups where an AC output-limit setting is accepted but export continues.
+
+The companion integration must already expose an available Export soft limit number in watts, using local technician Web API access. PowerSync matches the configured solar host to one companion entry and its registered control; it does not obtain credentials itself. The existing Modbus connection is still used to clear PowerSync’s AC output cap.
+
+PowerSync saves the original soft limit before changing it and restores that exact value when curtailment ends. The saved value survives a reload or restart, and failed restores retain the value for retry. Disable separate export-limit automations while PowerSync owns this control. Accepted settings do not prove physical curtailment: status remains pending until fresh site readings show export at or below 100 W.
+
+The native path takes precedence over the option below when available. If no native number is exposed, PowerSync keeps using its existing Modbus mode. If a native control becomes unavailable during a session, PowerSync retains its restore obligation rather than switching controls.
+
 ### Fronius-Specific Option: Load-Following Mode
 
 | Setting | Default | Description |
 |---------|---------|-------------|
 | Load-Following Mode | Off | Enable for direct power-limit control |
 
-**Load-Following Mode off (default):** PowerSync disables power limiting entirely. The inverter falls back to whatever export limit is pre-configured in its settings. For zero export, the inverter's built-in soft export limit must be set to 0 W by your installer — PowerSync doesn't touch this value.
+**Load-Following Mode off (default):** PowerSync disables power limiting entirely. The inverter falls back to whatever export limit is pre-configured in its settings. For zero export on this fallback path, the inverter's built-in soft export limit must be set to 0 W by your installer; this fallback does not change that value.
 
 **Load-Following Mode on:** PowerSync writes a calculated power limit directly via Modbus. Rated capacity is auto-detected from the inverter. Use this mode if you don't have a 0 W export profile configured and want PowerSync to actively track home load.
 
