@@ -37,7 +37,7 @@ With no production entities selected, the following native controls are used:
 
 | Adapter | Production operation | Conditions and restore |
 | --- | --- | --- |
-| Enphase | DPEL with `enable=true`, `export_limit=false`, `limit_value_W=0`, dynamic limiting enabled | Requires readable modern DPEL settings and write access. Refreshes every 15 seconds. Restores the captured control fields, preserving fresh installer metadata. No DER, profile, opposite-export-flag or disabled-limiting fallback. |
+| Enphase | DPEL production limiting with the existing Gateway or digital-input relay mode preserved | Requires a readable baseline for the active mode and write access. Static Gateway mode uses a 0 W production limit; relay mode uses a zero-production relay table. Refreshes every 15 seconds. Restores the captured controls, preserving fresh installer metadata. No DER, profile or opposite-export-flag fallback. |
 | Fronius | SunSpec active output limit at 0% | Separate PV inverter only. Saves enable, limit and reversion settings; does not introduce a reversion-to-100% timeout that could overwrite a prior cap. Fronius GEN24 storage entries require an independently verified PV-only entity instead. |
 | Sungrow SG | Run-mode register `5005=206` | Explicitly known standalone SG model and readable run-mode baseline required. Restores the saved run mode; never stops an SH hybrid or changes its battery settings. |
 | SolarEdge | Active-power limit at 0% | Separate PV topology; duplicate battery endpoint remains blocked. Restores the previous percentage, including non-default limits. |
@@ -54,6 +54,14 @@ zero at night, physical confirmation remains unknown. Command attempted,
 acknowledgement, device readback and physical convergence are separate attributes.
 `restore_required` identifies an outstanding ownership record;
 `restore_pending` identifies recovery currently awaiting completion.
+
+From v2.12.1426, native Enphase control accepts mode-specific settings: static
+Gateway mode need not return a relay table, and relay mode need not return a
+static watt limit. PowerSync preserves the mode during stop and restore and can
+recover restore records saved by earlier releases. Missing active-mode settings
+still block commands. This compatibility correction does not establish that a
+particular gateway firmware, grid profile or microinverter combination physically
+enforces the limit; fresh controlled-PV readings remain necessary.
 
 ## Price validity and recovery
 
