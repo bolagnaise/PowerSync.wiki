@@ -122,6 +122,27 @@ The native path takes precedence over the option below when available. If no nat
 
 ---
 
+## Enphase through Envoy Installer
+
+If you already use [Enphase Envoy Installer](https://github.com/vincentwolsink/home_assistant_enphase_envoy_installer), PowerSync can use its DPEL controls without a separate gateway login. Install and configure that integration first with the Enphase account permissions required to expose working DPEL controls. Keep the existing **Enphase** brand selection for PowerSync's direct gateway connection.
+
+In **PowerSync > Configure > AC Inverter**, select **Enphase (Envoy Installer integration)**. Enter the **Inverter entity prefix**: for `number.envoy_123456789012_dpel_limit`, enter `envoy_123456789012`. The gateway's DPEL switch (normally `switch.envoy_123456789012_dpel`) and mode select must be enabled and available on the same Envoy device. PowerSync resolves their registered identities, including renamed switches and selects. The limit must report watts. This connection does not need a host, port, or PowerSync-stored Enphase credentials.
+
+Choose one of the two modes shown in the model selector:
+
+| Mode | What PowerSync requests |
+| --- | --- |
+| **Native zero-export load following** (default) | DPEL **Export**, **0 W**, enabled. The Envoy follows local demand using its own metering; it can continue producing for the house and battery. PowerSync does not repeatedly rewrite a home-load target. |
+| **Production limit follows site load** | DPEL **Production**, enabled, with an output cap in watts based on PowerSync's available site-load and battery-charge readings. PowerSync refreshes the cap as demand changes; missing demand prevents a new cap. |
+
+The manual `power_sync.curtail_inverter` action with `mode: shutdown` requests **Production, 0 W**. Export at 0 W is a grid-export limit and does not stop all solar production. The separate **Stop Solar When Import Is Negative** feature still needs its own supported PV-production control; this bridge does not automatically provide that feature.
+
+PowerSync saves the prior DPEL mode, watt limit, and enabled state before changing them, and restores those values when curtailment ends, including after a restart. An interrupted command keeps its recovery record until restoration is confirmed by entity readback. If another automation or person changes the controlled DPEL values, PowerSync refuses to overwrite them. Turn off automations that control these same entities before handing DPEL control to PowerSync.
+
+The bridge checks entity readback after writes. Confirm the physical result using contemporaneous solar and grid power; an accepted service call or a DPEL setting alone is not physical proof. Each command targets the selected Envoy entities rather than the integration's global DPEL services.
+
+---
+
 ## Enphase (IQ Gateway / Envoy)
 
 Curtailment controls export at the microinverter level via the IQ Gateway's local interface.
