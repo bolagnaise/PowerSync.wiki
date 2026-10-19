@@ -102,6 +102,8 @@ After a BLE command is sent, PowerSync checks fresh vehicle readback. An uncerta
 
 When Tesla BLE reports Stopped or Complete, PowerSync rejects an unchanged positive power value that predates that state. A delayed positive value is also rejected once the non-charging state has continued reporting for more than 90 seconds. Updates to entity attributes do not restart this window or make unchanged watts a new measurement. This prevents phantom EV power from reducing Home Load after charging finishes; it does not establish a measured zero or prove that PowerSync stopped the vehicle.
 
+The calculated site EV total is not a separate charger reading. PowerSync uses actual Tesla Wall Connector records or Home Assistant charger meters to add Wall Connector telemetry. This keeps an old EV total from restoring charging after completion or appearing as an extra Wall Connector after unplugging, and prevents it from repeatedly reducing Home Load.
+
 
 With Solar Surplus enabled, PowerSync uses Tesla charging state and measured charging power to distinguish an active charge from a stopped session. When reliable telemetry reports stopped at 0 W, stale commanded current is removed from the surplus calculation and PowerSync can restart charging after the configured sustained-surplus delay. If either signal is unavailable, the previous commanded-load fallback remains in place rather than assuming the vehicle has stopped.
 
