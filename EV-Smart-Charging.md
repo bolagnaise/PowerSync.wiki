@@ -100,6 +100,8 @@ A BLE bridge being online or discovering the car does not mean the vehicle has w
 
 After a BLE command is sent, PowerSync checks fresh vehicle readback. An uncertain response is not an immediate reason to repeat the write through another provider. An uncertain start uses the vehicle-specific physical charging check; if charging cannot be confirmed, PowerSync requests a stop for that same vehicle. Charging-state aliases are supported, and actual current or power is required for start confirmation. Weak BLE coverage can still require moving or repairing the bridge; a software update cannot repair the radio connection itself.
 
+When Tesla BLE reports Stopped or Complete, PowerSync rejects an unchanged positive power value that predates that state. A delayed positive value is also rejected once the non-charging state has continued reporting for more than 90 seconds. Updates to entity attributes do not restart this window or make unchanged watts a new measurement. This prevents phantom EV power from reducing Home Load after charging finishes; it does not establish a measured zero or prove that PowerSync stopped the vehicle.
+
 
 With Solar Surplus enabled, PowerSync uses Tesla charging state and measured charging power to distinguish an active charge from a stopped session. When reliable telemetry reports stopped at 0 W, stale commanded current is removed from the surplus calculation and PowerSync can restart charging after the configured sustained-surplus delay. If either signal is unavailable, the previous commanded-load fallback remains in place rather than assuming the vehicle has stopped.
 
