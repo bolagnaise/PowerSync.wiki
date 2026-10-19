@@ -106,6 +106,8 @@ When a Tesla site is configured, PowerSync also exposes helper entities for loca
 
 Automatic curtailment uses the configured AC inverter settings and current price/load data. Manual `load_following` mode passes home load to controllers that support it; unsupported paths fall back to zero export or native curtailment behavior.
 
+For Enphase (Envoy Installer integration), PowerSync waits up to 15 seconds after each DPEL service call for Home Assistant to confirm the changed setting. Delayed HA refreshes no longer cause an immediate failure. Missing confirmation or a conflicting control change stops further writes and preserves the saved settings for a later restore. This does not change Envoy or Enlighten communication timeouts, and confirmation of settings does not prove a change in solar output.
+
 ## Data Services
 
 | Service | Description | Parameters |
