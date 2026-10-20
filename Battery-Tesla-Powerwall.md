@@ -6,6 +6,8 @@ Choose the battery during initial setup. Later, use **Settings > Devices & Servi
 
 ## Connection choices
 
+When returning from Amber Smart Shift or another battery backend, complete **Configure > Change battery / control method > Tesla**, then choose your **Tesla energy site** from the connected account when prompted. The site must be saved before PowerSync reloads. For an entry already reporting a missing energy site, open **Configure > Tesla API connection** to select it again. Smart Shift mode control does not provide Tesla's Grid Export setting or Powerwall solar curtailment.
+
 | Connection method | What this route provides |
 | --- | --- |
 | Configured Tesla provider | Telemetry and controls through the configured Tesla provider; API permissions and site capabilities still apply. |
