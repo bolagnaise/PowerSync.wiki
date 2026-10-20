@@ -120,6 +120,10 @@ For Amber users with usage tracking enabled, PowerSync also creates metered bill
 | Month To Date Billed Cost | `sensor.power_sync_amber_usage_month_cost` | currency | Actual metered month-to-date cost |
 | Month To Date Battery Savings | `sensor.power_sync_amber_usage_month_savings` | currency | Estimated month-to-date battery savings |
 
+From v2.12.1432, Amber metered totals, including **Amber Metered Today** in the mobile app, use the saved **Daily supply charge** from **Configure > Smart Optimization**, even when Cost Neutral is off. Enter major currency units per day, for example `1.08` for AUD 1.08/day; an explicit `0` means no daily supply charge.
+
+Saving a new daily rate updates subsequent summaries without a Home Assistant restart or another Amber usage fetch. The current rate applies to all days included in a summary or date range; historical tariff changes are not tracked. If no valid daily rate is saved, PowerSync retains the monthly allowance divided by the number of days in each month, defaulting to $25/month when no monthly value is configured. Import costs, export earnings and battery savings calculations are unchanged. Partial-day and missing-data rules still apply.
+
 ---
 
 ## EV Sensors (v2.6.5+)

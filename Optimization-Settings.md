@@ -10,7 +10,7 @@ Open **Configure > Smart Optimization**. Existing-install settings are grouped b
 
 **Enable Profit Max** makes the optimizer more willing to use stored energy for profitable exports. **Enable Cost Neutral** aims to offset the day's projected supply/import costs before preserving discretionary battery energy. Choose one goal. In this HA form, Cost Neutral takes precedence if both are enabled. To switch to Profit Max, explicitly turn Cost Neutral off and Profit Max on before saving. Natural solar export is separate from discretionary battery export.
 
-**Daily supply charge** contributes to the Cost Neutral target. **Enable Charge By Time**, **Charge By Time target time** and **Charge By Time target SOC** set an explicit charging deadline. The fresh fallback is 17:15 and 100%; use the target that suits your site. Charge By Time is separate from Profit Max and remains subject to charging/site restrictions and available energy.
+**Daily supply charge** contributes to the Cost Neutral target and, from v2.12.1432, Amber metered totals even when Cost Neutral is off. See [Amber usage sensors](Sensors#amber-usage-sensors) for daily-rate precedence and the legacy monthly fallback. **Enable Charge By Time**, **Charge By Time target time** and **Charge By Time target SOC** set an explicit charging deadline. The fresh fallback is 17:15 and 100%; use the target that suits your site. Charge By Time is separate from Profit Max and remains subject to charging/site restrictions and available energy.
 
 ## Reserve controls
 
@@ -358,7 +358,7 @@ The tables use the current form labels and help text. They list the conditional 
 | Amber Forecast Confidence | Reduce reliance on uncertain future Amber export spikes. Opt-in; may export earlier and miss a later higher price. This changes optimizer valuation only, not tariff prices or safety limits. | Fallback Off |
 | Enable Profit Max | Let Smart Optimization prioritise profitable export opportunities instead of holding battery charge for later by default. Mutually exclusive with Cost Neutral. | Fallback Off |
 | Enable Cost Neutral | Allow discretionary battery export only until today's projected supply and import costs are offset, then preserve the battery for self-consumption. Natural solar export is not capped. Mutually exclusive with Profit Max. | Fallback Off |
-| Daily supply charge | Fixed daily electricity supply charge included in the Cost Neutral target. Enter 0 when your plan has no fixed daily charge. | Fallback 0.0; 0.0–500.0; step 0.01 |
+| Daily supply charge | Fixed daily electricity supply charge included in the Cost Neutral target and Amber metered totals. Enter 0 when your plan has no fixed daily charge. | Fallback 0.0; 0.0–500.0; step 0.01 |
 | Enable Charge By Time | Force Smart Optimization to reach the configured target SOC by the configured time. | Fallback Off |
 | Charge By Time target time | HH:MM time for Charge By Time to reach the configured target SOC. Default 17:15. | Fallback 17:15 |
 | Charge By Time target SOC | Battery SOC Charge By Time should target by the configured time. Default 100%. | 0–100 %; step 1 |
@@ -405,7 +405,7 @@ The tables use the current form labels and help text. They list the conditional 
 | Grid charge SOC cap | Advanced: stop forced grid charging once forecast battery SOC reaches this cap. Solar surplus can still charge above the cap. | 0–100 %; step 1 |
 | Enable Profit Max | Let Smart Optimization prioritise profitable export opportunities instead of holding battery charge for later by default. Mutually exclusive with Cost Neutral. | Saved/detected value or the form’s shown fallback |
 | Enable Cost Neutral | Allow discretionary battery export only until today's projected supply and import costs are offset, then preserve the battery for self-consumption. Natural solar export is not capped. Mutually exclusive with Profit Max. | Saved/detected value or the form’s shown fallback |
-| Daily supply charge | Fixed daily electricity supply charge included in the Cost Neutral target. Enter 0 when your plan has no fixed daily charge. | 0.0–500.0; step 0.01 |
+| Daily supply charge | Fixed daily electricity supply charge included in the Cost Neutral target and Amber metered totals. Enter 0 when your plan has no fixed daily charge. | 0.0–500.0; step 0.01 |
 | Enable Charge By Time | Force Smart Optimization to reach the configured target SOC by the configured time. | Saved/detected value or the form’s shown fallback |
 | Charge By Time target time | HH:MM time for Charge By Time to reach the configured target SOC. Default 17:15. | Saved/detected value or the form’s shown fallback |
 | Charge By Time target SOC | Battery SOC Charge By Time should target by the configured time. Default 100%. | 0–100 %; step 1 |
