@@ -82,6 +82,16 @@ When DC curtailment is active, the inverter's effective export limit temporarily
 
 After saving connection changes, allow the integration reload to complete. Check fresh battery SOC, grid/solar/battery power and home-load readings for the selected site. Compare signs and totals with the vendor/upstream readings. Planning sensors can update on a monitoring route; that does not establish dispatch capability. Verify any permitted control separately using readback and measured power.
 
+## Planned export and measured power
+
+The optimizer's export power is the planned battery contribution. Sigenergy uses
+a separate whole-site export ceiling, so total grid export can be higher when
+solar is available, and actual battery power can change with solar and house
+loads. With solar present, PowerSync preserves PV-first operation rather than
+forcing the battery to match every planned watt. From v2.12.1447, a small battery
+export that meets its requested power no longer triggers a command refresh just
+because it is below 500 W. Low battery output can still trigger a refresh.
+
 ## Field reference
 
 The tables use the current form labels and help text. They list the conditional field union: a field can be hidden for a different battery, provider, route or available integration. The instructions above explain those conditions. Existing saved/discovered values take precedence over fresh fallbacks. Rate units follow the provider; check the displayed currency/energy unit.
