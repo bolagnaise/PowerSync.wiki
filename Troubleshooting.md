@@ -232,6 +232,7 @@ PowerSync does not use GoodWe Off-grid mode as an automatic curtailment fallback
 | "Missing forecast data" | Ensure price data is configured and the selected supported solar forecast source is available, such as Solcast, Open-Meteo Solar Forecast, or Volcast |
 | Schedule not updating | Tap **Refresh Now** in the mobile app; check logs for errors |
 | Optimizer not starting | Try restarting Home Assistant; check logs for dependency errors |
+| Smart Optimization reports an access error after switching it off or changing back from Native, even though HA optimiser access is available | Update PowerSync via HACS. Reloaded entries can now enable Smart Optimization again. If access is still denied, check the access summary and pairing status under **HA optimiser access** |
 | Incorrect cost during force mode | Expected — force modes use temporary rate overrides; costs recalculate when mode ends |
 | Globird optimizer plans grid charge during a known peak window | Check `sensor.power_sync_tariff_schedule`. If it does not match the Tesla app tariff for the current time, reload PowerSync or restart Home Assistant so the Tesla tariff baseline is refreshed |
 | Profit Max has little effect on Globird | Check the real tariff, matching ZEROHERO model, remaining allowance, reserve/site limits and forecast. Profit Max changes valuation; it does not change the account rates or cap. See [Optimization settings](Optimization-Settings) |
