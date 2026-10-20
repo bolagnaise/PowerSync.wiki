@@ -73,7 +73,8 @@ When Tesla or Teslemetry rate-limits a tariff upload, PowerSync shares the
 Retry-After cooldown across tariff sync, force charge/discharge and restore
 uploads to that site through the same provider. Competing uploads are deferred
 without queuing an old tariff. A force request may fail and need a later retry;
-pending restore cleanup remains armed. Other API clients can still consume the
+pending restore cleanup remains armed and waits for the known cooldown before
+retrying. Other API clients can still consume the
 provider's allowance, so this does not guarantee that all 429 responses disappear.
 
 ## Tesla BLE EV Charging
