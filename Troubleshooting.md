@@ -64,6 +64,18 @@ Assistant and PowerSync versions, and which Tesla integration failed. This
 specific dependency conflict does not establish that every unrelated integration
 failure has the same cause.
 
+PowerSync accepts Amber current intervals of 5, 15 or 30 minutes while their
+timestamps cover the current time. A stale interval is still rejected. Prices
+displayed by a separate Amber integration do not establish which price response
+PowerSync received.
+
+When Tesla or Teslemetry rate-limits a tariff upload, PowerSync shares the
+Retry-After cooldown across tariff sync, force charge/discharge and restore
+uploads to that site through the same provider. Competing uploads are deferred
+without queuing an old tariff. A force request may fail and need a later retry;
+pending restore cleanup remains armed. Other API clients can still consume the
+provider's allowance, so this does not guarantee that all 429 responses disappear.
+
 ## Tesla BLE EV Charging
 
 Smart Schedule can own an active charging controller while the car is paused or
