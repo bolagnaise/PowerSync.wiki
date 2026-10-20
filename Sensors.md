@@ -234,6 +234,8 @@ Tesla Powerwall users may receive additional cloud energy-history sensors and lo
 
 Created after Powerwall local pairing is completed. See [Battery System Setup](Battery-System-Setup#powerwall-local-control-pairing) for the pairing process.
 
+Powerwall grid status, System Island State, the Off-Grid binary sensor, and the On-Grid/Off-Grid switches use the gateway’s grid contactor and grid-health readings. A closed contactor with healthy grid readings reports connected; an open contactor with a healthy home microgrid reports islanded, even when utility power is available. Missing, invalid, or unhealthy readings remain unknown. The gateway’s `BACKUP` policy, successful pairing, and site shutdown do not establish whether it is disconnected from the grid.
+
 | Sensor | Entity ID Pattern | Description |
 |--------|-------------------|-------------|
 | System Island State | `sensor.power_sync_pw_system_island_state` | Local grid/island status |
