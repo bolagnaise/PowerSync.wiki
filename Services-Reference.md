@@ -31,6 +31,7 @@ PowerSync services are battery-agnostic where possible. Brand-specific control i
 - `power_w` is best-effort. ESY Sunhome is mode-only, and SAJ H2/HS2 uses a percentage of rated power through the upstream SAJ integration.
 - `hold_battery_soc` is strongest on Modbus systems with a standby/backup mode. Tesla and AlphaESS are best-effort; solar surplus can still move SOC.
 - Force charge/discharge state is persisted across Home Assistant restarts. If a timed force mode is still valid after restart, PowerSync restores the mode and its expiry timer; if it expired during downtime, PowerSync restores normal operation. SolarEdge is an exception: startup does not replay persisted force commands or timers. Retained or uncertain controls require [supervised reconciliation](SolarEdge-Control-Recovery).
+- After Tesla force discharge, including cleanup of a failed start, PowerSync checks the Tesla battery SOC before restoring the saved backup reserve. If the saved reserve exceeds the measured SOC, it skips that reserve write to avoid triggering grid charging and notifies you to set the reserve manually. This does not confirm that physical discharge stopped; check battery and grid power as well.
 
 ## SolarEdge Control Recovery
 
