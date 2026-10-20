@@ -25,6 +25,27 @@
 | Globird tariff schedule shows the wrong period/rate | Set the correct Globird/TOU tariff in the Tesla app, remove any stale PowerSync custom tariff fallback if present, then restart Home Assistant or reload PowerSync |
 | Globird exports outside the ZEROHERO/Super Export window | Check the exact preset, real base FiT, remaining capped bonus, minimum battery export price and active controller. Do not replace real base rates with zero or the uncapped boosted total. See [GloBird](Provider-GloBird) |
 
+### Tesla tariff rate limiting
+
+A Tesla or Teslemetry `429` means the tariff upload was rejected. PowerSync
+shares the reported cooldown between normal sync, force and restore uploads for
+the same site. From v2.12.1442, an upload waiting to retry also checks that a
+newer force/restore command has not replaced it. An expired force tariff is not
+retried or activated; cleanup remains responsible for restoring the prior state.
+A deferred upload is not confirmation that the requested mode is active.
+
+Teslemetry also limits time-of-use updates to [10 per 45 minutes per energy
+site](https://teslemetry.com/docs/getting-started/api). Other API clients and
+frequent force/restore transitions can consume that allowance. Changing an Amber
+API key does not reset Tesla/Teslemetry's tariff allowance.
+
+`Amber WebSocket did not provide a price; using REST API fallback` means PowerSync
+is switching price sources. Check the following REST fetch and current-price
+lines before concluding that pricing is unavailable. A `tariff_rate` 404 followed
+by a successful `site_info` fallback likewise does not prove tariff retrieval
+failed. Keep accepted upload, tariff readback and measured battery/grid power
+separate when checking recovery.
+
 ### Tesla integrations fail after a PowerSync update
 
 An affected upgrade can leave incompatible shared Tesla libraries installed.
