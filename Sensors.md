@@ -239,13 +239,21 @@ Powerwall grid status, System Island State, the Off-Grid binary sensor, and the 
 | Sensor | Entity ID Pattern | Description |
 |--------|-------------------|-------------|
 | System Island State | `sensor.power_sync_pw_system_island_state` | Local grid/island status |
+| v1r Device | `sensor.power_sync_pw_v1r_device` | Gateway device class from local Common API identity data |
+| v1r Firmware | `sensor.power_sync_pw_v1r_firmware` | Gateway firmware version from local Common API identity data |
+| v1r Network | `sensor.power_sync_pw_v1r_network` | Active gateway network route |
+| v1r Internet | `sensor.power_sync_pw_v1r_internet` | Gateway internet reachability |
 | Powerwall Count | `sensor.power_sync_pw_count` | Number of detected Powerwall blocks |
 | Active Alerts | `sensor.power_sync_pw_active_alerts` | Count and attributes for local gateway alerts |
 | Per-pack SOC | `sensor.powerwall_1_soc`, `sensor.powerwall_2_soc`, ... | State of charge by Powerwall pack |
 | Per-pack Capacity | `sensor.powerwall_1_capacity`, ... | Energy capacity by pack |
-| Per-pack Voltage | `sensor.powerwall_1_voltage`, ... | Pack voltage |
-| Per-pack Temperature | `sensor.powerwall_1_temperature`, ... | Pack temperature |
+| Per-pack Voltage | `sensor.powerwall_1_voltage`, ... | Created only when the scan supplies pack voltage |
+| Per-pack Temperature | `sensor.powerwall_1_temperature`, ... | Created only when the scan supplies pack temperature |
 | Per-pack SOH | `sensor.powerwall_1_soh`, ... | State of health by pack |
+
+The automatic Powerwall BMS scan supplies per-pack energy, SOC, capacity, and nameplate-relative health. It currently does not supply per-pack voltage or temperature; those optional entities require a scan payload containing the corresponding readings. No voltage or temperature is inferred from pack order or other measurements.
+
+The local Device and Firmware diagnostics support both older and newer gateway identity formats. An unsupported, invalid, or unmatched response remains unavailable and is reported in the diagnostic errors.
 
 ### Tesla Status Binary Sensors
 
