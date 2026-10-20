@@ -22,6 +22,8 @@ All battery systems get these real-time power sensors:
 | Battery Max Discharge Power | `sensor.power_sync_battery_max_discharge_power` | kW | BMS or configured maximum discharge power used by force modes and app sliders; the FoxESS entity bridge uses a usable live pack-voltage entity when converting current limits to power |
 | Battery Mode | `sensor.power_sync_battery_mode` | — | Current PowerSync mode: normal, force charge, force discharge, hold SOC, or self-consumption |
 
+Live energy sensors become unavailable when their source telemetry is not ready or the flow snapshot is stale. A control-health update does not refresh the age of the underlying power readings. For SolarEdge, PowerSync checks when the HA source sensors last reported; cached values older than two minutes cannot be used for telemetry-dependent control or energy accounting. Fresh reports restore availability automatically. See [SolarEdge troubleshooting](Troubleshooting#solaredge) if the inverter app and PowerSync disagree.
+
 ---
 
 ## Price and Tariff Sensors
