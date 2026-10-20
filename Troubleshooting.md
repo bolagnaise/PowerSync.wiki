@@ -19,6 +19,7 @@
 | No Tesla sites found (Fleet) | Ensure the Tesla Fleet integration is loaded and working |
 | No Tesla sites found (Teslemetry) | Ensure your Tesla account is linked in Teslemetry |
 | HA prompts to re-authenticate | Token was revoked or invalidated. Visit https://api.powersync.cc/auth/start, sign in again, and paste the new token into the reauth form |
+| PowerSync reports Tesla API unavailable with `token_revoked` / `reauth_required` | Tesla authorization has expired or been revoked, even if your PowerSync session still works. Complete the PowerSync reauthentication prompt in Home Assistant Settings → Repairs, using the sign-in link in that form and pasting the new `psync_` token. Repeated polling or restarting cannot renew revoked Tesla authorization. |
 | `psync_` token rejected as invalid | Tokens start with `psync_` followed by 43 characters. Make sure you copied the whole token from the success page |
 | Live status returns wrong values | If you've moved between regions, revoking and re-authenticating will refresh the cached region |
 | Globird tariff schedule shows the wrong period/rate | Set the correct Globird/TOU tariff in the Tesla app, remove any stale PowerSync custom tariff fallback if present, then restart Home Assistant or reload PowerSync |
