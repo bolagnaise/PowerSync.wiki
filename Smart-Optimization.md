@@ -62,6 +62,14 @@ can change the plan; current inverter readings establish actual charging.
 Warnings about an earlier unsuccessful calculation can still appear when
 PowerSync produces a fallback plan.
 
+## Tesla restart cleanup
+
+For Tesla sites, restoration also requires the normal tariff upload to verify.
+If an upload is throttled or a setting cannot be confirmed, PowerSync retains
+cleanup for retry. After a restart, Smart Optimization waits for that cleanup
+to finish; a 30-second startup warning means that optimisation attempt was
+skipped while restoration remains pending. Tesla/Teslemetry cooldowns still apply.
+
 ## Features
 
 | Feature | Description |
