@@ -181,3 +181,7 @@ model preserves the saved API key; switching providers requires that provider's 
 ## Negative import solar production control
 
 The optional [negative import solar policy](Negative-Import-Solar) can remove controlled PV from the plan during negative retail buy-price slots. Whole-site forecasting requires the explicit all-PV setting and confirmed device controls. Deliberate stops are excluded from solar forecast learning. Off-grid projections exclude negative import slots.
+
+### Local AI response time
+
+For Ollama, Open WebUI and other local OpenAI-compatible providers, **Local AI timeout (seconds)** defaults to **120 seconds** and accepts **30–600 seconds**. Set it in the AI Plan Explanation card’s settings or the integration’s AI explanation options. The card waits five seconds longer than the server budget; a compatibility retry shares the same budget. Reload the dashboard after updating to load the new control. Reasoning and effort settings remain controlled by your local server.
