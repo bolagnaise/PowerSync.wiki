@@ -44,3 +44,7 @@ The tables use the current form labels and help text. They list the conditional 
 | Field | Meaning / input | Fallback / limits |
 | --- | --- | --- |
 | Battery / control method | Choose the primary battery, inverter, or external controller PowerSync should use. | Saved/detected value or the form’s shown fallback |
+
+## Amber Smart Shift
+
+Choose **Amber Smart Shift — native cloud battery control** and the **PowerSync native Amber Smart Shift** profile. See [native Amber battery setup and operation](Amber-Smart-Shift).

@@ -239,3 +239,7 @@ The authenticated status API is `GET /api/power_sync/licensing?entry_id=<entry>`
 ## Configuration flow limitations
 
 For a missing control, an unexpected provider screen after a Tesla token edit, or a brand switch that was closed before validation, check [current version-specific limitations](Known-Limitations). Do not assume closing a flow rolls back earlier persistence or that every declared field is rendered.
+
+## Amber Smart Shift battery control
+
+For sign-in, site mismatch, blocked commands, unconfirmed writes or pending cleanup, follow [Amber Smart Shift troubleshooting](Amber-Smart-Shift#troubleshooting). Pending commands are reconciled or allowed to expire; external Amber-app overrides are preserved.

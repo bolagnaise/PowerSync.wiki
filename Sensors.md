@@ -328,3 +328,7 @@ Subscription access is shown in integration options → **Optimiser access**, th
 ### Solar Production Control
 
 The Solar Production Control sensor separates stop requests, command acknowledgement, device-limit readback, physical solar reduction and pending restoration. `Stopped` requires fresh controlled-PV power falling from over 100 W before the command to at most 100 W afterward. Zero grid export or a zero solar reading at night does not establish that transition. See [Negative Import Solar](Negative-Import-Solar) for configuration and inverter coverage.
+
+## Native Amber battery status
+
+Amber battery entities report SOC, power, capacity, connectivity, activity, control owner, override expiry and command status. A reported override is provider readback, not physical charge/export proof. Interval earnings are in cents and are not settled bill totals. See [Amber status and limitations](Amber-Smart-Shift#status-and-limitations).

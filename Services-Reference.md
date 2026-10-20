@@ -161,3 +161,7 @@ accept this trigger.
 | `power_sync.apply_history_relink` | Optional `entry_id`, required `confirm: true`. Applies ready relinks; it does not rewrite recorder statistics. Create a backup and inspect the preview first. |
 
 See [Sungrow history relink](Sungrow-History-Relink) for identity checks and verification. These are HA services, not the normal connection-source selector or mobile charging-mode buttons.
+
+## Native Amber battery controls
+
+The existing force-charge, force-discharge, hold-SOC, self-consumption and restore services route through Amber when that battery backend is selected. `power_sync.preserve_battery` accepts `entry_id` and a duration from 1 to 240 minutes. Explicit nonzero watt targets are rejected. See [Amber modes, ownership and expiry](Amber-Smart-Shift#operation).

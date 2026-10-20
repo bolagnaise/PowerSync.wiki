@@ -40,3 +40,7 @@ Connection saves normally reload the integration. Optimizer tunables can apply i
 Changing battery brand saves the new selection before its connection form is completed. Closing the flow does not guarantee rollback, and returning to the previous brand may require re-entering connection settings. Review [current limitations](Known-Limitations) before changing brands or saving a setup that uses grid-charge blackout windows.
 
 These are HA configuration instructions. HA entities, HA services, [PowerSync automations](Controls-and-Automations) and the [mobile app](Mobile-App) are separate control surfaces.
+
+## Amber Smart Shift connection and control owner
+
+Configure native Amber battery login, the control owner, and permission to enable Smart Shift in the [Amber Smart Shift guide](Amber-Smart-Shift).

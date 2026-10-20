@@ -20,3 +20,5 @@
 - [Dashboard](Dashboard-Setup)
 - [Troubleshooting](Troubleshooting)
 - [Current limitations](Known-Limitations)
+
+- [Amber Smart Shift battery control](Amber-Smart-Shift)
