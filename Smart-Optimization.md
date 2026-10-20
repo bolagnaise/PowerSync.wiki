@@ -130,6 +130,15 @@ Timestamped values are also supported:
 
 Scalar timestamped values are treated as kW unless the sensor unit is watts. Unavailable sensors, malformed timestamps, negative values, and windows that have already ended are ignored. If controllable Smart EV Charging is also enabled, PowerSync adds both the managed EV schedule and this forecast-only overlay.
 
+## Cost Neutral solar credits
+
+From v2.12.1435, Cost Neutral credits solar export from the final plan before
+deciding how much battery export is needed to cover the day's costs. This includes
+solar surplus released when an export action prevents battery charging, reducing
+unnecessary small battery-export windows. Small exports can still be planned
+while daily costs remain uncovered, and unavoidable surplus solar export remains
+uncapped.
+
 ## Understanding the Schedule
 
 The optimization screen in the mobile app shows:
