@@ -165,3 +165,24 @@ See [Sungrow history relink](Sungrow-History-Relink) for identity checks and ver
 ## Native Amber battery controls
 
 The existing force-charge, force-discharge, hold-SOC, self-consumption and restore services route through Amber when that battery backend is selected. `power_sync.preserve_battery` accepts `entry_id` and a duration from 1 to 240 minutes. Explicit nonzero watt targets are rejected. See [Amber modes, ownership and expiry](Amber-Smart-Shift#operation).
+
+## Native Tesla Charge on Solar (Teslemetry)
+
+PowerSync v2.12.1440 adds explicit management of Tesla's own Charge on Solar through a Teslemetry vehicle connection. This is separate from PowerSync Solar Surplus and Smart Schedule: Tesla controls the vehicle's charging rate in native mode.
+
+| Action | Fields | Result |
+| --- | --- | --- |
+| `power_sync.get_teslemetry_charge_on_solar` | `entry_id`, `vin` | Returns current native settings and whether PowerSync EV control is held. Request a response in Developer Tools → Actions. |
+| `power_sync.set_teslemetry_charge_on_solar` | `entry_id`, `vin`, `enabled`, `lower_charge_limit`, `upper_charge_limit`; `confirm_eligible: true` when enabling | Sends the settings and reads them back. Limits are whole percentages from 0–100, with the lower limit no higher than the upper. |
+
+Select Teslemetry as the **vehicle API provider** in PowerSync settings. The dedicated vehicle token is preferred; an existing Teslemetry energy token is used only when the selected vehicle provider is Teslemetry. Fleet and PowerSync Cloud tokens cannot call this Teslemetry feature.
+
+Before enabling, complete Charge on Solar setup and location pairing in the Tesla app, and install the Teslemetry vehicle virtual key. Tesla requires a compatible vehicle and Powerwall with solar, internet connectivity, supported firmware and a site without export or site limits. Legacy Model S/X support also depends on Teslemetry command-signing compatibility. Check the [current Tesla requirements](https://www.tesla.com/en_au/support/tesla-app/charge-on-solar) and [Teslemetry custom command documentation](https://teslemetry.com/blog/lights-dashcam-solar). Do not remove required site/export limits to qualify.
+
+Turn off PowerSync EV charging sessions before reading or changing native settings, and disable other charging controllers, including another PowerSync product controlling the same charger. Confirm eligibility only when those requirements are met. Below the lower limit, Tesla may charge from solar and grid energy; between the limits, Tesla uses excess solar. Native mode does not enforce PowerSync price rules, battery-first preferences, phase allocation or grid-import limits. Keep required electrical protections in the charger itself.
+
+Reading costs one Teslemetry credit. Applying settings uses a write and a read, normally two credits; each request can add 20 credits if the vehicle is asleep and may wake it. There is no periodic native-state polling or automatic retry. Requests are separated by at least 15 seconds.
+
+PowerSync persists an EV control hold before contacting Teslemetry. Failed or incomplete requests keep that hold across restarts. A complete read showing native mode disabled releases it; PowerSync does not automatically restart EV charging. Start the desired PowerSync mode explicitly afterward. Commands without a resolved vehicle are blocked while a native vehicle hold exists; independently identified vehicles remain separate. Controls outside PowerSync are not fenced by this local hold.
+
+An accepted write is not proof of applied settings. The response reports `readback_confirmed` only after comparing the returned settings; it is not proof of actual charging or solar energy flow. If a request cannot be confirmed, correct the connection or credits and call the read action again. Never bypass the hold to force an uncertain handover.

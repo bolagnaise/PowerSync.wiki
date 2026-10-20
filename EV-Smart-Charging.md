@@ -308,3 +308,7 @@ The tables use the current form labels and help text. They list the conditional 
 | --- | --- | --- |
 | Zaptec email | Your Zaptec account email (same as Zaptec Portal login). | Saved/detected value or the form’s shown fallback |
 | Zaptec password | Your Zaptec account password. | Saved/detected value or the form’s shown fallback |
+
+## Tesla native Charge on Solar
+
+For compatible Tesla vehicles with Powerwall and a Teslemetry connection, PowerSync can explicitly read and manage Tesla's native Charge on Solar settings. It is a separate controller from PowerSync Solar Surplus or Smart Schedule. Turn off PowerSync EV sessions before using it, and confirm disabled native readback before restarting PowerSync control. Reads and changes consume Teslemetry credits and may wake the vehicle. See [Native Tesla Charge on Solar services](Services-Reference#native-tesla-charge-on-solar-teslemetry) for eligibility, request costs, ownership holds and recovery.
