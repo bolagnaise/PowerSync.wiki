@@ -87,6 +87,8 @@ skipped while restoration remains pending. Tesla/Teslemetry cooldowns still appl
 
 ## Load Forecasting
 
+Battery-only sites can tick **No solar installed** in [Weather & solar forecast](Weather-and-Solar-Forecasts#sites-without-solar). PowerSync then plans with zero solar without requiring a forecast provider.
+
 Smart Optimization needs an estimate of future home load so it can decide whether stored battery energy is more valuable for household self-consumption or for export.
 
 PowerSync uses load sources in this order:
