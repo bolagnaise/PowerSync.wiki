@@ -171,6 +171,10 @@ The existing force-charge, force-discharge, hold-SOC, self-consumption and resto
 
 PowerSync v2.12.1440 adds explicit management of Tesla's own Charge on Solar through a Teslemetry vehicle connection. This is separate from PowerSync Solar Surplus and Smart Schedule: Tesla controls the vehicle's charging rate in native mode.
 
+The matching mobile controls appear under **EVs & Chargers > Vehicles > Tesla Charge on Solar**. Opening the card reads cached provider/ownership status only. Tap **Read Tesla settings** to contact the vehicle, then edit enabled status and the two limits and use **Apply Tesla settings**. Enabling requires a confirmation of native setup and controller eligibility. Readback is shown separately from an unconfirmed control hold; it does not establish actual solar charging.
+
+When **No solar installed** is selected, enabling native Charge on Solar is blocked. Reading and disabling remain available subject to monitoring and active-session restrictions. The setting never releases an existing or uncertain native ownership hold.
+
 | Action | Fields | Result |
 | --- | --- | --- |
 | `power_sync.get_teslemetry_charge_on_solar` | `entry_id`, `vin` | Returns current native settings and whether PowerSync EV control is held. Request a response in Developer Tools → Actions. |

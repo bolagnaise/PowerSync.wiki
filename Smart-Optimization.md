@@ -111,6 +111,14 @@ If a Home Assistant weather entity is configured, PowerSync can also adjust load
 
 Planned EV charging is added on top of the household load forecast before the LP solve, so the battery optimizer can plan around vehicle charging instead of competing with it.
 
+### Existing Tesla vehicle schedules
+
+The accompanying Tesla schedule update imports charging schedules from loaded Home Assistant Tesla Fleet and Teslemetry vehicle integrations, including when PowerSync Smart EV charging is off or unconfigured. Only schedules near Home Assistant's home location are used. Recurring days, overnight windows, one-time schedules and finish-by times use the Home Assistant local clock.
+
+When Tesla and PowerSync both have windows for the same car, overlapping periods count once and share one remaining charge target. Different cars still count separately. Tesla-owned charging stays fixed in the battery plan; the optimizer accounts for its expected load when allocating battery charging and site-import capacity. PowerSync does not edit Tesla's schedules as part of this forecasting.
+
+Schedule reads occur at most once per 15 minutes per online vehicle per optimizer entry and may incur provider charges. Known sleeping cars are skipped and no wake command is issued. Forecasts use available SOC, charge limit, capacity and charger settings; missing capacity uses the shared 60 kWh estimate. Bounded last-known state may be used for up to 24 hours and is labelled in the optimizer's `tesla_schedule_forecast` diagnostics. These are forecasts, not proof of physical charging. Newer Powerwall/Wall Connector Smart Charging plans are outside this vehicle-schedule API.
+
 If you have a read-only charger, a dumb EVSE, or an external automation such as Node-RED or MQTT that already decides when the car will charge, set **Planned EV load forecast sensor** under **Configure > Smart Optimization**. This sensor is forecast-only: PowerSync reads its `planned_load` attribute, adds the load to `sensor.power_sync_lp_load_forecast`, and never starts, stops, or changes the charger.
 
 Preferred window format:
@@ -138,7 +146,7 @@ Timestamped values are also supported:
 }
 ```
 
-Scalar timestamped values are treated as kW unless the sensor unit is watts. Unavailable sensors, malformed timestamps, negative values, and windows that have already ended are ignored. If controllable Smart EV Charging is also enabled, PowerSync adds both the managed EV schedule and this forecast-only overlay.
+Scalar timestamped values are treated as kW unless the sensor unit is watts. Unavailable sensors, malformed timestamps, negative values, and windows that have already ended are ignored. A usable explicitly configured planned-EV-load sensor is authoritative over internal forecasts, including Smart EV and imported Tesla schedules, to avoid counting the same vehicle twice.
 
 ## Cost Neutral solar credits
 
