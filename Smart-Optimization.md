@@ -203,3 +203,5 @@ The optional [negative import solar policy](Negative-Import-Solar) can remove co
 ### Local AI response time
 
 For Ollama, Open WebUI and other local OpenAI-compatible providers, **Local AI timeout (seconds)** defaults to **120 seconds** and accepts **30–600 seconds**. Set it in the AI Plan Explanation card’s settings or the integration’s AI explanation options. The card waits five seconds longer than the server budget; a compatibility retry shares the same budget. Reload the dashboard after updating to load the new control. Reasoning and effort settings remain controlled by your local server.
+
+Native Charge on Solar settings can use PowerSync Fleet or Teslemetry. Both retain the same VIN ownership protections; settings readback does not prove physical solar charging. See [native solar services](Services-Reference#native-tesla-charge-on-solar) for setup and recovery.
