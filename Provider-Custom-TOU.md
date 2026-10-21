@@ -19,4 +19,6 @@ Ordinary 0-rate periods are not quota tracking. Use a supported provider's dedic
 
 ## Verify and save
 
+From v2.12.1449, saving a switch from a dynamic provider to **Other / Custom TOU** also saves the new provider selection. If an earlier attempt kept using Octopus or another former provider, update PowerSync, reopen **Configure > Electricity pricing & provider**, select **Other / Custom TOU**, and finish saving the tariff again. Removing and reinstalling the integration is not required. This changes PowerSync's pricing provider; it does not prove a new tariff was applied to the battery or resolve a separate battery hold.
+
 Check the current import/export price and tariff schedule for the selected site and local time. On a menu-entered edit, saving provider settings can finish the flow directly; specialist settings remain under **Advanced settings**. Token/account success, an imported schedule and a hardware command are different outcomes. If rates or the site are wrong, reopen pricing rather than changing battery connection settings.
