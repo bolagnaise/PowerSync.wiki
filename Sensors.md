@@ -117,6 +117,7 @@ For Amber users with usage tracking enabled, PowerSync also creates metered bill
 
 | Sensor | Entity ID | Unit | Description |
 |--------|-----------|------|-------------|
+| Today Metered Cost | `sensor.power_sync_amber_usage_today_cost` | currency | Partial metered cost for today's Amber billing date, when data is available |
 | Yesterday Billed Cost | `sensor.power_sync_amber_usage_yesterday_cost` | currency | Actual metered cost for yesterday |
 | Yesterday Battery Savings | `sensor.power_sync_amber_usage_yesterday_savings` | currency | Estimated savings attributable to battery behavior yesterday |
 | Month To Date Billed Cost | `sensor.power_sync_amber_usage_month_cost` | currency | Actual metered month-to-date cost |
@@ -125,6 +126,10 @@ For Amber users with usage tracking enabled, PowerSync also creates metered bill
 From v2.12.1432, Amber metered totals, including **Amber Metered Today** in the mobile app, use the saved **Daily supply charge** from **Configure > Smart Optimization**, even when Cost Neutral is off. Enter major currency units per day, for example `1.08` for AUD 1.08/day; an explicit `0` means no daily supply charge.
 
 Saving a new daily rate updates subsequent summaries without a Home Assistant restart or another Amber usage fetch. The current rate applies to all days included in a summary or date range; historical tariff changes are not tracked. If no valid daily rate is saved, PowerSync retains the monthly allowance divided by the number of days in each month, defaulting to $25/month when no monthly value is configured. Import costs, export earnings and battery savings calculations are unchanged. Partial-day and missing-data rules still apply.
+
+From v2.12.1453, usage is grouped by Amber's billing date in NEM time, including the final interval whose end timestamp falls on the following day. Yesterday's final zero interval therefore cannot create a false billable zero for today. Today Metered Cost has no value until today's metered rows are available; a genuinely measured zero remains valid. `last_fetch` and `fresh` describe the API fetch, not real-time meter coverage.
+
+After updating and reloading PowerSync, previous usage aggregates are rebuilt from Amber; saved savings baselines are retained. Metered sensors can temporarily have no value while the backfill is pending. Amber usage data can arrive later than live power readings; these sensors do not estimate missing usage from battery or grid telemetry.
 
 ---
 
