@@ -24,6 +24,8 @@ All battery systems get these real-time power sensors:
 
 Live energy sensors become unavailable when their source telemetry is not ready or the flow snapshot is stale. A control-health update does not refresh the age of the underlying power readings. For SolarEdge, PowerSync checks when the HA source sensors last reported; cached values older than two minutes cannot be used for telemetry-dependent control or energy accounting. Fresh reports restore availability automatically. See [SolarEdge troubleshooting](Troubleshooting#solaredge) if the inverter app and PowerSync disagree.
 
+From v2.12.1459, SolarEdge grid power uses the native meter when it has a numeric reading. Separate import/export helper sensors are a fallback when that meter is missing or unavailable, so an unchanged zero helper cannot hide otherwise fresh native flows. The selected sources still need to report within two minutes.
+
 ---
 
 ## Price and Tariff Sensors
