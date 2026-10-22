@@ -120,6 +120,10 @@ Future home charging remains planned while the car is away or unplugged. Known c
 
 The accompanying Tesla schedule update imports charging schedules from loaded Home Assistant Tesla Fleet and Teslemetry vehicle integrations, including when PowerSync Smart EV charging is off or unconfigured. Only schedules near Home Assistant's home location are used. Recurring days, overnight windows, one-time schedules and finish-by times use the Home Assistant local clock.
 
+Fresh schedules already held by Home Assistant can be used after a PowerSync restart while the vehicle sleeps. Schedule and battery timestamps retain their own freshness limits; missing or stale data is not treated as a new charge plan. Disconnected near-zero charger voltage uses the configured nominal supply, or a 230 V fallback, when forecasting future charging.
+
+The mobile app shows a **Home charge forecast** with per-car times, energy and power on the optimisation screen and under **EVs & Chargers > Vehicles**, independently of Smart EV Charging. These are forecast windows, not confirmation that the car is charging.
+
 When Tesla and PowerSync both have windows for the same car, overlapping periods count once and share one remaining charge target. Different cars still count separately. Tesla-owned charging stays fixed in the battery plan; the optimizer accounts for its expected load when allocating battery charging and site-import capacity. PowerSync does not edit Tesla's schedules as part of this forecasting.
 
 Schedule reads occur at most once per 15 minutes per online vehicle per optimizer entry and may incur provider charges. Known sleeping cars are skipped and no wake command is issued. Forecasts use available SOC, charge limit, capacity and charger settings; missing capacity uses the shared 60 kWh estimate. Bounded last-known state may be used for up to 24 hours and is labelled in the optimizer's `tesla_schedule_forecast` diagnostics. These are forecasts, not proof of physical charging. Newer Powerwall/Wall Connector Smart Charging plans are outside this vehicle-schedule API.

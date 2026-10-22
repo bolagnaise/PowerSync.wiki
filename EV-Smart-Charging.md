@@ -316,3 +316,5 @@ For compatible Tesla vehicles with Powerwall and a PowerSync Fleet or Teslemetry
 ### Include Tesla schedules in household planning
 
 **EVs & Chargers > Vehicles > Plan Tesla charge schedules** controls imported Tesla schedule demand per car. It starts on, including when PowerSync Smart EV Charging is off. Future home windows remain in the plan while away or unplugged; turn this switch off for a longer absence if no home charge is expected. It changes PowerSync's forecast only: Tesla keeps running its saved schedules. PowerSync Smart Schedule is controlled separately.
+
+The **Home charge forecast** below this switch lists the car's planned home windows, estimated energy and power. It also appears on the optimisation screen when Smart EV Charging is off. Fresh schedules already held by HA remain usable while the car sleeps, with bounded schedule and battery freshness. Near-zero unplugged voltage does not represent the next charge's supply voltage.
