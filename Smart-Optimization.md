@@ -113,6 +113,11 @@ Planned EV charging is added on top of the household load forecast before the LP
 
 ### Existing Tesla vehicle schedules
 
+The **Plan Tesla charge schedules** switch under **EVs & Chargers > Vehicles** includes or excludes each car's imported Tesla windows from household planning. It defaults on and is independent of Smart EV Charging. Turn it off during a longer absence when that car is not expected to charge at home; the setting survives restarts and affects that car only.
+
+Future home charging remains planned while the car is away or unplugged. Known current unavailability removes the current slot, while actual charging still follows the separate availability and safety checks. Planning uses the configured home charger rate rather than an away/unplugged command-safety fallback. PowerSync keeps its own schedule settings, Tesla's actual schedules and native Charge on Solar ownership unchanged when this forecast switch changes. Disabled cars produce no imported Tesla forecast and cause no further native schedule polling until enabled again.
+
+
 The accompanying Tesla schedule update imports charging schedules from loaded Home Assistant Tesla Fleet and Teslemetry vehicle integrations, including when PowerSync Smart EV charging is off or unconfigured. Only schedules near Home Assistant's home location are used. Recurring days, overnight windows, one-time schedules and finish-by times use the Home Assistant local clock.
 
 When Tesla and PowerSync both have windows for the same car, overlapping periods count once and share one remaining charge target. Different cars still count separately. Tesla-owned charging stays fixed in the battery plan; the optimizer accounts for its expected load when allocating battery charging and site-import capacity. PowerSync does not edit Tesla's schedules as part of this forecasting.
