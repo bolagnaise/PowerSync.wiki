@@ -16,12 +16,15 @@ PowerSync services are battery-agnostic where possible. Brand-specific control i
 | Service | Description | Parameters |
 |---------|-------------|------------|
 | `power_sync.force_charge` | Force battery charge from grid for a timed window | `duration` optional, minutes, default 30; `power_w` optional, 0/omitted uses the inverter default |
-| `power_sync.force_discharge` | Force battery discharge/export for a timed window | `duration` optional, minutes, default 30; `power_w` optional, 0/omitted uses the inverter default |
+| `power_sync.force_discharge` | Force battery discharge/export for a timed window | `duration` optional, whole minutes 1–1440, default 30; presets through 360 minutes; `power_w` optional, 0/omitted uses the inverter default |
 | `power_sync.hold_battery_soc` | Hold the battery around its current SOC and block normal charge/discharge where the hardware supports it | `duration` optional, minutes, default 30 |
 | `power_sync.set_self_consumption` | Put the battery into self-consumption mode | None |
 | `power_sync.restore_normal` | Cancel force/hold/self-consumption overrides and return to normal operation | None |
 
 **Coverage notes:**
+
+- Force Discharge offers presets through six hours. For another whole-minute window, choose **Custom** and set **Force Discharge Custom Duration**, or enter minutes directly in the service. The supported maximum is 24 hours, with shorter device/provider limits: Amber overrides remain capped at 240 minutes and FoxESS at 1092 minutes. New SolaX durations must match the native export option or remote-control range; Neovolt durations must fit every battery's native range and step. Unsupported requests return an error before control changes. Charge, Hold and Self Consumption retain their existing ranges; Hold / Self Consumption has a separate duration picker seeded from the previous shared selection.
+- The countdown is the requested window. Native modes, SOC/reserve limits, connectivity, HA availability and restore success can affect actual discharge; a running timer does not prove battery export. Cancellation, expiry and restart use the existing restore and recovery safeguards.
 
 - Force charge/discharge routes through Tesla, Sigenergy, Sungrow, FoxESS, GoodWe, AlphaESS, Solax Hybrid, ESY Sunhome, SAJ H2/HS2, Fronius Reserva, SolarEdge, and Anker Solix where the configured hardware exposes the required controls.
 - Sigenergy manual Force Discharge and optimizer export use PV-first discharge whenever live DC or third-party AC solar is present, even when solar is below the grid-export ceiling. ESS-first is selected only when live solar is known to be zero. The configured grid-export ceiling and ESS discharge limits still apply; PV-first prioritizes solar but does not guarantee a particular battery discharge rate.
@@ -136,6 +139,8 @@ These are Home Assistant entities, not Developer Tools services, but they are pa
 | `switch.power_sync_auto_sync` | Automatically refreshes tariff prices. Tesla sites show this as Auto-Sync TOU Schedule because the schedule is uploaded to the Powerwall; non-Tesla systems show Auto-Sync Tariff Prices because PowerSync stores the prices for display and optimization |
 | `select.power_sync_force_charge_duration` | Default duration used by force-charge controls |
 | `select.power_sync_force_discharge_duration` | Default duration used by force-discharge controls |
+| `number.power_sync_force_discharge_custom_duration` | Custom discharge duration in whole minutes; used when Force Discharge Duration is set to Custom |
+| `select.power_sync_hold_self_duration` | Separate Hold / Self Consumption duration, retaining the existing choices through 240 minutes |
 | `number.power_sync_force_power_kw` | Preferred manual force charge/discharge power target in kW; 0 uses inverter/BMS maximum |
 | `switch.power_sync_optimization_enabled` | Turns Smart Optimization on or off without deleting saved optimizer settings |
 | `switch.power_sync_monitoring_mode` | Blocks ordinary battery dispatch while telemetry and planning continue; independently permitted curtailment and owned-state recovery have separate rules |
