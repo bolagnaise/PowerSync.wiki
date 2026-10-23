@@ -61,6 +61,8 @@ Externally started charging follows the vehicle's **Externally Started Charging*
 
 Price-Level applies the configured price and home-battery minimum to Generic and OCPP plug-in starts as well as sessions started by PowerSync. Untracked charging must have current charging-status or delivered-power telemetry from that exact configured charger. An on switch alone, stale readings, another charger's readings, and OCPP offered power do not establish charging. Other PowerSync owners, away/unplugged vehicles, and the hands-off policy remain protected. A pending PowerSync Generic start is cancelled when its Price-Level decision becomes ineligible or the mode is disabled.
 
+For Generic chargers, Price-Level releases its home-battery preservation request when fresh charger status or measured power confirms charging has stopped, including after a manual stop or the car finishing. The logical charging mode can remain armed without holding the battery. Pending starts/stops and missing or stale telemetry retain the existing request; another active battery-preservation request still applies. The optimizer then resumes its current battery action, which may itself require a hold or charge rather than Auto.
+
 Recent PowerSync commands and fresh restart recovery state take priority over delayed telemetry. A stop acknowledgement is not proof that charging physically stopped; check fresh charger power/status when confirming the result.
 
 ## Supported EV Chargers
