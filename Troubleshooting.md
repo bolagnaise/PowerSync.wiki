@@ -268,6 +268,8 @@ This enables detailed logging for all PowerSync components including optimizatio
 
 Use integration options → **Optimiser access** → **Refresh access** to verify account status. Licence permission can last up to seven days offline, capped by its source deadline; failed verification cannot extend a trial or expired permission. The phone's Cloud login does not grant HA access.
 
+From v2.12.1463, enabling Smart Optimization in mobile settings returns an access error immediately when HA optimiser access is unavailable, recovery is pending, or Resume is required. The rejected request does not save the enable toggle. Open **HA optimiser access** in the PowerSync integration options to check pairing and access, then choose **Resume optimisation** when required and recovery is complete. This update does not grant access or change its expiry.
+
 If access ends, new optimiser actions pause and PowerSync attempts to restore only controls it owns. Failed restoration remains pending for retry, including after restart. Manual controls remain available. A newer manual or Boost EV session is preserved. If HA restarted and EV ownership is uncertain, stop the old optimiser session with the charger's normal manual controls. Do not remove a charger configuration while its recovery is pending.
 
 Once recovery is complete and subscription access is verified, explicitly choose **Resume optimisation** for the intended entry. PowerSync clears the old plan and requests a fresh one. For pairing a replacement HA server, first disconnect the old installation on the HA account page; local Reset pairing does not release the hosted installation slot or reset trial history.
