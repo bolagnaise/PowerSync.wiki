@@ -355,3 +355,7 @@ The Solar Production Control sensor separates stop requests, command acknowledge
 ## Native Amber battery status
 
 Amber battery entities report SOC, power, capacity, connectivity, activity, control owner, override expiry and command status. A reported override is provider readback, not physical charge/export proof. Interval earnings are in cents and are not settled bill totals. See [Amber status and limitations](Amber-Smart-Shift#status-and-limitations).
+
+## Local Powerwall dispatch status
+
+During local Force Charge/Discharge, Battery Mode attributes include `control_path: powerwall_local_dispatch`, `command_status`, `hardware_expires_at` and `physical_effect: unverified`. The hardware expiry describes the last acknowledged short lease, while the normal force timer describes the requested window. `pending` has no acknowledgement yet; `accepted` is a command acknowledgement; `restore_pending` means release has not been confirmed. Compare measured Battery Power and Grid Power to establish actual output. An accepted command alone is not physical confirmation.

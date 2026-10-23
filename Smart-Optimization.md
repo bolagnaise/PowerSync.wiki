@@ -82,6 +82,10 @@ can change the plan; current inverter readings establish actual charging.
 Warnings about an earlier unsuccessful calculation can still appear when
 PowerSync produces a fallback plan.
 
+## Powerwall local target power
+
+Paired LAN Powerwalls use timed local battery control as the primary path for optimiser charge/export requests. Export targets account for home load and solar instead of treating battery watts as grid export. The controller refreshes local telemetry and control gates before renewing a short hardware lease. A local failure uses the existing Tesla fallback only after uncertain local ownership has been released. Cloud-only Tesla sites retain their existing tariff control.
+
 ## Tesla restart cleanup
 
 For Tesla sites, restoration also requires the normal tariff upload to verify.

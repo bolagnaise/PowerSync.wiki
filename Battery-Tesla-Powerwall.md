@@ -113,6 +113,16 @@ Pairing is used for:
 
 ---
 
+## Local battery power dispatch
+
+Paired Powerwalls with a configured LAN gateway now use timed local battery power requests for Force Charge, Force Discharge and PowerSync optimiser dispatch. There is no extra switch. The existing Tesla control path remains the fallback when local access fails. After a possibly accepted local command, PowerSync requires the gateway to acknowledge a resume command before changing control paths; an uncertain release is reported as pending rather than starting competing controls.
+
+Charging requests specify battery watts. Discharge requests target grid export, accounting for current home load and solar and respecting configured battery/site limits. Battery discharge can supply the house without exporting. Local dispatch does not rewrite the tariff, operating mode or permanent backup reserve. Monitoring Mode, external ownership, reserve, charge ceiling, grid-charge permission, demand protection and network export guards still apply.
+
+Each hardware request lasts at most 60 seconds and is renewed only while Home Assistant has fresh local telemetry and control permission. Stop, normal-mode transitions, expiry and unload release dispatch. Restart recovery releases an old local command instead of replaying it. Check measured battery/grid power: a successful service response acknowledges a request and does not prove physical output. Firmware support varies; live charge/discharge and resume were verified on one Powerwall 3 site, not every Powerwall model or firmware.
+
+Thanks to Scotty (`cool.scotty`) and Brett (Teslemetry). Scotty highlighted and tested the timed command. Sending solar to grid while charging only from otherwise clipped production is a useful further test scenario, not a verified outcome of this release.
+
 ## Editing API or vehicle tokens
 
 In v2.12.1411 a token change can continue into older electricity-provider screens. Check the displayed provider before continuing, especially on a non-Amber plan. Do not submit Amber rates for a different retailer. Closing a connection flow does not guarantee earlier connection changes are undone; reopen **Electricity pricing & provider** to check the saved choice. See [current configuration limitations](Known-Limitations).
