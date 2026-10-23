@@ -93,10 +93,17 @@ From v2.12.1338, Tesla setup and **Settings → Tesla API connection** include t
 | `power_sync.powerwall_reconnect_grid` | Reconnect to grid | None |
 | `power_sync.powerwall_verify_pairing` | Verify the stored local pairing key | None |
 | `power_sync.powerwall_set_on_grid_solar_curtailment` | Save the paired gateway's permission to reduce supported solar while grid-connected; confirm native setting readback | `enabled` boolean; `entry_id` required when multiple PowerSync entries exist |
+| `power_sync.powerwall_get_battery_calibration_delay_status` | Read calibration deferral allowance and remaining delay; response required | `entry_id` required for multiple entries |
+| `power_sync.powerwall_delay_battery_calibration` | Request one calibration deferral in whole hours after a fresh allowance check | `delay_hours` positive integer; optional `request_id`; `entry_id` required for multiple entries |
 
 Local off-grid control requires completed gateway pairing. Powerwall 3 uses signed TEDAPI commands; Powerwall 2 uses the local gateway path.
 
+**Allow on-grid solar curtailment** is also exposed as a switch in the paired Tesla **Powerwall Local Control** dashboard card. Its state reflects gateway setting readback, not measured solar reduction.
+
 **On-grid solar curtailment** is a persistent native permission, separate from off-grid control and battery dispatch. Use it with an export restriction such as `power_sync.set_grid_export` with `rule: never`. Solar can continue supplying the house and charging the battery; this is not a command to switch off all PV or directly control a separate AC-coupled inverter. The action requires a paired LAN gateway and has no Fleet/tariff fallback. Monitoring Mode blocks automated changes; a monitoring-only battery connection always blocks them. To undo a change, explicitly set the previous `enabled` value. Stopping battery dispatch does not change this permission. A confirmed permission is not proof that solar production fell.
+
+
+**Calibration delay:** choose 1, 2, 3, 6, 12 or 24 hours in the delay action, or supply another positive whole-hour value. Firmware must report an available allowance before PowerSync sends a request. Some firmware acknowledges the native delay command but returns `UNIMPLEMENTED` for status; the selector stays disabled because the allowance cannot be checked. An acknowledgement alone does not prove deferral. This does not cancel calibration or clear `calibration_active` / PowerSync's optimiser guard. No Fleet fallback, automatic retry or automatic scheduling is performed. Supply a stable `request_id` for each intended request; an uncertain ID is never resent. Status reads are allowed in Monitoring Mode; automated writes are blocked.
 
 ```yaml
 action: power_sync.powerwall_set_on_grid_solar_curtailment
