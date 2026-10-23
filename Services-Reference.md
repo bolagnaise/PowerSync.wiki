@@ -92,8 +92,17 @@ From v2.12.1338, Tesla setup and **Settings → Tesla API connection** include t
 | `power_sync.powerwall_go_off_grid` | Physically disconnect from grid using local Powerwall control | `bypass_soc_check` optional boolean; `mode` optional advanced TEDAPI mode override |
 | `power_sync.powerwall_reconnect_grid` | Reconnect to grid | None |
 | `power_sync.powerwall_verify_pairing` | Verify the stored local pairing key | None |
+| `power_sync.powerwall_set_on_grid_solar_curtailment` | Save the paired gateway's permission to reduce supported solar while grid-connected; confirm native setting readback | `enabled` boolean; `entry_id` required when multiple PowerSync entries exist |
 
 Local off-grid control requires completed gateway pairing. Powerwall 3 uses signed TEDAPI commands; Powerwall 2 uses the local gateway path.
+
+**On-grid solar curtailment** is a persistent native permission, separate from off-grid control and battery dispatch. Use it with an export restriction such as `power_sync.set_grid_export` with `rule: never`. Solar can continue supplying the house and charging the battery; this is not a command to switch off all PV or directly control a separate AC-coupled inverter. The action requires a paired LAN gateway and has no Fleet/tariff fallback. Monitoring Mode blocks automated changes; a monitoring-only battery connection always blocks them. To undo a change, explicitly set the previous `enabled` value. Stopping battery dispatch does not change this permission. A confirmed permission is not proof that solar production fell.
+
+```yaml
+action: power_sync.powerwall_set_on_grid_solar_curtailment
+data:
+  enabled: true
+```
 
 See [Battery System Setup](Battery-System-Setup#powerwall-local-control-pairing) for the full pairing process, including the 2-minute DC-isolator toggle window and re-pair confirmation behavior.
 

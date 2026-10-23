@@ -251,6 +251,8 @@ Native Charge on Solar settings can use PowerSync Fleet or Teslemetry. Both reta
 
 ## Paired Tesla spread dispatch
 
+Paired Powerwall gateways also expose the persistent **Allow on-grid solar curtailment** permission through the [local control action](Services-Reference#tesla-powerwall-local-control). This works alongside the existing zero-export policy; enabling it alone does not request a PV output target. It is not an all-PV-off control and does not establish support for independently controlled AC-coupled solar. Confirm live solar and grid power before relying on physical curtailment.
+
 A paired Tesla site with a configured Powerwall LAN address can enable **Spread Export** and **Spread Import** in **Dispatch behaviour**, or with the corresponding HA switches. Mobile shows these controls for the same paired HA capability. Spread Export distributes planned export across eligible windows; Spread Import distributes planned grid charging across same-price windows. Reserves, site limits, fresh telemetry and control ownership still apply.
 
 These switches are specific to the Home Assistant optimiser. PowerSync Cloud uses its own planning controls and does not expose Spread Import/Export. A Powerwall paired only for Cloud relay without a usable HA gateway address does not qualify for HA spread dispatch.
