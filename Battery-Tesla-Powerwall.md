@@ -119,7 +119,7 @@ Paired Powerwalls with a configured LAN gateway now use timed local battery powe
 
 Charging requests specify battery watts. Discharge requests target grid export, accounting for current home load and solar and respecting configured battery/site limits. Battery discharge can supply the house without exporting. Local dispatch does not rewrite the tariff, operating mode or permanent backup reserve. Monitoring Mode, external ownership, reserve, charge ceiling, grid-charge permission, demand protection and network export guards still apply.
 
-Each hardware request lasts at most 60 seconds and is renewed only while Home Assistant has fresh local telemetry and control permission. Stop, normal-mode transitions, expiry and unload release dispatch. Restart recovery releases an old local command instead of replaying it. Check measured battery/grid power: a successful service response acknowledges a request and does not prove physical output. Firmware support varies; live charge/discharge and resume were verified on one Powerwall 3 site, not every Powerwall model or firmware.
+Each hardware request lasts at most 30 seconds and is renewed only while Home Assistant has fresh local telemetry and control permission. Stop, normal-mode transitions, expiry and unload release dispatch. Restart recovery releases an old local command instead of replaying it. Check measured battery/grid power: a successful service response acknowledges a request and does not prove physical output. Firmware support varies; live charge/discharge and resume were verified on one Powerwall 3 site, not every Powerwall model or firmware.
 
 Thanks to Scotty (`cool.scotty`) and Brett (Teslemetry). Scotty highlighted and tested the timed command. Sending solar to grid while charging only from otherwise clipped production is a useful further test scenario, not a verified outcome of this release.
 
@@ -209,3 +209,7 @@ The tables use the current form labels and help text. They list the conditional 
 | Field | Meaning / input | Fallback / limits |
 | --- | --- | --- |
 | API token | Get a token from teslemetry.com. Paste the full token string. | Fallback blank (see retention/clear rules) |
+
+Paired LAN systems expose **Force Power** in kW on the generated dashboard and battery device. Zero selects the configured maximum. Charge kW is battery input; discharge kW is an export target, subject to the gateway battery ceiling and live home load/solar. Entity renames are supported.
+
+A gateway can enforce a lower timed-dispatch limit than its nameplate rating. PowerSync learns a lower ceiling only from a matching typed out-of-range response, acknowledges resume, and retries once with fresh safety checks inside the original time window. If an explicit kW request still fails, PowerSync reports the failure rather than substituting a tariff that cannot enforce the selected power. Other local-access failures can use the existing fallback after confirmed release.

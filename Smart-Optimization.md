@@ -248,3 +248,9 @@ The optional [negative import solar policy](Negative-Import-Solar) can remove co
 For Ollama, Open WebUI and other local OpenAI-compatible providers, **Local AI timeout (seconds)** defaults to **120 seconds** and accepts **30–600 seconds**. Set it in the AI Plan Explanation card’s settings or the integration’s AI explanation options. The card waits five seconds longer than the server budget; a compatibility retry shares the same budget. Reload the dashboard after updating to load the new control. Reasoning and effort settings remain controlled by your local server.
 
 Native Charge on Solar settings can use PowerSync Fleet or Teslemetry. Both retain the same VIN ownership protections; settings readback does not prove physical solar charging. See [native solar services](Services-Reference#native-tesla-charge-on-solar) for setup and recovery.
+
+## Paired Tesla spread dispatch
+
+A paired Tesla site with a configured Powerwall LAN address can enable **Spread Export** and **Spread Import** in **Dispatch behaviour**, or with the corresponding HA switches. Mobile shows these controls for the same paired HA capability. Spread Export distributes planned export across eligible windows; Spread Import distributes planned grid charging across same-price windows. Reserves, site limits, fresh telemetry and control ownership still apply.
+
+These switches are specific to the Home Assistant optimiser. PowerSync Cloud uses its own planning controls and does not expose Spread Import/Export. A Powerwall paired only for Cloud relay without a usable HA gateway address does not qualify for HA spread dispatch.

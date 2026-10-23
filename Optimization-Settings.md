@@ -416,3 +416,7 @@ The tables use the current form labels and help text. They list the conditional 
 | Charge By Time target SOC | Battery SOC Charge By Time should target by the configured time. Default 100%. | 0–100 %; step 1 |
 | Spread export across window | When enabled on supported batteries, Smart Optimization spreads planned battery export across the full eligible export window instead of using maximum discharge power. | Saved/detected value or the form’s shown fallback |
 | Spread import across window | When enabled on supported batteries, Smart Optimization spreads planned grid charging across each same-price import window instead of using maximum charge power. | Saved/detected value or the form’s shown fallback |
+
+### Paired Tesla power and spread controls
+
+With a paired Powerwall and usable LAN gateway address, Tesla exposes Spread Export and Spread Import under Dispatch behaviour. The mobile HA settings screen uses the same capability flag. A cloud-only/unpaired Tesla remains on its existing controls. Manual Force Power is in kW: zero is maximum, charge is battery input, and discharge is a grid-export target subject to the gateway battery ceiling and live home/solar power.

@@ -359,3 +359,5 @@ Amber battery entities report SOC, power, capacity, connectivity, activity, cont
 ## Local Powerwall dispatch status
 
 During local Force Charge/Discharge, Battery Mode attributes include `control_path: powerwall_local_dispatch`, `command_status`, `hardware_expires_at` and `physical_effect: unverified`. The hardware expiry describes the last acknowledged short lease, while the normal force timer describes the requested window. `pending` has no acknowledgement yet; `accepted` is a command acknowledgement; `restore_pending` means release has not been confirmed. Compare measured Battery Power and Grid Power to establish actual output. An accepted command alone is not physical confirmation.
+
+For paired Powerwall dispatch, Battery Mode also reports `requested_power_w`, acknowledged `battery_power_w` and an observed `gateway_discharge_limit_w` when available. These describe the request and command acknowledgement. Measured Battery Power and Grid Power remain the physical evidence.
