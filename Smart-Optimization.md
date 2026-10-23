@@ -15,6 +15,14 @@ Smart Optimization combines prices, solar and household-load forecasts to plan b
 
 A plan is a proposed action. Monitoring, manual ownership, device permissions, reserves and site constraints can prevent dispatch; an accepted command still needs readback and measured power to establish the result.
 
+## AI Plan Explanation
+
+The explanation opens with a short headline and four compact answers: **Right now**, **Next**, **Why this plan**, and **Expected outcome**. Every AI provider uses the same brevity limits. Cost comparisons use the supplied plan figures: a higher estimated cost is described as more than the baseline, rather than negative savings. Monitoring-only operation and important forecast limitations stay visible.
+
+Expand **Details** to see the optional timeline and forecast summaries. Windows with five-minute forecast data have a separate **Five-minute readings** disclosure, so opening the explanation does not dump every reading. Longer forecast windows show their supplied minimum, average and maximum values. These are forecast inputs for the saved plan, not proof of battery activity or the cause of a decision.
+
+If a provider returns a valid but overlong answer, PowerSync shows a short **Plan summary** built from the supplied plan facts without another AI request. Invalid or truncated answers retain the previous explanation or show an error. Generate or refresh an explanation after updating to use the new wording; an older cached explanation is still identified as an older plan.
+
 ## How It Works
 
 The optimizer finds the cheapest way to run your home over the next 48 hours. It works out:
@@ -177,6 +185,16 @@ solar surplus released when an export action prevents battery charging, reducing
 unnecessary small battery-export windows. Small exports can still be planned
 while daily costs remain uncovered, and unavoidable surplus solar export remains
 uncapped.
+
+### Reserve details and current export guard
+
+The dashboard's **Reserve details** separates the manual minimum, forecast recommendation, active software export floor, and hardware reserve saved baseline. It also shows whether Auto-Apply is enabled and whether the forecast recommendation is current, stale, or unavailable. The hardware baseline is shown only when its provenance identifies a saved user reserve, an explicit hardware reserve setting, or a trusted battery reading. A software-floor fallback or unverified reading remains **Unknown**. The saved baseline does not establish the battery's current hardware reserve.
+
+When the controller evaluates a reserve guard for the current plan and slot, the dashboard explains the result: `blocked` means the reserve guard prevented the requested export or full interval; `limited` means it shortened export to a positive reserve-safe duration; `unknown` means the inputs could not establish a safe duration. An unknown result does not establish that the reserve was reached. The explanation shows evidence relevant to that result; duration limits show both requested and allowed time.
+
+Control outcomes describe command returns separately from the guard decision. An accepted self-consumption or shorter export command does not verify the battery's physical mode or power. If restoration is unconfirmed, export may still be active. The explanation uses existing controller evidence without extra hardware readbacks, applies only to the current plan and slot, and disappears when that evidence expires or is superseded. This transient explanation retains no history of reserve stops. An absent explanation establishes no reserve outcome.
+
+The Home Assistant **Current Action** sensor exposes two additive attributes: `reserve_visibility` contains these separate reserve percentages, hardware-baseline source and quality, Auto-Apply status, and forecast freshness; `export_reserve_decision` contains the current guard status, reason, evaluation and slot times, available SOC and duration evidence, and control outcome. `export_reserve_decision` is `null` when no matching current decision is available, including stale plans, disabled optimization, monitoring mode, or active external controls. These attributes do not change the sensor's current-action state.
 
 ## Understanding the Schedule
 
