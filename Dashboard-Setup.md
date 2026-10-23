@@ -39,6 +39,8 @@ If you don't see it:
 
 The integration also registers a built-in PowerSync panel served from the integration frontend. It provides PowerSync-native views for live status, controls, optimizer settings, tariff/price charts, EV charging, and the animated energy-flow scene. The panel uses the same entities and HTTP endpoints as the mobile app, so sections appear only when the matching feature is configured.
 
+The **24-Hour Optimizer Plan** card identifies an expired HA optimiser licence, Smart Optimization disabled in settings, recovery pending, or a required manual Resume. It hides an old plan while automatic control is stopped or its status cannot be refreshed. Open PowerSync integration options → **HA optimiser access** to restore access or Resume when prompted.
+
 For the energy-flow scene, optional weather and PV string entities are auto-detected where possible. Tesla local pairing adds off-grid controls and Powerwall block health details when available.
 
 ### Mobile Energy Summary

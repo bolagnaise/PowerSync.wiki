@@ -12,6 +12,8 @@ Open the integration options and choose **HA optimiser access** → **Start pair
 
 The HA dialog shows the **free existing-user transition period** and its deadline separately from the seven-day signup trial. It also shows whether this HA server is paired; linking GitHub or Discord on the website does not complete server pairing. Follow the next step shown in the dialog. If it says **No Resume action is needed**, you can close the window. Access availability does not turn on Smart Optimization or turn off Monitoring Mode.
 
+The **Enable Smart Optimization** switch shows the saved setting. When access was interrupted, that setting can remain on while the optimiser is paused for safe recovery. The Smart Optimization options form now states the live status; after recovery and access verification, choose **Resume optimisation** in HA optimiser access and submit to clear the old plan and start a fresh one. The 24-Hour Optimizer Plan card shows expired access, disabled settings, recovery pending, or Resume required and hides retained forecasts while control is stopped.
+
 Subscription enforcement begins on **23 October 2026 at 00:00 UTC (11:00 am AEDT)**. Sign up and pair your HA installation before then. This is a fixed deadline; reinstalling and pairing do not change it. Removing the integration or unlinking GitHub/Discord does not cancel payments. Use the billing portal or GitHub Sponsors to cancel.
 
 

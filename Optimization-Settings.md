@@ -8,6 +8,8 @@ Open **Configure > Smart Optimization**. Existing-install settings are grouped b
 
 **Optimization mode** chooses the planning engine supported by the battery. **Enable Smart Optimization** turns planning on/off while retaining settings. Disabling or losing access can require owned-control recovery; access restoration alone does not automatically mean the optimizer is enabled or Monitoring mode is off.
 
+The form's **Live status** message distinguishes the saved switch position from a running optimiser. An On switch can remain saved while access recovery or a required manual Resume keeps control paused. Open **HA optimiser access** for the recovery step shown there.
+
 **Enable Profit Max** makes the optimizer more willing to use stored energy for profitable exports. **Enable Cost Neutral** aims to offset the day's projected supply/import costs before preserving discretionary battery energy. Choose one goal. In this HA form, Cost Neutral takes precedence if both are enabled. To switch to Profit Max, explicitly turn Cost Neutral off and Profit Max on before saving. Natural solar export is separate from discretionary battery export.
 
 **Daily supply charge** contributes to the Cost Neutral target and, from v2.12.1432, Amber metered totals even when Cost Neutral is off. See [Amber usage sensors](Sensors#amber-usage-sensors) for daily-rate precedence and the legacy monthly fallback. **Enable Charge By Time**, **Charge By Time target time** and **Charge By Time target SOC** set an explicit charging deadline. The fresh fallback is 17:15 and 100%; use the target that suits your site. Charge By Time is separate from Profit Max and remains subject to charging/site restrictions and available energy.
@@ -21,6 +23,8 @@ Open **Configure > Smart Optimization**. Existing-install settings are grouped b
 ## Battery & forecast inputs
 
 Set usable **Battery capacity**, **Maximum charge power** and **Maximum discharge power** in the displayed kWh/kW units. Existing/detected specifications are preferred over generic fallbacks. These are battery/inverter limits, distinct from total-site import/export caps.
+
+**Maximum charge power** caps the battery's total charging power from solar and grid together. For a 7.9 kW inverter, a plan using 1.8 kW of solar can request at most about 6.1 kW of grid-supported battery charging; home load is accounted for separately. The grid import cap limits whole-site imports and does not add solar above the battery charge limit.
 
 **Historical load sensor** supplies recorder-backed household history. **PowerSync EV charger plans** adds managed charging demand; **Planned EV load forecast sensor** adds forecast-only demand without controlling a charger. Do not add the same EV energy twice when the household history already includes it. **Learn battery efficiency** uses completed cycles; it does not bypass economic or safety constraints. **Amber Forecast Confidence** appears for Amber only and changes planning valuation, not real tariff prices.
 
@@ -342,7 +346,7 @@ The tables use the current form labels and help text. They list the conditional 
 | Minimum discharge level | The optimizer will not intentionally export battery energy below this percentage. Natural self-consumption may continue to the separate hardware backup reserve. Default 20% is a good starting point. | 0–100 %; step 1 |
 | Hardware backup reserve | The battery's own backup reserve for grid outages. PowerSync restores this level after temporary hold or force-control modes. | 0–100 %; step 1 |
 | Battery capacity | Total usable battery capacity in kWh. This should match the battery specs shown in the mobile app. | 1–200 kWh; step 0.1 |
-| Maximum charge power | Maximum grid charge power in kW that the LP optimizer may request. | 0.1–50 kW; step 0.1 |
+| Maximum charge power | Maximum total battery charge power in kW. The plan counts solar and grid charging together against this limit. | 0.1–50 kW; step 0.1 |
 | Maximum discharge power | Maximum battery/inverter discharge power in kW that the LP optimizer may request for loads and export. | 0.1–50 kW; step 0.1 |
 | Maximum grid export | Site/DNSP export cap in kW. Auto-detected only when your inverter reports its own export limit; otherwise Profit Max solar export stays off until you set this. Set 0 for zero-export sites. This does not limit battery power used by house loads. | 0–100 kW; step 0.1 |
 | Maximum grid import | Maximum total site grid import in kW. Set 0 for no site import cap; solar can still add charging power above this limit. | Fallback 0; 0–100 kW; step 0.1 |
@@ -392,7 +396,7 @@ The tables use the current form labels and help text. They list the conditional 
 | Minimum discharge level | The optimizer will not intentionally export battery energy below this percentage. Natural self-consumption may continue to the separate hardware backup reserve. Default 20% is a good starting point. | 0–100 %; step 1 |
 | Hardware backup reserve | The battery's own backup reserve for grid outages. PowerSync restores this level after temporary hold or force-control modes. | 0–100 %; step 1 |
 | Battery capacity | Total usable battery capacity in kWh. This should match the battery specs shown in the mobile app. | 1–200 kWh; step 0.1 |
-| Maximum charge power | Maximum grid charge power in kW that the LP optimizer may request. | 0.1–50 kW; step 0.1 |
+| Maximum charge power | Maximum total battery charge power in kW. The plan counts solar and grid charging together against this limit. | 0.1–50 kW; step 0.1 |
 | Maximum discharge power | Maximum battery/inverter discharge power in kW that the LP optimizer may request for loads and export. | 0.1–50 kW; step 0.1 |
 | Maximum grid export | Site/DNSP export cap in kW. Auto-detected only when your inverter reports its own export limit; otherwise Profit Max solar export stays off until you set this. Set 0 for zero-export sites. This does not limit battery power used by house loads. | 0–100 kW; step 0.1 |
 | Maximum grid import | Maximum total site grid import in kW. Set 0 for no site import cap; solar can still add charging power above this limit. | 0–100 kW; step 0.1 |
