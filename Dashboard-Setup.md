@@ -121,3 +121,7 @@ https://github.com/bolagnaise/PowerSync/blob/main/blueprints/battery_health_from
 | **Capacity sensor unit** | Whether the sensor reports in kWh or Wh | `kwh` |
 | **Original capacity (Wh)** | Manufacturer spec total capacity | `13500` (1x Powerwall), `27000` (2x) |
 | **Battery count** | Number of batteries (reporting only) | `1` |
+
+### Tesla manual power targets
+
+A paired Powerwall with a LAN gateway address supports a Force Power slider for timed controls. Charge kW means battery input; discharge kW means grid export, with home load and solar included in the battery command. Site limits update automatically from local telemetry. The shared HA slider covers both directions; each command enforces its own limit. The mobile HA controls also refresh their bounds from the integration. PowerSync Cloud uses separate charge-input and grid-export sliders through Tesla's Internet relay. Spread Import and Spread Export are HA-only features.
