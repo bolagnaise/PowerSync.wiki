@@ -27,6 +27,16 @@ It runs every 5 minutes, updating the plan as prices and solar forecasts change.
 
 For Amber, fresh current prices take priority over overlapping cached forecasts in both the optimiser and price graph. Forecasts beyond the current interval still use the selected Amber price forecast (Predicted, Low or High). Compare the same interval and forecast mode when checking PowerSync against Amber.
 
+## Stored battery energy cost
+
+PowerSync retains the measured solar and grid origin of stored battery energy
+across optimization runs, including closely spaced price updates. Measured
+charging is accounted for before the battery level is reconciled, so the same
+charge is not also treated as energy of unknown origin when valuing exports.
+Energy present before tracking begins or added during a telemetry gap remains
+unknown and is valued conservatively. Updating does not reconstruct the origin
+of energy already stored as unknown; that portion reduces as the battery discharges.
+
 ## Action Model
 
 | Action | What It Does | When It's Used |
