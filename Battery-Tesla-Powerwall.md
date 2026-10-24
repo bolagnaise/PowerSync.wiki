@@ -73,6 +73,8 @@ Tesla accepted and returned negative buy and sell rates in a short test on a con
 
 Pairing is separate from the Tesla provider choice above. The provider gives PowerSync access to your Tesla energy site; pairing registers a PowerSync RSA key with Tesla so Home Assistant can send signed Powerwall gateway commands and read the richer BMS data used for local control and per-pack battery health.
 
+For Teslemetry, update to v2.12.1480 or later before pairing. This fixes registration and verification through the selected Teslemetry connection; a separate Fleet API token or PowerSync broker connection is not required. Verification checks the key generated for the current attempt, so another registered client's verified key cannot complete it.
+
 Pairing is used for:
 
 - Powerwall local control and gateway verification
@@ -109,6 +111,7 @@ Pairing is used for:
 
 - If the site is already paired, pressing **Pair Powerwall Gateway** once only arms a 30-second confirmation. Press it again within 30 seconds to generate and register a new key. The old key stays valid until the new key is verified.
 - Press `button.power_sync_unpair_powerwall_gateway` twice within 30 seconds to clear the stored key and return commands to the Tesla cloud path.
+- Unpair clears PowerSync's saved local key; it does not remove authorization records from Tesla or the gateway. If pairing has never succeeded, there is no saved PowerSync key to clear. Teslemetry exposes separate authorized-client listing and removal endpoints; PowerSync's Unpair button does not call them.
 - If pairing times out, press **Pair Gateway** again and repeat the DC-isolator toggle.
 
 ---
