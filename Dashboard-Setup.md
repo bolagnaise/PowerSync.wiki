@@ -59,7 +59,7 @@ The dashboard includes feature sections that are shown only when the relevant en
 | Battery Controls | Battery system configured |
 | Smart Optimizer | Optimizer enabled |
 | Power Flow | Core power sensors |
-| Price Chart | Dynamic pricing provider |
+| Actual Prices - Today | Current import price sensor exists, including when a TOU schedule is available |
 | TOU Schedule | TOU tariff synced |
 | LP Forecast Summary | Smart Optimizer active |
 | LP Solar/Load Chart | Forecast sensors exist |
@@ -74,6 +74,16 @@ The dashboard includes feature sections that are shown only when the relevant en
 | Amber Usage | Amber metered usage tracking enabled |
 | Tesla Local | Powerwall local pairing configured |
 | EV Charging | EV smart charging configured |
+
+### Today's Prices and the TOU Model
+
+**Actual Prices - Today** shows recorded import and export prices from midnight in Home Assistant's configured timezone to now. The blue dashed **Now** line marks the current time; future hours remain blank. Earlier spikes and negative prices stay visible independently of changes to the TOU model. Hover or touch the graph for prices at a recorded time.
+
+The graph uses Home Assistant recorder history. If history is unavailable or incomplete, it shows only available observations; it does not reconstruct past prices from the current tariff or forecast. Recorded sensor prices are not settled bill amounts.
+
+**TOU Schedule** remains a separate tariff model. Hours before its now line can contain tomorrow's model or repeated prices used to fill the schedule, so they should not be read as today's price history. The **LP Forecast - Import & Export Prices (48h)** chart shows the optimizer's future price inputs.
+
+Update PowerSync through HACS, restart Home Assistant, and refresh the PowerSync dashboard to load the new graph.
 
 ### Buy and Sell Prices on the Energy Chart
 
