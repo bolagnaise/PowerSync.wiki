@@ -228,6 +228,8 @@ The optimization screen in the mobile app shows:
 | **48-Hour Chart** | Visual timeline of battery level and power |
 | **Upcoming Actions** | List of scheduled charge/discharge periods |
 
+In the Home Assistant action plan, **Solar Export** identifies a period planned for direct solar export rather than battery export. Older mobile builds can show **Self Consumption** for the same period because they do not read the more specific action label. The mobile wording correction is implemented and awaits an app release; it does not change scheduling or battery controls.
+
 OpenRouter explanations use the selected model's default sampling temperature so
 reasoning routes that do not support a temperature parameter remain eligible.
 Strict structured-output support is still required. Changing only the OpenRouter
