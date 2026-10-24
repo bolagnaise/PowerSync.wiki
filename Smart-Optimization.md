@@ -43,6 +43,10 @@ It runs every 5 minutes, updating the plan as prices and solar forecasts change.
 
 For Amber, fresh current prices take priority over overlapping cached forecasts in both the optimiser and price graph. Forecasts beyond the current interval still use the selected Amber price forecast (Predicted, Low or High). Compare the same interval and forecast mode when checking PowerSync against Amber.
 
+## Price interval boundaries
+
+Timestamped tariff rates apply only where their validity period overlaps the current planning horizon. Rates beyond that horizon are ignored until their period enters the plan; they do not replace the current import or export price. A period crossing the end of the horizon is included only for the part that overlaps.
+
 ## Stored battery energy cost
 
 PowerSync retains the measured solar and grid origin of stored battery energy
