@@ -283,3 +283,11 @@ For a missing control, an unexpected provider screen after a Tesla token edit, o
 ## Amber Smart Shift battery control
 
 For sign-in, site mismatch, blocked commands, unconfirmed writes or pending cleanup, follow [Amber Smart Shift troubleshooting](Amber-Smart-Shift#troubleshooting). Pending commands are reconciled or allowed to expire; external Amber-app overrides are preserved.
+
+## Powerwall local charge or discharge is not acknowledged
+
+A fixed kW target requires an acknowledged local battery-dispatch command. If that command fails, PowerSync attempts to resume normal operation and reports any unconfirmed restoration; tariff control cannot enforce a selected kW target. Selecting **0 / Max** can instead allow the existing tariff fallback, so charging at Max does not by itself prove that local battery dispatch worked.
+
+From **v2.12.1476**, a typed gateway error also records `Battery dispatch ... gateway error` with the error code and a short message. Include that line, the requested watts and duration, and the following restoration result in a log capture around one occurrence. Also provide the installed PowerSync version, gateway firmware and gateway pairing status; hide keys, tokens and identifying network details. Do not re-pair solely because this generic acknowledgement error appears: other signed local commands may still work.
+
+Successful dispatch on one Powerwall model does not establish support on another. Powerwall 2 command support remains under investigation. A command acknowledgement alone also does not establish physical charging or export; compare battery power and grid flow at the same time.
