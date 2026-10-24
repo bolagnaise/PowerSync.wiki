@@ -21,6 +21,8 @@ From v2.12.1478, Spread Import levels total grid import across eligible charging
 
 The optimiser uses reported gateway charge/discharge ceilings and fresh site import limits when replanning from current SOC and remaining time. A limited command triggers a fresh plan without raising the connection cap. A charging target can remain unreachable when available power and time are insufficient; measured Grid Power and Battery Power show the physical result.
 
+From v2.12.1479, fresh paired-gateway SOC also prevents a cached charge from being repeatedly applied at its configured ceiling, including 100%. Normal operation is restored once, and a later reading below the ceiling permits charging again. A charge request or acknowledgement is not a measurement of the battery's actual charging rate.
+
 ## AI Plan Explanation
 
 The explanation opens with a short headline and four compact answers: **Right now**, **Next**, **Why this plan**, and **Expected outcome**. Every AI provider uses the same brevity limits. Cost comparisons use the supplied plan figures: a higher estimated cost is described as more than the baseline, rather than negative savings. Monitoring-only operation and important forecast limitations stay visible.
