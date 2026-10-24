@@ -255,6 +255,8 @@ Paired Powerwall gateways also expose the persistent **Allow on-grid solar curta
 
 A paired Tesla site with a configured Powerwall LAN address can enable **Spread Export** and **Spread Import** in **Dispatch behaviour**, or with the corresponding HA switches. Mobile shows these controls for the same paired HA capability. Spread Export distributes planned export across eligible windows; Spread Import distributes planned grid charging across same-price windows. Reserves, site limits, fresh telemetry and control ownership still apply.
 
+Spread Import reserves the planned draw of PowerSync-managed EVs when redistributing battery charging. Supported native Tesla charge windows remain fixed forecast demand in the home-load model; PowerSync does not take vehicle control for those windows. Fresh local battery renewals also account for actual site consumption, including EV charging. Keep gateway site limits configured; software targets do not replace enforced connection limits.
+
 These switches are specific to the Home Assistant optimiser. PowerSync Cloud uses its own planning controls and does not expose Spread Import/Export. A Powerwall paired only for Cloud relay without a usable HA gateway address does not qualify for HA spread dispatch.
 
 
