@@ -10,6 +10,7 @@
 | Invalid API token | Verify tokens at Amber and Tesla provider (PowerSync/Teslemetry/Fleet) |
 | TOU sync failing | Check Home Assistant logs for detailed error messages |
 | GloBird account or billing sensors are unavailable after portal login | PowerSync retries a failed initial portal refresh and adds the account sensors when the portal recovers. If they remain unavailable, capture the GloBird refresh error with debug logging and confirm the portal credentials are valid |
+| Old GloBird Pricing device remains after changing electricity provider | From v2.12.1489, update and restart Home Assistant, then remove the old GloBird Pricing device from Settings > Devices & services. Removal is available only after selecting another electricity provider; an active GloBird device remains protected. |
 
 ## Tesla Powerwall
 
