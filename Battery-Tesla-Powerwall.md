@@ -75,6 +75,8 @@ Pairing is separate from the Tesla provider choice above. The provider gives Pow
 
 For Teslemetry, update to v2.12.1480 or later before pairing. This fixes registration and verification through the selected Teslemetry connection; a separate Fleet API token or PowerSync broker connection is not required. Verification checks the key generated for the current attempt, so another registered client's verified key cannot complete it.
 
+For PowerSync or direct Tesla Fleet API connections, use v2.12.1481 or later for the same current-key verification. An older registered client's state can no longer complete a new pairing attempt or hide verification of the new key. If affected, update PowerSync, restart Home Assistant and retry pairing using your existing provider connection.
+
 Pairing is used for:
 
 - Powerwall local control and gateway verification
