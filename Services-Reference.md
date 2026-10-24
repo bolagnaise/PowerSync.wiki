@@ -101,6 +101,8 @@ PowerSync no longer guesses the user-facing reserve from local gateway configura
 
 ## Tesla Powerwall Settings
 
+On paired Powerwalls using tariff control, optimiser charge refreshes retain tariff control for the active plan. A Restore message saying **physical settling is pending** means the saved settings have been restored, but fresh local power readings have not yet confirmed that forced charging has settled. PowerSync keeps cleanup ownership until two fresh, balanced readings confirm this; normal charging from surplus solar can continue without blocking completion. Restoring settings does not guarantee an immediate change in measured battery power.
+
 | Service | Description | Parameters |
 |---------|-------------|------------|
 | `power_sync.set_operation_mode` | Set Powerwall operation mode | `mode`: `autonomous`, `self_consumption`, or `backup` |
