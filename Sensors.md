@@ -225,6 +225,14 @@ Tesla Powerwall users may receive additional cloud energy-history sensors and lo
 
 ### Tesla Cloud Extended Sensors
 
+The **Grid Charging** switch reports Tesla's permission to charge the battery
+from the grid. It is separate from Smart Optimization's **Allow grid charging**
+setting and does not show whether charging is happening now. Fresh paired local
+readback takes precedence over cloud data. From v2.12.1485, a failed cloud refresh
+shows Unknown when no fresh local permission is available, and cloud reads retry
+after a five-minute cooldown instead of requiring a restart. Use Grid Power and
+Battery Power to check actual import and charging.
+
 | Sensor | Entity ID | Description |
 |--------|-----------|-------------|
 | Firmware | `sensor.power_sync_firmware` | Gateway or system firmware version |
