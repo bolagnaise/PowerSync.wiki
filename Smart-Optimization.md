@@ -94,11 +94,11 @@ PowerSync produces a fallback plan.
 
 Paired LAN Powerwalls use timed local battery control as the primary path for optimiser charge/export requests. Export targets account for home load and solar instead of treating battery watts as grid export. The controller refreshes local telemetry and control gates before renewing a short hardware lease. A local failure uses the existing Tesla fallback only after uncertain local ownership has been released. Cloud-only Tesla sites retain their existing tariff control.
 
-## Rate management inside native Tesla windows — release candidate
+## Rate management inside native Tesla windows
 
-An optional per-vehicle **Adjust rate in Tesla windows** permission is under validation. It adjusts positive charging current only while a Tesla is already charging at home in a supported recurring window. Tesla retains start/stop, schedule and charge-limit ownership. The existing forecast setting alone does not grant current control.
+From v2.12.1482, an optional per-vehicle **Adjust rate in Tesla windows** permission is available. It adjusts positive charging current only while a Tesla is already charging at home in a supported recurring window. Tesla retains start/stop, schedule and charge-limit ownership. The existing forecast setting alone does not grant current control.
 
-Native and PowerSync-managed EV demand share prospective site capacity with local battery charging. Increasing EV demand into battery headroom requires lowering the exact battery session and two fresh physical readings before the vehicle command. Pending restoration continues reserving demand until it settles. See [Rate management inside Tesla charge windows](Tesla-Native-Window-Rate) for requirements, restoration and mobile access. This HA candidate does not establish Cloud implementation or an installed mobile build.
+Native and PowerSync-managed EV demand share prospective site capacity with local battery charging. Increasing EV demand into battery headroom requires lowering the exact battery session and two fresh physical readings before the vehicle command. Pending restoration continues reserving demand until it settles. See [Rate management inside Tesla charge windows](Tesla-Native-Window-Rate) for requirements, restoration and mobile access. This is the Home Assistant control path; Cloud rate management and mobile build delivery are separate.
 
 ## Tesla restart cleanup
 
