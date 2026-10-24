@@ -15,6 +15,12 @@ Smart Optimization combines prices, solar and household-load forecasts to plan b
 
 A plan is a proposed action. Monitoring, manual ownership, device permissions, reserves and site constraints can prevent dispatch; an accepted command still needs readback and measured power to establish the result.
 
+## Paired Powerwall Spread Import
+
+From v2.12.1478, Spread Import levels total grid import across eligible charging windows. Short local dispatch leases adjust battery input using measured home and EV demand and solar, so forecast EV demand does not leave unused headroom when the car is absent. Manual Charge input remains battery power. Spread Import and Spread Export are Home Assistant features; Cloud does not expose these switches.
+
+The optimiser uses reported gateway charge/discharge ceilings and fresh site import limits when replanning from current SOC and remaining time. A limited command triggers a fresh plan without raising the connection cap. A charging target can remain unreachable when available power and time are insufficient; measured Grid Power and Battery Power show the physical result.
+
 ## AI Plan Explanation
 
 The explanation opens with a short headline and four compact answers: **Right now**, **Next**, **Why this plan**, and **Expected outcome**. Every AI provider uses the same brevity limits. Cost comparisons use the supplied plan figures: a higher estimated cost is described as more than the baseline, rather than negative savings. Monitoring-only operation and important forecast limitations stay visible.

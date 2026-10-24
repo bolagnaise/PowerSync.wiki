@@ -362,6 +362,8 @@ During local Force Charge/Discharge, Battery Mode attributes include `control_pa
 
 For paired Powerwall dispatch, Battery Mode also reports `requested_power_w`, acknowledged `battery_power_w` and observed `gateway_charge_limit_w` / `gateway_discharge_limit_w` when available. These describe the request and command acknowledgement. Measured Battery Power and Grid Power remain the physical evidence.
 
+During optimiser grid-import targeting, Battery Mode additionally reports `power_target_basis: grid_import`, `grid_import_target_w`, `planned_battery_power_w`, `estimated_grid_import_w` and `grid_import_target_limited`. The estimate uses the pre-command load and acknowledged battery request. It is not a measured grid reading. Optimisation status keeps the planned grid target, planned battery power and acknowledged command separate.
+
 ### Paired Powerwall Force Power limits
 
 The Force Power number refreshes its maximum from local site limits. Its shared range covers both charge input and grid export; the `charge_input_max_kw` and `grid_export_max_kw` attributes expose each direction separately. Charge capacity includes current import headroom and any learned native charge ceiling. Configured export limits take priority, with learned battery limits used when no export cap is set. Home load and solar affect the export available from a given battery output. A previous higher selection cannot keep the slider maximum raised after a limit falls. Unavailable or invalid local data disables the range until a fresh read succeeds. A saved positive kW selection stays explicit during that outage, so a force switch cannot reinterpret it as Max.

@@ -1,5 +1,7 @@
 # Services Reference
 
+Paired Powerwall manual Charge input remains a battery-power target; manual discharge kW targets grid export. From v2.12.1478 the optimiser can additionally use an internal `grid_import_target_w` contract for Spread Import. It is restricted to optimiser-owned paired local dispatch and is not a replacement manual service parameter. The controller recalculates battery input from measured home/EV load and solar at each short lease, within the tighter applicable site and battery limits.
+
 [Configuration index](Configuration) · [Battery connections](Battery-System-Setup)
 
 PowerSync services are battery-agnostic where possible. Brand-specific control is routed through the configured coordinator, so most automations should use the generic `power_sync.*` services instead of brand names.
