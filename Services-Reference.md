@@ -55,6 +55,14 @@ The timed-command ceiling can be lower than native charging capability. A PW3 te
 
 Startup restores a retained Max session without replaying charging. Settings restoration can precede physical settling by about a minute. PowerSync retains ownership until two fresh, balanced readings show charging has returned to its original level; uncertain signed writes and tariff uploads retain cleanup as well. This path needs HA for timed restoration and has no short hardware lease. Check actual Battery Power and Grid Power to verify the result.
 
+### Powerwall systems above 10 kW
+
+For a paired Powerwall site whose fresh Tesla site information reports more than 10 kW of inverter capacity, Max charge/discharge and targetless optimiser actions use tariff control for the sustained action. When safe, PowerSync sends one local startup command capped at 10 kW, explicitly releases it, then applies the tariff. It skips the startup command when existing battery output, solar or home demand makes it restrictive. A brief transition in power is possible.
+
+Numeric power targets keep bounded local control. The local command ceiling does not reduce the saved inverter rating or native Max capability. Tariff control must be able to respect import/export limits, reserve, SOC and current EV ownership; a software-only limit that it cannot enforce blocks native takeover.
+
+The **Battery Mode** attributes distinguish a pending request, acknowledged tariff control and pending restoration. `startup_kick_w` describes the startup request, not current battery power. Use Battery Power and Grid Power to check physical results. Interrupted actions retain their original restoration owner across restart.
+
 ## SolarEdge Control Recovery
 
 | Service | Description | Parameters |
