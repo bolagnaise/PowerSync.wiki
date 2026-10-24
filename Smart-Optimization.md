@@ -149,6 +149,14 @@ If a Home Assistant weather entity is configured, PowerSync can also adjust load
 
 Planned EV charging is added on top of the household load forecast before the LP solve, so the battery optimizer can plan around vehicle charging instead of competing with it.
 
+### EV home-battery preservation status
+
+From v2.12.1495, a rejected or timed-out EV battery-preservation command keeps
+the previous executed action instead of reporting `no_discharge` as applied.
+PowerSync retries the hold on a later optimizer execution. For FoxESS, this hold
+uses Backup mode; an unreachable inverter still needs its connection restored.
+An accepted command alone does not prove that battery discharge has stopped.
+
 ### Existing Tesla vehicle schedules
 
 The **Plan Tesla charge schedules** switch under **EVs & Chargers > Vehicles** includes or excludes each car's imported Tesla windows from household planning. It defaults on and is independent of Smart EV Charging. Turn it off during a longer absence when that car is not expected to charge at home; the setting survives restarts and affects that car only.
