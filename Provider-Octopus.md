@@ -27,6 +27,10 @@ Full support for UK users with Octopus Energy dynamic tariffs.
 - **Saving Sessions auto-join (v2.4.6+):** Works with both Direct API mode and BottlecapDave's integration
 - Saving Session sensors expose whether an event is active, the next known session, and the converted reward rate.
 
+### Current prices and cached rates
+
+When PowerSync uses the BottlecapDave public-entity fallback, the live import and export rate sensors take precedence over overlapping cached daily rates for their stated interval. This keeps the charging plan and its price labels aligned with the live rate, while retaining historical prices and later tariff periods. Unavailable or expired live readings do not replace valid daily rates.
+
 ### Configuration
 1. Select **Octopus Energy (UK)** as your electricity provider
 2. Choose your **product** (Agile, Go, Intelligent Go, Flux, Tracker)
