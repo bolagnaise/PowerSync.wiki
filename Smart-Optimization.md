@@ -98,6 +98,8 @@ PowerSync produces a fallback plan.
 
 Paired LAN Powerwalls use timed local battery control as the primary path for optimiser charge/export requests. Export targets account for home load and solar instead of treating battery watts as grid export. The controller refreshes local telemetry and control gates before renewing a short hardware lease. A local failure uses the existing Tesla fallback only after uncertain local ownership has been released. Cloud-only Tesla sites retain their existing tariff control.
 
+When native tariff control is selected, starting Max waits for any earlier PowerSync price-tariff upload to finish before saving the restore tariff. New price uploads defer during that handoff. This prevents a price refresh from interrupting native charge acquisition; changes made by another controller remain protected, and the original request deadline still applies.
+
 ## Rate management inside native Tesla windows
 
 From v2.12.1482, an optional per-vehicle **Adjust rate in Tesla windows** permission is available. It adjusts positive charging current only while a Tesla is already charging at home in a supported recurring window. Tesla retains start/stop, schedule and charge-limit ownership. The existing forecast setting alone does not grant current control.
