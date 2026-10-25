@@ -288,6 +288,8 @@ For sign-in, site mismatch, blocked commands, unconfirmed writes or pending clea
 
 ## Powerwall local charge or discharge is not acknowledged
 
+From v2.12.1502, Home Assistant startup resumes an unfinished Tesla restore even when its force-mode record has already been cleared. This prevents a pending restore from indefinitely blocking native Max charging after a restart. Optimisation waits for the existing restore checks; failed writes or readback keep recovery pending rather than granting new control.
+
 A fixed kW target requires an acknowledged local battery-dispatch command. If that command fails, PowerSync attempts to resume normal operation and reports any unconfirmed restoration; tariff control cannot enforce a selected kW target. Selecting **0 / Max** can instead allow the existing tariff fallback, so charging at Max does not by itself prove that local battery dispatch worked.
 
 From **v2.12.1476**, a typed gateway error also records `Battery dispatch ... gateway error` with the error code and a short message. Include that line, the requested watts and duration, and the following restoration result in a log capture around one occurrence. Also provide the installed PowerSync version, gateway firmware and gateway pairing status; hide keys, tokens and identifying network details. Do not re-pair solely because this generic acknowledgement error appears: other signed local commands may still work.
