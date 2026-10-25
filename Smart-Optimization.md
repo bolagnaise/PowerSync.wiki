@@ -25,6 +25,12 @@ From v2.12.1479, fresh paired-gateway SOC also prevents a cached charge from bei
 
 From v2.12.1501 this also covers paired **Tariff** charging and **Automatic** when it selects tariff control. A `0W` request on this route means Tesla-managed Max; it is not a measured zero-watt charge. Stale, failed or invalid local SOC does not establish that the battery is full, and the command's own safety checks still apply.
 
+## Tesla Tariff control and local connectivity
+
+From v2.12.1503, selecting **Tariff** uses Tesla cloud control for Max and optimiser charge/export. A paired Powerwall being unreachable over the LAN does not prevent cloud tariff uploads or require re-pairing. Tesla cloud access and successful settings/tariff confirmation are still required.
+
+Tariff control uses Tesla’s own operating mode and prices; it does not hold an exact software watt target. Positive numeric power targets still use Local V1R and require live gateway access. Automatic retains its existing local/native selection. Pending restoration from a previous local/native action, existing control ownership, and reserved shared EV headroom still prevent an unsafe takeover. A published fix or accepted tariff is not proof of battery power; check measured battery/grid readings after updating.
+
 ## AI Plan Explanation
 
 The explanation opens with a short headline and four compact answers: **Right now**, **Next**, **Why this plan**, and **Expected outcome**. Every AI provider uses the same brevity limits. Cost comparisons use the supplied plan figures: a higher estimated cost is described as more than the baseline, rather than negative savings. Monitoring-only operation and important forecast limitations stay visible.
