@@ -10,7 +10,7 @@ Choose the battery during initial setup. Later, use **Settings > Devices & Servi
 | --- | --- |
 | PowerSync direct inverter Modbus | Direct device connection. Operations depend on the supported model, firmware and enabled write permissions. |
 | iHomeManager forwarding — monitoring only | Monitoring and planning only; this route does not enable battery dispatch. |
-| iHomeManager battery control + inverter telemetry | Native battery charge/discharge with separate SH inverter telemetry; implementation in PR #136, not yet released. |
+| iHomeManager battery control + inverter telemetry | Native battery charge/discharge with separate SH inverter telemetry; available from v2.12.1508. |
 | Home Assistant Sungrow entities — monitoring only | Monitoring and planning only; this route does not enable battery dispatch. |
 
 Select one route for PowerSync. A second integration using the same device connection can cause conflicts; the companion-integration route is appropriate when that integration should own communications. See [source discovery and switching](Connection-Methods).
@@ -61,8 +61,8 @@ the Sungrow battery.
 
 ### Native iHomeManager battery control
 
-Implementation: [PR #136](https://github.com/bolagnaise/PowerSync/pull/136).
-This option has not yet been released or physically verified on the reporter's hardware.
+Available from [v2.12.1508](https://github.com/bolagnaise/PowerSync/releases/tag/v2.12.1508).
+Software validation has passed; physical battery behaviour has not yet been verified on the reporter's hardware.
 
 Choose **iHomeManager battery control + inverter telemetry**. Enter the inverter/
 WiNet-S telemetry address, port (normally 502) and unit, then the separate
