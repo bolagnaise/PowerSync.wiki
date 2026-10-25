@@ -28,6 +28,19 @@
 | Globird tariff schedule shows the wrong period/rate | Set the correct Globird/TOU tariff in the Tesla app, remove any stale PowerSync custom tariff fallback if present, then restart Home Assistant or reload PowerSync |
 | Globird exports outside the ZEROHERO/Super Export window | Check the exact preset, real base FiT, remaining capped bonus, minimum battery export price and active controller. Do not replace real base rates with zero or the uncapped boosted total. See [GloBird](Provider-GloBird) |
 
+### Automatic export stops during the control handoff
+
+From v2.12.1504, Automatic obtains fresh gateway readings if confirming an export
+limit took longer than the earlier readings remained valid. This avoids
+abandoning a correctly confirmed limit solely because that confirmation was
+slow. The export limit is not written again, and missing readings or a changed
+limit still block export.
+
+Update through HACS and restart Home Assistant. If export still stops, retain
+the debug log from about five minutes either side of the stop together with the
+Battery Mode state and attributes. A confirmed tariff upload does not establish
+physical export; compare Battery Power and Grid Power at the same time.
+
 ### Tesla tariff rate limiting
 
 A Tesla or Teslemetry `429` means the tariff upload was rejected. PowerSync
