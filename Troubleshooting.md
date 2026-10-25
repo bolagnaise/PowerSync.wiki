@@ -40,9 +40,18 @@ retry after the provider's cooldown. Timeouts, unknown results, and unconfirmed
 accepted writes still retain the recovery guard. Updating does not clear older
 uncertain recovery records.
 
+From v2.12.1507, a tariff request stopped by the final local policy check before
+the first HTTP upload is also distinguished from an uncertain submitted request.
+Max charging or export can finish normal cleanup instead of waiting indefinitely
+for a tariff that was never sent, including when the caller was revoked during
+that check. This does not automatically clear an older saved recovery record.
+
 For a recurrence, retain the same-time log and the recovery journal's `phase`,
 `cleanup`, `tariff_intent`, `last_error`, and `expires_at` fields. Leave the journal
 unchanged; the expired countdown alone does not establish that cleanup is safe.
+The original request window is needed, not only later cleanup retries. On Home
+Assistant OS, retained Core logs normally come from `ha core logs` and the system
+journal; `/config/home-assistant.log` exists only when file logging is enabled.
 
 ### Automatic export stops during the control handoff
 

@@ -97,9 +97,20 @@ PowerSync calculates daily and month-to-date costs from the live price feed and 
 |--------|-----------|------|-------------|
 | Daily Import Cost | `sensor.power_sync_daily_import_cost` | currency | Cost of grid imports today |
 | Daily Export Earnings | `sensor.power_sync_daily_export_earnings` | currency | Export earnings today |
+| Estimated Net Cost Today | `sensor.power_sync_daily_net_cost` | currency | Import cost minus export earnings, plus configured daily supply charge, minus eligible ZeroHero credit |
 | Estimated Net Cost Today | `sensor.power_sync_daily_net_cost` | currency | Import cost minus export earnings plus the configured daily supply charge; negative means a net credit |
 | Daily Average Cost per kWh | `sensor.power_sync_daily_avg_cost_per_kwh` | currency/kWh | Net daily average energy cost |
 | Month-to-Date Average Cost per kWh | `sensor.power_sync_mtd_avg_cost_per_kwh` | currency/kWh | Month-to-date net average energy cost |
+
+### GloBird ZeroHero credit estimates
+
+Daily Cost Tracking includes the configured ZeroHero daily credit after a fully observed qualifying window ends. The standard $1 credit would reduce an estimated net cost of $0.39 to −$0.61. The configured plan's import allowance applies. Export earnings remain separate from this daily credit; daily and monthly average costs include the credit.
+
+The dashboard's **ZeroHero Credit** row remains **unverified** when eligibility is inferred from local telemetry. Only GloBird's complete next-day API cost data can confirm the credit. The net-cost sensor exposes `zerohero_credit_today`, `zerohero_credit_status`, `mtd_zerohero_credit`, and `zerohero_credit_days` (amount and status for each date). API reconciliation replaces the estimate, including removing it if the complete day has no ZeroHero credit; it does not deduct the credit twice. This confirms the credit component, not the entire estimated bill.
+
+Incomplete windows, missing readings, or downtime leave eligibility **unknown** and no local credit is deducted. Updating after the window has started cannot reconstruct that day's eligibility. **pending** means the window has not finished, **missed** means observed imports exceeded the allowance, and API results use **confirmed** or **not_awarded**. Without connected GloBird portal credentials, or when the account returns multiple services, local credits remain unverified. Connect the portal account for the same electricity site; automatic reconciliation currently requires a single service.
+
+Demand charges, other conditional credits, and bill adjustments remain excluded from this estimate.
 
 Daily Cost Tracking shows estimates from observed energy and configured rates. For a configured GloBird ZeroHero plan, export earnings include the total Super Export rate for the first configured quota inside its local-time window, then the base feed-in rate. For example, a configured total rate of 15c/kWh on 15 kWh earns $2.25; the bonus is not added on top of another 15c. The 24-hour plan uses the same capped rule for estimated export-window earnings, with all forecast site exports sharing the quota.
 
