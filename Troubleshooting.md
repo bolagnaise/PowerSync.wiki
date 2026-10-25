@@ -28,6 +28,22 @@
 | Globird tariff schedule shows the wrong period/rate | Set the correct Globird/TOU tariff in the Tesla app, remove any stale PowerSync custom tariff fallback if present, then restart Home Assistant or reload PowerSync |
 | Globird exports outside the ZEROHERO/Super Export window | Check the exact preset, real base FiT, remaining capped bonus, minimum battery export price and active controller. Do not replace real base rates with zero or the uncapped boosted total. See [GloBird](Provider-GloBird) |
 
+### Max restore remains pending or changing the control method fails
+
+An expired request can show `0 minutes` while PowerSync still holds its recovery
+state. `Native Max restore was not confirmed` means a saved restore step is
+unresolved; new commands and control-method changes wait for that cleanup.
+
+From v2.12.1505, a single tariff upload explicitly rejected with HTTP 429 is
+distinguished from a request that may have been accepted. A rejected restore can
+retry after the provider's cooldown. Timeouts, unknown results, and unconfirmed
+accepted writes still retain the recovery guard. Updating does not clear older
+uncertain recovery records.
+
+For a recurrence, retain the same-time log and the recovery journal's `phase`,
+`cleanup`, `tariff_intent`, `last_error`, and `expires_at` fields. Leave the journal
+unchanged; the expired countdown alone does not establish that cleanup is safe.
+
 ### Automatic export stops during the control handoff
 
 From v2.12.1504, Automatic obtains fresh gateway readings if confirming an export
