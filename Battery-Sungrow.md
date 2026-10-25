@@ -10,6 +10,7 @@ Choose the battery during initial setup. Later, use **Settings > Devices & Servi
 | --- | --- |
 | PowerSync direct inverter Modbus | Direct device connection. Operations depend on the supported model, firmware and enabled write permissions. |
 | iHomeManager forwarding — monitoring only | Monitoring and planning only; this route does not enable battery dispatch. |
+| iHomeManager battery control + inverter telemetry | Native battery charge/discharge with separate SH inverter telemetry; implementation in PR #136, not yet released. |
 | Home Assistant Sungrow entities — monitoring only | Monitoring and planning only; this route does not enable battery dispatch. |
 
 Select one route for PowerSync. A second integration using the same device connection can cause conflicts; the companion-integration route is appropriate when that integration should own communications. See [source discovery and switching](Connection-Methods).
@@ -58,6 +59,31 @@ This connection type is deliberately monitoring-only:
 Use the normal direct Modbus connection on port 502 when PowerSync should control
 the Sungrow battery.
 
+### Native iHomeManager battery control
+
+Implementation: [PR #136](https://github.com/bolagnaise/PowerSync/pull/136).
+This option has not yet been released or physically verified on the reporter's hardware.
+
+Choose **iHomeManager battery control + inverter telemetry**. Enter the inverter/
+WiNet-S telemetry address, port (normally 502) and unit, then the separate
+**iHomeManager control IP address** and plaintext port **503 or 504**. Native unit
+247 is selected automatically. The same host may use different ports; the same
+TCP endpoint cannot serve both connections. Setup checks both using reads only
+and requires native protocol V1.0.2, independently of the firmware string.
+
+The new connection starts in **Monitoring Mode**. Disable Sungrow AI/VPP or other
+battery controllers before turning Monitoring Mode off. Existing telemetry-only
+connections stay read-only after an update.
+
+Manual and optimiser charge/discharge targets describe battery watts, bounded
+by live SOC and power guards. They do not guarantee grid export. The existing
+inverter power/PV readings must remain complete and fresh. Native Idle holds,
+reserve/rate-limit writes, spread export and battery solar curtailment are
+unsupported; **No Idle** is effective, so Idle slots use self-consumption.
+Hardware reserves and export limits are retained. A heartbeat governs the
+session, and loss of heartbeat returns iHomeManager to self-consumption. Native
+AC22E-01 charger control is separate.
+
 ### Dual Inverter Setup (Optional)
 
 Earlier instructions described a Secondary Sungrow Inverter setup step and combined dual-inverter power/SOC controls. The current HA configuration flow no longer offers that step and explicitly removes retired dual-Sungrow keys when saving connection settings. Do not look for secondary-host, primary SOC-cap or capacity-weight fields in this form.
@@ -76,16 +102,20 @@ The tables use the current form labels and help text. They list the conditional 
 
 | Field | Meaning / input | Fallback / limits |
 | --- | --- | --- |
-| Connection type | Direct supports telemetry and control. iHomeManager uses a configured port 503 or 504 forwarding channel, forces Monitoring Mode, and blocks all register writes. | Saved/detected value or the form’s shown fallback |
+| Connection type | Choose direct inverter control, monitoring-only forwarding, or native iHomeManager battery control with separate inverter telemetry. Native control supports charge/discharge and self-consumption; Idle holds, reserve writes and spread export are unavailable. | Saved/detected value or the form’s shown fallback |
 | Inverter IP address | Local IP of your Sungrow inverter, WiNet-S dongle, or iHomeManager. | Saved/detected value or the form’s shown fallback |
 | Modbus port | Direct Modbus normally uses 502. For iHomeManager, enable a non-SSL forwarding channel on port 503 or 504 and enter that port. | Fallback 502; 1–65535; step 1 |
-| Modbus slave ID | Default is 1. Only change if you have multiple devices on the same bus. | Fallback 1; 1–247; step 1 |
+| Modbus slave ID | Inverter telemetry unit; native iHomeManager control always uses unit 247 separately. | Fallback 1; native telemetry units 1–246 |
+| iHomeManager control IP address (native control only) | Explicit native control address, separate from the inverter telemetry TCP endpoint. | Required for native control |
+| iHomeManager plaintext control port | Configured non-SSL port; fixed unit 247. | Fallback 503; 503 or 504 |
 
 ### Sungrow Modbus connection — existing installation
 
 | Field | Meaning / input | Fallback / limits |
 | --- | --- | --- |
-| Connection type | Direct supports telemetry and control. iHomeManager uses a configured port 503 or 504 forwarding channel, forces Monitoring Mode, and blocks all register writes. | Saved/detected value or the form’s shown fallback |
+| Connection type | Choose direct inverter control, monitoring-only forwarding, or native iHomeManager battery control with separate inverter telemetry. Native control supports charge/discharge and self-consumption; Idle holds, reserve writes and spread export are unavailable. | Saved/detected value or the form’s shown fallback |
 | Inverter IP address | Local IP of your Sungrow inverter, WiNet-S dongle, or iHomeManager. | Saved/detected value or the form’s shown fallback |
 | Modbus port | Direct Modbus normally uses 502. For iHomeManager, enable a non-SSL forwarding channel on port 503 or 504 and enter that port. | 1–65535; step 1 |
-| Modbus slave ID | Default is 1. Only change if you have multiple devices on the same bus. | 1–247; step 1 |
+| Modbus slave ID | Inverter telemetry unit; native iHomeManager control always uses unit 247 separately. | Native telemetry units 1–246 |
+| iHomeManager control IP address (native control only) | Explicit native control address, separate from the inverter telemetry TCP endpoint. | Required for native control |
+| iHomeManager plaintext control port | Configured non-SSL port; fixed unit 247. | Fallback 503; 503 or 504 |
