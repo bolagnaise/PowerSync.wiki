@@ -119,3 +119,19 @@ The tables use the current form labels and help text. They list the conditional 
 | Modbus slave ID | Inverter telemetry unit; native iHomeManager control always uses unit 247 separately. | Native telemetry units 1–246 |
 | iHomeManager control IP address (native control only) | Explicit native control address, separate from the inverter telemetry TCP endpoint. | Required for native control |
 | iHomeManager plaintext control port | Configured non-SSL port; fixed unit 247. | Fallback 503; 503 or 504 |
+
+### Provider and Sungrow connection — conditional options
+
+When the combined provider/connection options form is used, it saves the same
+native/inverter endpoints before continuing to the provider settings. Native
+connection checks and Monitoring Mode defaults are the same as above.
+
+| Field | Meaning / input |
+| --- | --- |
+| Electricity provider | Pricing provider for the selected site. |
+| Connection type | Direct inverter control, monitoring-only forwarding, or native iHomeManager battery control with separate inverter telemetry. |
+| Inverter IP address | Inverter/WiNet-S telemetry endpoint for native control. |
+| Modbus port | Inverter telemetry port, normally 502. |
+| Modbus slave ID | Inverter telemetry unit, normally 1; native mode accepts units 1–246. |
+| iHomeManager control IP address (native control only) | Separate explicit native control address. |
+| iHomeManager plaintext control port | Configured non-SSL port 503 or 504; native unit 247 is fixed. |
