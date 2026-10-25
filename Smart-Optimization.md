@@ -23,6 +23,8 @@ The optimiser uses reported gateway charge/discharge ceilings and fresh site imp
 
 From v2.12.1479, fresh paired-gateway SOC also prevents a cached charge from being repeatedly applied at its configured ceiling, including 100%. Normal operation is restored once, and a later reading below the ceiling permits charging again. A charge request or acknowledgement is not a measurement of the battery's actual charging rate.
 
+From v2.12.1501 this also covers paired **Tariff** charging and **Automatic** when it selects tariff control. A `0W` request on this route means Tesla-managed Max; it is not a measured zero-watt charge. Stale, failed or invalid local SOC does not establish that the battery is full, and the command's own safety checks still apply.
+
 ## AI Plan Explanation
 
 The explanation opens with a short headline and four compact answers: **Right now**, **Next**, **Why this plan**, and **Expected outcome**. Every AI provider uses the same brevity limits. Cost comparisons use the supplied plan figures: a higher estimated cost is described as more than the baseline, rather than negative savings. Monitoring-only operation and important forecast limitations stay visible.
