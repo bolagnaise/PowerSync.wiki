@@ -260,6 +260,13 @@ Powerwall grid status, System Island State, the Off-Grid binary sensor, and the 
 | v1r Firmware | `sensor.power_sync_pw_v1r_firmware` | Gateway firmware version from local Common API identity data |
 | v1r Network | `sensor.power_sync_pw_v1r_network` | Active gateway network route |
 | v1r Internet | `sensor.power_sync_pw_v1r_internet` | Gateway internet reachability |
+
+From v2.12.1499, the v1r diagnostic sensors retain `last_attempt_ts`, any
+`last_success_ts`, and endpoint or refresh `error` details in **Developer Tools →
+States** even when their state is `unavailable`. These read-only diagnostics
+retry every five minutes while live gateway telemetry is failing. A successful
+diagnostic response does not make live power/SOC readings fresh or enable battery
+control; the normal telemetry safety checks still apply.
 | Powerwall Count | `sensor.power_sync_pw_count` | Number of detected Powerwall blocks |
 | Active Alerts | `sensor.power_sync_pw_active_alerts` | Count and attributes for local gateway alerts |
 | Per-pack SOC | `sensor.powerwall_1_soc`, `sensor.powerwall_2_soc`, ... | State of charge by Powerwall pack |
