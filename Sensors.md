@@ -97,8 +97,15 @@ PowerSync calculates daily and month-to-date costs from the live price feed and 
 |--------|-----------|------|-------------|
 | Daily Import Cost | `sensor.power_sync_daily_import_cost` | currency | Cost of grid imports today |
 | Daily Export Earnings | `sensor.power_sync_daily_export_earnings` | currency | Export earnings today |
+| Estimated Net Cost Today | `sensor.power_sync_daily_net_cost` | currency | Import cost minus export earnings plus the configured daily supply charge; negative means a net credit |
 | Daily Average Cost per kWh | `sensor.power_sync_daily_avg_cost_per_kwh` | currency/kWh | Net daily average energy cost |
 | Month-to-Date Average Cost per kWh | `sensor.power_sync_mtd_avg_cost_per_kwh` | currency/kWh | Month-to-date net average energy cost |
+
+Daily Cost Tracking shows estimates from observed energy and configured rates. For a configured GloBird ZeroHero plan, export earnings include the total Super Export rate for the first configured quota inside its local-time window, then the base feed-in rate. For example, a configured total rate of 15c/kWh on 15 kWh earns $2.25; the bonus is not added on top of another 15c. The 24-hour plan uses the same capped rule for estimated export-window earnings, with all forecast site exports sharing the quota.
+
+The daily and month-to-date average-cost sensors include the configured supply charge once per local calendar day. A monthly supply setting is divided by the days in that month when no positive daily setting is configured. For past month days without a recorded supply rate, the current configured rate is used as an estimate. Import Cost remains the energy-only import amount. Net Cost Today excludes conditional plan credits, demand charges and other bill adjustments; it is not a bill total.
+
+Missing prices, a gap during the bonus window, or an update/restart without enough quota history can leave earnings and net cost unknown. Previously observed bonuses survive a restart, but unobserved exports are not backfilled. Daily coverage recovers after a complete new local-day window; missing month-to-date bonus history remains partial until the next month. Repeated reads do not add another bonus or supply charge.
 
 ### Demand and Supply Charge Sensors
 
