@@ -71,6 +71,12 @@ WiNet-S telemetry address, port (normally 502) and unit, then the separate
 TCP endpoint cannot serve both connections. Setup checks both using reads only
 and requires native protocol V1.0.2, independently of the firmware string.
 
+If setup cannot read an endpoint, it identifies either the **inverter telemetry**
+connection or the **iHomeManager control** connection. Check the address, port,
+and unit for that endpoint, and whether another Modbus client is using it. The
+iHomeManager control port must have SSL off. These local connection errors do
+not establish a problem with internet or provider-portal access.
+
 The new connection starts in **Monitoring Mode**. Disable Sungrow AI/VPP or other
 battery controllers before turning Monitoring Mode off. Existing telemetry-only
 connections stay read-only after an update.
