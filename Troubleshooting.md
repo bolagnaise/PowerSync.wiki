@@ -16,6 +16,7 @@
 
 | Issue | Solution |
 |-------|----------|
+| Native Max export fails with `native_capacity_unavailable` after leaving Idle | Update to v2.12.1512 or later and restart Home Assistant. PowerSync now retains the recently reported battery power rating when reserve or mode changes refresh other site settings. Unknown or expired ratings still block admission. If it recurs, attach the timestamped `admission denied: reason=... diagnostics=...` log line; no extra forced-discharge test is needed. |
 | No Tesla sites found (PowerSync) | Sign in again at https://api.powersync.cc/auth/start and paste a fresh `psync_` token |
 | No Tesla sites found (Fleet) | Ensure the Tesla Fleet integration is loaded and working |
 | No Tesla sites found (Teslemetry) | Ensure your Tesla account is linked in Teslemetry |
