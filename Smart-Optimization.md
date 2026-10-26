@@ -27,6 +27,8 @@ From v2.12.1501 this also covers paired **Tariff** charging and **Automatic** wh
 
 ## Tesla Tariff control and local connectivity
 
+From v2.12.1510, when **Automatic** selects native tariff charging and PowerSync allows grid charging, an optimiser charge can temporarily enable a known disabled Tesla charge-from-grid setting. PowerSync verifies it before any startup command or charging tariff and restores the original setting afterward, including after restart. Disabling Tesla grid charging again during the action ends this control rather than repeatedly enabling it. Site limits, SOC ceilings, EV demand, Monitoring Mode and demand protection still apply.
+
 From v2.12.1503, selecting **Tariff** uses Tesla cloud control for Max and optimiser charge/export. A paired Powerwall being unreachable over the LAN does not prevent cloud tariff uploads or require re-pairing. Tesla cloud access and successful settings/tariff confirmation are still required.
 
 Tariff control uses Tesla’s own operating mode and prices; it does not hold an exact software watt target. Positive numeric power targets still use Local V1R and require live gateway access. Automatic retains its existing local/native selection. Pending restoration from a previous local/native action, existing control ownership, and reserved shared EV headroom still prevent an unsafe takeover. A published fix or accepted tariff is not proof of battery power; check measured battery/grid readings after updating.
