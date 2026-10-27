@@ -27,7 +27,11 @@ From v2.12.1501 this also covers paired **Tariff** charging and **Automatic** wh
 
 ## Tesla Tariff control and local connectivity
 
-From v2.12.1510, when **Automatic** selects native tariff charging and PowerSync allows grid charging, an optimiser charge can temporarily enable a known disabled Tesla charge-from-grid setting. PowerSync verifies it before any startup command or charging tariff and restores the original setting afterward, including after restart. Disabling Tesla grid charging again during the action ends this control rather than repeatedly enabling it. Site limits, SOC ceilings, EV demand, Monitoring Mode and demand protection still apply.
+From v2.12.1510, when **Automatic** selects native tariff charging and PowerSync allows grid charging, an optimiser charge can temporarily enable a known disabled Tesla charge-from-grid setting. From v2.12.1516 this also applies to **Local V1R** optimiser charging. PowerSync verifies the setting before commands and restores the original setting afterward, including after restart. Repeated requests retain the original baseline; manual V1R requests do not gain this optimiser permission. Disabling Tesla grid charging again during the action stops this control rather than repeatedly enabling it. Site limits, SOC ceilings, EV demand, Monitoring Mode and demand protection still apply.
+
+If a setting write or restore is uncertain, PowerSync retains its recovery record and retries cleanup without restarting charging. Successful resume alone does not clear a failed grid-setting restoration.
+
+From v2.12.1516, Automatic retries an empty or incomplete local reading once, uses the timestamp of the returned attempt, and refreshes local telemetry after slow configuration work before submission. Missing or stale local SOC still blocks control; the five-second evidence limit remains unchanged. Cloud or cached SOC does not substitute for missing local evidence.
 
 From v2.12.1503, selecting **Tariff** uses Tesla cloud control for Max and optimiser charge/export. A paired Powerwall being unreachable over the LAN does not prevent cloud tariff uploads or require re-pairing. Tesla cloud access and successful settings/tariff confirmation are still required.
 
