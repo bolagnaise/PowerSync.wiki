@@ -37,6 +37,12 @@ From v2.12.1503, selecting **Tariff** uses Tesla cloud control for Max and optim
 
 Tariff control uses Tesla’s own operating mode and prices; it does not hold an exact software watt target. Positive numeric power targets still use Local V1R and require live gateway access. Automatic retains its existing local/native selection. Pending restoration from a previous local/native action, existing control ownership, and reserved shared EV headroom still prevent an unsafe takeover. A published fix or accepted tariff is not proof of battery power; check measured battery/grid readings after updating.
 
+## Stored-energy acquisition cost
+
+PowerSync values measured solar charging at zero acquisition cost, grid charging at its measured cost, and unknown stored energy conservatively from import prices. Discharge reduces the source categories and retained grid cost proportionally.
+
+Timestamped battery measurements are settled once, so repeated plan updates using the same measurement do not replace known solar energy with unknown energy. Updating does not reclassify previously stored unknown energy; missing measurements and long telemetry gaps still retain the conservative valuation.
+
 ## AI Plan Explanation
 
 The explanation opens with a short headline and four compact answers: **Right now**, **Next**, **Why this plan**, and **Expected outcome**. Every AI provider uses the same brevity limits. Cost comparisons use the supplied plan figures: a higher estimated cost is described as more than the baseline, rather than negative savings. Monitoring-only operation and important forecast limitations stay visible.
