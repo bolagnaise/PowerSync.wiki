@@ -128,6 +128,12 @@ cleanup for retry. After a restart, Smart Optimization waits for that cleanup
 to finish; a 30-second startup warning means that optimisation attempt was
 skipped while restoration remains pending. Tesla/Teslemetry cooldowns still apply.
 
+## Powerwall Tariff discharge confirmation
+
+Manual Grid Charging changes and Tariff discharge preparation allow up to 60 seconds across configured sites for Tesla's cloud setting to confirm. After 45 seconds, PowerSync may resend the request once if a fresh response still explicitly reports the opposite setting. Missing fields do not trigger a resend, and each later site receives only the remaining time.
+
+Tariff discharge still requires confirmed Grid Charging Off for every configured site. The optimiser rechecks the live plan, recent battery telemetry and reserve before starting discharge. Permissions and export restrictions still apply. Failed or cancelled preparation retains the saved settings for restoration; pending restoration blocks a new start. Setting confirmation does not prove physical battery discharge.
+
 ## Features
 
 | Feature | Description |
