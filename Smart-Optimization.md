@@ -128,6 +128,12 @@ Paired LAN Powerwalls use timed local battery control as the primary path for op
 
 When native tariff control is selected, starting Max waits for any earlier PowerSync price-tariff upload to finish before saving the restore tariff. New price uploads defer during that handoff. This prevents a price refresh from interrupting native charge acquisition; changes made by another controller remain protected, and the original request deadline still applies.
 
+## Powerwall export permission readback
+
+From v2.12.1530, native Max discharge can read the exact export permission from Tesla cloud when the paired gateway omits it. PowerSync records whether the original value came from V1R or cloud and uses that source for confirmation and restoration. Local battery telemetry, reserves and site limits still need to pass their own checks.
+
+Missing permission remains unknown. Contradictory permission readings block the affected operation, and an unconfirmed cloud change keeps restoration pending across a restart. Grid-charging permission is a separate setting; an export permission does not establish permission to charge from the grid.
+
 ## Rate management inside native Tesla windows
 
 From v2.12.1482, an optional per-vehicle **Adjust rate in Tesla windows** permission is available. It adjusts positive charging current only while a Tesla is already charging at home in a supported recurring window. Tesla retains start/stop, schedule and charge-limit ownership. The existing forecast setting alone does not grant current control.
