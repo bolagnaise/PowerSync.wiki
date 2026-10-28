@@ -61,6 +61,8 @@ If a provider returns a valid but overlong answer, PowerSync shows a short **Pla
 
 ## How It Works
 
+Smart Optimization waits for startup battery restoration before solving. If that restoration is cancelled by a newer control operation, a later optimization cycle retries it automatically. Cancelling a plan refresh does not cancel the shared restoration; unresolved force cleanup still blocks new control.
+
 The optimizer finds the cheapest way to run your home over the next 48 hours. It works out:
 
 - When to charge the battery (cheapest grid periods, or from solar)
