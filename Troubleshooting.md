@@ -345,3 +345,20 @@ From v2.12.1479, a fresh paired-gateway SOC reading at the charge ceiling, inclu
 From v2.12.1501 the full-SOC check also covers paired native tariff charging, including Automatic when it selects that route. Here `0W` requests Tesla-managed Max rather than physical zero output. Native admission errors now include a reason: `software_import_limit_requires_local_control` means the gateway's own import cap cannot enforce the configured PowerSync cap; `ev_demand_requires_local_control` means a PowerSync EV reservation requires local headroom control; `charge_soc_limit_reached_or_unknown` identifies the SOC check. Include that reason from one recurrence rather than removing a cap or taking over another controller.
 
 `Gateway returned no DeviceControllerQuery data` is a separate missing-telemetry failure before dispatch. If the Device, Firmware and Network diagnostics also have no usable response, check the configured gateway address against its current router lease. These messages alone do not prove a rejected pairing key or that re-pairing will repair it.
+
+
+## Powerwall cannot switch from Local V1R back to Tariff
+
+From v2.12.1520, selecting **Tariff** can recover a failed Local V1R grid-charging
+permission setup through Tesla cloud access if local configuration restoration
+cannot be verified. PowerSync first tries local restoration and only changes the
+control preference after the original permission has been confirmed for the
+same gateway. This does not replay the failed charging command.
+
+Update through HACS, restart Home Assistant, then retry selecting **Tariff**.
+Outstanding signed local writes must expire and local resume must be
+acknowledged before cloud recovery. Cloud access must identify the paired
+Powerwall and explicitly report its grid-charging permission. If these checks
+fail, cleanup stays pending. A grid-charging restoration error is distinct from
+an unconfirmed local resume; retain the debug log around the attempt when
+reporting either error.
