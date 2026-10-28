@@ -114,6 +114,9 @@ On paired Powerwalls using tariff control, optimiser charge refreshes retain tar
 | `power_sync.set_vpp_enrollment` | Enroll or unenroll from a Tesla grid-services program | `program_id`, `enrolled` boolean |
 | `power_sync.schedule_max_backup` | Raise backup reserve to 100% for a fixed window, then restore the previous reserve | `duration_minutes` required, 1-1440 |
 | `power_sync.refresh_calibration` | Clear PowerSync's local Powerwall calibration guard after a calibration cycle | None |
+| `power_sync.resume_powerwall_settings` | Resume cloud settings after an unresolved local settings write; retains the incident and original restore evidence | `entry_id`, `site_id`, `incident_id` from Repairs; explicit `acknowledge: true` |
+
+The upcoming local-settings update adds supervised recovery under **Settings > System > Repairs** when a signed local reply is lost. Run **Resume Powerwall settings through cloud** using the IDs in the notice, then use **Restore Normal** or make the intended setting change and verify Tesla settings and measured Battery/Grid Power. Resumption itself issues no device command. It persists across restart and failed cloud attempts; local settings writes remain suspended. The old full configuration write may still apply later, so this action accepts uncertainty rather than proving completion. Original restore evidence remains with the incident after active forcing ends. Ignoring the notice does not resume control.
 
 Before starting Tesla force charge or force discharge, PowerSync records the current Grid Charging setting so normal operation can restore it exactly. If neither paired local control nor Tesla's cloud response exposes that setting and PowerSync has no remembered preference, the force command is rejected before any Powerwall setting changes. Set the **Grid Charging** control in PowerSync once, then retry; the confirmed preference is remembered for later force sessions.
 
