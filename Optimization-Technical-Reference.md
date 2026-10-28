@@ -176,6 +176,8 @@ PowerSync does not currently add an explicit battery degradation or cycle-wear c
 
 For self-consumption, stored energy is valuable when it avoids a future import price high enough to justify the efficiency loss. For export, the optimizer checks whether the export value is worthwhile compared with import price and stored-energy acquisition cost. This helps avoid exporting energy below the best known cost of replacing it.
 
+With **Allow grid charging** off, earlier planned solar charging can still supply a later priority export window. That export is limited to the solar energy actually charged in the plan, after conversion losses. Today's stored-energy cost does not block newly charged solar, and solar arriving after the export window cannot fund an earlier export. Export permissions, reserve floors and site limits still apply.
+
 ### Constraints
 
 The LP is bounded by physical and user-configured constraints:
