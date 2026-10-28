@@ -270,6 +270,13 @@ The optimization screen in the mobile app shows:
 
 In the Home Assistant action plan, **Solar Export** identifies a period planned for direct solar export rather than battery export. Older mobile builds can show **Self Consumption** for the same period because they do not read the more specific action label. The mobile wording correction is implemented and awaits an app release; it does not change scheduling or battery controls.
 
+From v2.12.1523, Profit Max checks whether storing solar gives a better complete
+plan before retaining a delay to solar charging. Cheaper forecast solar arriving
+after an earlier valuable battery-use period no longer justifies a worse plan.
+Profitable direct solar export remains available. See
+[Optimization Settings](Optimization-Settings#minimum-battery-export-price-and-solar-export)
+for the solar-export checks and Charge By Time deadline option.
+
 OpenRouter explanations use the selected model's default sampling temperature so
 reasoning routes that do not support a temperature parameter remain eligible.
 Strict structured-output support is still required. Changing only the OpenRouter

@@ -124,6 +124,14 @@ with the configured floor, evaluated price, permission and reason. The separate
 `profit_max_solar_export` attributes explain solar eligibility and hold state.
 A passing price check alone does not mean a command was sent or accepted.
 
+From v2.12.1523, PowerSync compares a Profit Max solar-export plan with the same
+plan allowing solar charging, while preserving reserves, limits, schedules and
+provider restrictions. It removes discretionary solar-export holds when storing
+solar gives a better overall result. This includes cases where cheaper forecast
+solar arrives after an earlier valuable battery-use period. Profitable direct
+solar export remains available; use **Charge By Time** when you need a particular
+battery level by a deadline.
+
 ### How Profit Max values stored energy
 
 By default, the LP optimizer is conservative with stored battery energy. It still exports when the tariff makes export worthwhile, but it also values the battery charge left at the end of the planning horizon. That end-of-horizon value is the optimizer's "insurance" against bad solar forecasts, higher-than-expected overnight prices, or home load arriving after the visible export window.
