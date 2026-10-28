@@ -37,6 +37,8 @@ From v2.12.1527, scheduled native discharge blocked by an unconfirmed Grid Expor
 
 From v2.12.1528, scheduled native charging refusals caused by gateway/site-limit readings, grid-charging permission or charging configuration also create a **Powerwall charging blocked** notification and a push to registered mobile devices. Changed reasons update the Home Assistant message without another push. Charging and discharge alerts clear independently when their respective admission check succeeds. Routine SOC-limit, EV and ownership deferrals do not generate charging alerts.
 
+From v2.12.1529, the charging alert also covers Local V1R and Spread Import requests refused because **Allow Grid Charging** is off or unavailable, or the gateway's grid-charging permission is off or unknown. An off setting by itself produces no alert. The existing permission checks and any authorized, verified temporary enable remain in place; a successful local charge clears the charging alert.
+
 From v2.12.1516, Automatic retries an empty or incomplete local reading once, uses the timestamp of the returned attempt, and refreshes local telemetry after slow configuration work before submission. Missing or stale local SOC still blocks control; the five-second evidence limit remains unchanged. Cloud or cached SOC does not substitute for missing local evidence.
 
 From v2.12.1503, selecting **Tariff** uses Tesla cloud control for Max and optimiser charge/export. A paired Powerwall being unreachable over the LAN does not prevent cloud tariff uploads or require re-pairing. Tesla cloud access and successful settings/tariff confirmation are still required.
