@@ -155,6 +155,12 @@ power sensor. Recovery still follows the selected window, available surplus,
 optimizer limits and normal start confirmation. A writable current limit or a
 stale reading does not establish physical charging or stopping.
 
+From v2.12.1522, a previous start without a usable current reading no longer
+causes later Tesla BLE or Tesla API starts and current changes to fail with
+`NoneType.lower`, including after a restart. Update through HACS and restart
+Home Assistant before retrying. Wake and fresh charging confirmation remain
+required.
+
 For a BLE start failure, retain the log through the physical confirmation and
 retry, not just the wake command. Capture about five minutes either side of the
 attempt, including charging state, measured current, target amps and the decision
