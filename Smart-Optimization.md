@@ -31,6 +31,8 @@ From v2.12.1510, when **Automatic** selects native tariff charging and PowerSync
 
 If a setting write or restore is uncertain, PowerSync retains its recovery record and retries cleanup without restarting charging. Successful resume alone does not clear a failed grid-setting restoration.
 
+From v2.12.1526, recovery after native Max discharge does not rewrite Grid Export when it was already set to allow battery export (`battery_ok`) before the action. An unavailable reading of that unchanged preference does not block cleanup. Settings changed by the action still need restoration evidence, and physical settling must finish before PowerSync releases the session. Update through HACS and restart Home Assistant to retry pending recovery; leave the saved recovery file intact.
+
 From v2.12.1516, Automatic retries an empty or incomplete local reading once, uses the timestamp of the returned attempt, and refreshes local telemetry after slow configuration work before submission. Missing or stale local SOC still blocks control; the five-second evidence limit remains unchanged. Cloud or cached SOC does not substitute for missing local evidence.
 
 From v2.12.1503, selecting **Tariff** uses Tesla cloud control for Max and optimiser charge/export. A paired Powerwall being unreachable over the LAN does not prevent cloud tariff uploads or require re-pairing. Tesla cloud access and successful settings/tariff confirmation are still required.
