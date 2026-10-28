@@ -362,3 +362,9 @@ Powerwall and explicitly report its grid-charging permission. If these checks
 fail, cleanup stays pending. A grid-charging restoration error is distinct from
 an unconfirmed local resume; retain the debug log around the attempt when
 reporting either error.
+
+From v2.12.1521, if the initial cloud response identifies the correct gateway but
+omits the current permission, PowerSync can attempt to restore its saved **Grid
+Charging Off** setting once. It still requires an explicit restored-setting
+readback afterward; an omitted field or an accepted request alone does not
+complete cleanup. Update and restart Home Assistant before retrying **Tariff**.
