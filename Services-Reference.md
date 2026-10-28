@@ -128,6 +128,8 @@ From **v2.12.1533**, **Tariff** force discharge enables battery export even when
 
 From v2.12.1338, Tesla setup and **Settings → Tesla API connection** include temporary **Force-discharge buy price** and **Force-discharge sell price** fields. They are prefilled at $0.55/kWh and $25.00/kWh. The sell price must exceed the buy price. These values are Tesla control signals during the force-discharge window, not your retail import or feed-in tariff; PowerSync restores the saved tariff afterward. Changing the fields affects the next force-discharge session. Tesla may still choose not to export, so confirm the uploaded tariff and live battery/grid power before concluding that discharge occurred.
 
+From v2.12.1534, Powerwall export changes and restoration also recognise Tesla's energy-style update acknowledgement. The exact Grid Export setting must still be readable and match the request before PowerSync reports confirmation. An update acknowledgement alone does not confirm discharge; missing or conflicting settings keep restoration pending.
+
 ## Tesla Powerwall Local Control
 
 | Service | Description | Parameters |
