@@ -130,6 +130,8 @@ From v2.12.1338, Tesla setup and **Settings → Tesla API connection** include t
 
 From v2.12.1534, Powerwall export changes and restoration also recognise Tesla's energy-style update acknowledgement. The exact Grid Export setting must still be readable and match the request before PowerSync reports confirmation. An update acknowledgement alone does not confirm discharge; missing or conflicting settings keep restoration pending.
 
+From **v2.12.1535**, manual and optimiser **Tariff** force discharge request battery export enabled (`battery_ok`) and proceed when Tesla accepts the update, without requiring the export field in readback. This setting stays enabled after the session; new Tariff sessions no longer save or restore its previous value. Acceptance does not prove the setting or physical export, and the dashboard is not updated as though readback confirmed it. Old missing-rule fallback sessions no longer retry that export restoration, but tariff, operation mode, reserve, Grid Charging and unresolved signed-command recovery must still finish before pending restoration clears. Known export preferences in older unmarked sessions, native Max and the explicit Grid Export control retain strict confirmation.
+
 ## Tesla Powerwall Local Control
 
 | Service | Description | Parameters |
