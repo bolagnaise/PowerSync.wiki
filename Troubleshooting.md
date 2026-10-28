@@ -7,6 +7,7 @@
 | Issue | Solution |
 |-------|----------|
 | No sensors appearing | Check that the integration is enabled in Settings > Devices & Services |
+| PowerSync fails to load after v2.12.1524 with `KeyError: 'power_sync'` or an entry-ID `KeyError` during settings startup | Update to v2.12.1525 or later through HACS and restart Home Assistant. This fixes the startup order and retains saved Powerwall settings recovery state. Re-pairing and deleting the integration are not needed for this error. |
 | Invalid API token | Verify tokens at Amber and Tesla provider (PowerSync/Teslemetry/Fleet) |
 | TOU sync failing | Check Home Assistant logs for detailed error messages |
 | GloBird account or billing sensors are unavailable after portal login | PowerSync retries a failed initial portal refresh and adds the account sensors when the portal recovers. If they remain unavailable, capture the GloBird refresh error with debug logging and confirm the portal credentials are valid |
