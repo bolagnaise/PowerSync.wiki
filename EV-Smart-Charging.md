@@ -100,6 +100,10 @@ Tesla EV charging is separate from the Tesla Powerwall energy-site provider. Con
 
 For BLE-style providers, the entity prefix must match the ESPHome or Teslemetry Bluetooth entity names. For multiple vehicles, enter comma-separated prefixes.
 
+For a Tesla BLE bridge that exposes a matching `Charge power received` or `Charger power received` timestamp, PowerSync uses that timestamp value to keep confirmed steady charging readings fresh. Enable the bridge's optional raw charging freshness package and rebuild its firmware; each vehicle needs its own matching receipt entity. The 90-second expiry remains in place when raw power samples stop. An HA reconnect, a fresh SOC reading, or a timer that republishes cached power cannot renew the measurement. Without a matching receipt entity, the existing HA timestamp behavior remains unchanged.
+
+See [Tesla BLE power freshness](https://github.com/bolagnaise/PowerSync/blob/main/docs/tesla-ble-power-freshness.md) for setup and verification.
+
 In combined setups, manual plug/location checks select usable entities for the same vehicle across Tesla Fleet and Teslemetry, including Home Assistant's numbered entity names such as `_2`. A second vehicle's BLE plug cache cannot authorize a start.
 
 A BLE bridge being online or discovering the car does not mean the vehicle has woken successfully. PowerSync requires fresh vehicle wake evidence before sending BLE start, current-limit or charge-limit commands. If wake-up fails, **Both** mode can use its configured fallback provider. Repeated wake attempts to that failed bridge are briefly delayed; another vehicle's bridge remains independent.
