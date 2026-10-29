@@ -134,6 +134,8 @@ From **v2.12.1535**, manual and optimiser **Tariff** force discharge request bat
 
 From **v2.12.1536**, Tariff discharge first checks the live export setting and avoids another export-setting write when a fresh local or cloud reading already confirms `battery_ok`. A missing, different or unreadable setting still takes the normal write path; an older dashboard or console result is not reused as permission. Explicit update acknowledgements with HTTP 200, 201, 202 or 204 are recognised, while rejected or unrecognised replies still stop the request. A failed export request now reports its HTTP status and parsed reason when available. These checks apply separately to every gateway and retain ownership, network, Grid Charging and restoration protections; they do not confirm physical discharge.
 
+From **v2.12.1538**, PowerSync also recognises Tesla/Teslemetry's HTTP 200 `{"response":""}` energy-setting receipt. Tariff discharge can proceed past this receipt without treating it as an unreadable reply. The receipt confirms submission only: native Max and the explicit Grid Export control still require matching export-setting readback, and measured Battery/Grid Power is needed to confirm physical discharge. Failed HTTP requests, malformed replies and explicit errors still stop the request.
+
 ## Tesla Powerwall Local Control
 
 | Service | Description | Parameters |
