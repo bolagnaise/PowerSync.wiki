@@ -67,6 +67,8 @@ For Generic chargers, Price-Level releases its home-battery preservation request
 
 Recent PowerSync commands and fresh restart recovery state take priority over delayed telemetry. A stop acknowledgement is not proof that charging physically stopped; check fresh charger power/status when confirming the result.
 
+For Sigenergy EVAC Price-Level charging, a fresh confirmed unplugged reading releases that session's home-battery preserve request, so an old session cannot keep blocking optimizer export. Pending commands, missing or conflicting readings, and another charging mode's valid preserve request keep the battery hold in place.
+
 ## Supported EV Chargers
 
 > EV charger support is **experimental** and depends on the HA integration for your charger exposing the right entities and services.
