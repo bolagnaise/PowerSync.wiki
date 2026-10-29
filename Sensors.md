@@ -28,6 +28,8 @@ From v2.12.1459, SolarEdge grid power uses the native meter when it has a numeri
 
 ---
 
+Home Load excludes observed EV power. A Sigenergy EVAC or EVDC charger is counted once when both its charger display and native telemetry report it; EVDC discharge retains its signed power. The Home Load attributes show the raw site load, observed EV power, and normalization quality. If current power for an active EV is unavailable, Home Load is withheld until complete observations return.
+
 ## Price and Tariff Sensors
 
 PowerSync creates price sensors based on your electricity provider.
