@@ -31,6 +31,21 @@
 | Globird tariff schedule shows the wrong period/rate | Set the correct Globird/TOU tariff in the Tesla app, remove any stale PowerSync custom tariff fallback if present, then restart Home Assistant or reload PowerSync |
 | Globird exports outside the ZEROHERO/Super Export window | Check the exact preset, real base FiT, remaining capped bonus, minimum battery export price and active controller. Do not replace real base rates with zero or the uncapped boosted total. See [GloBird](Provider-GloBird) |
 
+### Automatic discharge refuses with `native_export_rule_invalid`
+
+From v2.12.1544, Automatic supports native Max and scheduled discharge when the
+gateway and a valid Tesla cloud response omit the original Grid Export
+preference. PowerSync verifies the export cap and explicitly enables battery
+export before forcing. Update through HACS and restart Home Assistant; changing
+to Tariff is not required for this omission case.
+
+The accepted export selection remains in place because its original value was
+unavailable. Mode, reserve, tariff and temporary export limits retain their
+normal restoration checks. An unreadable or malformed response, a rejected
+write, or an unconfirmed write still blocks forcing. Pending writes retain
+recovery state after restart. Verify measured Battery Power and Grid Power;
+an accepted settings response does not prove physical battery export.
+
 ### Max restore remains pending or changing the control method fails
 
 An expired request can show `0 minutes` while PowerSync still holds its recovery
