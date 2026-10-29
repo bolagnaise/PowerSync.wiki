@@ -71,6 +71,11 @@ The optimizer finds the cheapest way to run your home over the next 48 hours. It
 
 It runs every 5 minutes, updating the plan as prices and solar forecasts change.
 
+If GoodWe readings are still loading when the first startup attempt runs,
+PowerSync starts that first plan when the readings recover and startup battery
+restoration finishes, without waiting for the next five-minute interval.
+Monitoring mode and manual battery controls still take precedence.
+
 For Amber, fresh current prices take priority over overlapping cached forecasts in both the optimiser and price graph. Forecasts beyond the current interval still use the selected Amber price forecast (Predicted, Low or High). Compare the same interval and forecast mode when checking PowerSync against Amber.
 
 ## Price interval boundaries
