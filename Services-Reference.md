@@ -120,6 +120,8 @@ From **v2.12.1524**, operation mode, Grid Charging and grid-export preferences c
 
 If a signed local reply is lost, **Settings > System > Repairs** provides supervised recovery instructions. Run **Resume Powerwall settings through cloud** using the IDs in the notice, then use **Restore Normal** or make the intended setting change and verify Tesla settings and measured Battery/Grid Power. Resumption itself issues no device command. It persists across restart and failed cloud attempts; local settings writes remain suspended. The old full configuration write may still apply later, so this action accepts uncertainty rather than proving completion. Original restore evidence remains with the incident after active forcing ends. Ignoring the notice does not resume control.
 
+From **v2.12.1542**, supervised recovery also works for older Tesla entries created before battery-system selection was added. Update and restart Home Assistant, then use the IDs from the current Repairs notice.
+
 **Restore Normal** finishes a current forcing owner. After that owner ends, the retained incident basis is a reference for explicit manual recovery and is never automatically replayed over newer settings. A failed active restore remains retryable through cloud and retains its existing ownership protections.
 
 Before starting Tesla force charge or force discharge, PowerSync records the current Grid Charging setting so normal operation can restore it exactly. If neither paired local control nor Tesla's cloud response exposes that setting and PowerSync has no remembered preference, the force command is rejected before any Powerwall setting changes. Set the **Grid Charging** control in PowerSync once, then retry; the confirmed preference is remembered for later force sessions.
