@@ -87,6 +87,25 @@ Energy present before tracking begins or added during a telemetry gap remains
 unknown and is valued conservatively. Updating does not reconstruct the origin
 of energy already stored as unknown; that portion reduces as the battery discharges.
 
+## Live solar forecast correction
+
+**Live solar forecast correction** is an optional setting under **Weather & solar
+forecast** in Home Assistant from v2.12.1537. It is
+**off by default**, including after an upgrade. Enable it if you want PowerSync
+to reduce its planning forecast when live solar production is much lower than
+predicted. The reduction tapers over the next six hours and recovers gradually,
+so enabling it can bring grid charging forward.
+
+With the setting off, live production dips do not reduce the provider forecast
+used for planning. Disabling it also clears a retained correction. Your selected
+forecast provider and Solcast estimate, reserve limits, Charge By Time safety
+allowances and curtailment rules continue to apply.
+
+The Solar Forecast sensor includes `solar_nowcast_enabled` and
+`solar_nowcast_derate` attributes. A correction factor of `1.0` means no live
+reduction. Older mobile apps preserve the setting when saving other weather
+preferences; use Home Assistant to change it until the separate mobile app update is available.
+
 ## Action Model
 
 | Action | What It Does | When It's Used |
