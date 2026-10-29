@@ -132,6 +132,8 @@ From v2.12.1534, Powerwall export changes and restoration also recognise Tesla's
 
 From **v2.12.1535**, manual and optimiser **Tariff** force discharge request battery export enabled (`battery_ok`) and proceed when Tesla accepts the update, without requiring the export field in readback. This setting stays enabled after the session; new Tariff sessions no longer save or restore its previous value. Acceptance does not prove the setting or physical export, and the dashboard is not updated as though readback confirmed it. Old missing-rule fallback sessions no longer retry that export restoration, but tariff, operation mode, reserve, Grid Charging and unresolved signed-command recovery must still finish before pending restoration clears. Known export preferences in older unmarked sessions, native Max and the explicit Grid Export control retain strict confirmation.
 
+From **v2.12.1536**, Tariff discharge first checks the live export setting and avoids another export-setting write when a fresh local or cloud reading already confirms `battery_ok`. A missing, different or unreadable setting still takes the normal write path; an older dashboard or console result is not reused as permission. Explicit update acknowledgements with HTTP 200, 201, 202 or 204 are recognised, while rejected or unrecognised replies still stop the request. A failed export request now reports its HTTP status and parsed reason when available. These checks apply separately to every gateway and retain ownership, network, Grid Charging and restoration protections; they do not confirm physical discharge.
+
 ## Tesla Powerwall Local Control
 
 | Service | Description | Parameters |
