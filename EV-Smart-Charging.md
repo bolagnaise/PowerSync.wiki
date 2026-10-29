@@ -23,6 +23,8 @@ The table below describes strategies within **Smart Schedule**. The mobile EV sc
 | **Cheapest** | Charge during cheapest periods (grid or solar) |
 | **Meet Deadline** | Charge to meet departure time, using cheapest available windows |
 
+Clearing all departure times also clears any older saved departure time, immediately and after a restart. With no departure time set, Meet Deadline uses cost-based planning without a departure deadline.
+
 An active free-grid period (0 c/kWh, allowing only tiny tariff rounding noise)
 is used by every enabled Smart Schedule mode, including Solar Only. Target SOC,
 vehicle location, plug state, demand-window policy, charger capability, and
