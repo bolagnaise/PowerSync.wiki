@@ -16,6 +16,7 @@
 - [Controls & automations](Controls-and-Automations)
 - [Mobile app](Mobile-App)
 - [Sensors](Sensors)
+- [SolarEdge AC telemetry](SolarEdge-AC-Telemetry)
 - [Services](Services-Reference)
 - [Dashboard](Dashboard-Setup)
 - [Troubleshooting](Troubleshooting)
