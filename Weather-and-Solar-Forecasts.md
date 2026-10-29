@@ -10,6 +10,25 @@ For sites with multiple arrays, check the combined forecast covers all intended 
 
 After saving, inspect solar/load forecast sensors and current optimizer status. Check units, timestamps, timezone and plausible daily energy. Missing forecast/history can produce a conservative or unavailable plan; it does not by itself prove a battery command failed.
 
+## Live solar forecast correction
+
+From v2.12.1537, **Live solar forecast correction** is **off by default**, including
+after an upgrade. Change it under **Configure > Advanced settings > Weather &
+solar forecast**. With it off, a dip in live production does not reduce the
+provider forecast used for battery planning. Disabling it clears any retained
+live correction.
+
+Enable it to use the previous live-production adjustment. Production below 75%
+of forecast can reduce the planning forecast, tapering back to the provider
+forecast across the next six hours and recovering gradually as production
+improves. This can bring grid charging forward. Reserve limits, Charge By Time
+safety allowances, the selected provider estimate and curtailment rules still
+apply independently.
+
+The Solar Forecast sensor exposes `solar_nowcast_enabled` and
+`solar_nowcast_derate`; a factor of `1.0` means no live reduction. The switch is
+available in Home Assistant; the corresponding mobile app update is separate.
+
 ## Sites without solar
 
 From v2.12.1450, tick **No solar installed** under **Configure > Advanced settings > Weather & solar forecast**, then save. PowerSync reloads the integration and uses an intentional zero-solar forecast. The missing-solar-forecast warning is suppressed and PowerSync's built-in solar forecast polling is skipped. Household-load forecasting, electricity prices, battery limits and actual telemetry continue to apply. External forecast integrations are not disabled.
@@ -27,6 +46,7 @@ The tables use the current form labels and help text. They list the conditional 
 | Field | Meaning / input | Fallback / limits |
 | --- | --- | --- |
 | No solar installed | Explicitly confirm this property has no solar panels; use zero solar without missing-forecast warnings. | Off by default; saved forecast settings are retained |
+| Live solar forecast correction | Reduce the planning forecast when live production is much lower than forecast; the adjustment tapers across the next six hours and can bring grid charging forward. | Off by default, including after an upgrade; enable explicitly to retain the previous behavior |
 | Weather location | Suburb, city, postcode, or lat,lon coordinates (e.g. 'Melbourne', '3000', '-37.81,144.96'). Leave blank to auto-detect from timezone. | Saved/detected value or the form’s shown fallback |
 | OpenWeatherMap API key | Free API key from openweathermap.org for weather-based automations (sunny, cloudy, rain, snow, and storm triggers). Leave blank to disable. | Saved/detected value or the form’s shown fallback |
 | Solar forecast provider | Choose which solar forecast provider PowerSync tries first. If the selected provider has no complete usable forecast, PowerSync falls back through its supported providers. | Saved/detected value or the form’s shown fallback |
