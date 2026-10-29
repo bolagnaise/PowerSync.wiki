@@ -192,6 +192,7 @@ reason. A wake acknowledgement does not establish that charging started.
 | "No battery support" error | Your inverter is a grid-only model (DT/MS/XS series) — these don't have battery control |
 | Model detection failed | Check network connectivity and ensure the inverter is powered on |
 | Timeout errors | WiFi dongles can be unreliable — consider a LAN dongle for more stable connections |
+| HA-backed GoodWe status stays unavailable after restart | From v2.12.1543, PowerSync keeps retrying while the GoodWe integration's sensors load. Update through HACS and restart Home Assistant, then check that the upstream GoodWe sensors and EMS controls become available. Battery commands remain deferred until both are ready; a Smart Optimization toggle is no longer needed for this startup race. |
 | DC curtailment stays Pending after an accepted limit | Direct control also requires fresh site export below 250 W before reporting Active. Check the native meter/CT selection and grid-connected power-limit configuration with the installer if an ESA still exports. An entity-only profile without an export-limit actuator remains Pending. |
 
 Automatic GoodWe price and timer callbacks serialize curtailment and restore
