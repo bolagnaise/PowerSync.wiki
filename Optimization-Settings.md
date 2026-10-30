@@ -32,6 +32,8 @@ Set usable **Battery capacity**, **Maximum charge power** and **Maximum discharg
 
 ## Grid & site constraints
 
+With **Allow grid charging** off, measured solar-origin energy can continue supplying an active priority export window when the optimiser refreshes its plan. The allowance conservatively accounts for household demand and conversion losses. Measured battery exports spend it before the next refresh; paid or unknown stored energy does not gain this exception. Reserves and site limits still apply. Manual overrides, Cost Neutral and EV source planning keep their existing policies.
+
 **Allow grid charging** permits discretionary grid battery charging; solar charging remains possible when off. **Maximum grid charge price** restricts real-price grid battery charging; zero disables the price cap. In v2.12.1411, the HA conversion helper handles the low-positive range above 0 through 1 c/kWh inconsistently with the displayed unit. Do not rely on that range until the conversion is verified/fixed; see [Known limitations](Known-Limitations). **Grid charge SOC cap** limits grid charging, while solar surplus can still charge above it. The current later HA form's blackout-window limitation is described above.
 
 **Minimum battery export price** applies to intentional optimizer battery export, using the effective price including an eligible active quota bonus. A positive price equal to the floor meets the price test, but other constraints still apply. Zero disables the additional floor, not other policies. This setting does not itself block household battery use, natural solar export or user-owned manual/external controls, and it does not guarantee an exported kWh amount.
