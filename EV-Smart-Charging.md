@@ -238,6 +238,8 @@ the global default.
 
 ## Optimizer Integration
 
+Use **Configure > Smart Optimization > Battery & forecast inputs > PowerSync EV charger plans** to choose whether Smart Schedule demand influences the home-battery plan. From v2.12.1570, turning it off excludes both the Smart Schedule load overlay and its co-optimized demand, including cached plans. It leaves the EV's own schedule running. Other configured forecasts and the battery optimizer's own reasons for grid charging still apply.
+
 When EV integration is enabled, the optimizer automatically:
 1. Reads each vehicle's own Smart Schedule windows, charger limit, target energy, and departure deadline
 2. Co-optimizes EV power with household load, solar, the home battery, and the site import limit
