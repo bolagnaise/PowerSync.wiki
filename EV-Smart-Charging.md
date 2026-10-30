@@ -142,6 +142,8 @@ The configured maximum current is a ceiling, not an instruction to overwrite a l
 
 PowerSync supports either a Zaptec charger entity from the Zaptec HA integration or direct Zaptec Cloud API mode. Standalone Zaptec Cloud mode can use the Zaptec installation ID for current limiting and does not require the HA integration to expose the charger switch.
 
+For standalone Zaptec chargers, the site import limit can reduce EV current while the home battery or other loads use the available power. Installation-current updates have a 15-minute minimum interval. If an update fails or is rate-limited, PowerSync retains the last acknowledged current and retries on later control cycles. Recovery also depends on available site headroom and the charger and vehicle accepting the current.
+
 ### Generic Charger
 
 Use Generic Charger for any charger that exposes simple Home Assistant entities. The switch entity is required and must be a full entity ID such as `switch.charger_charge`.
