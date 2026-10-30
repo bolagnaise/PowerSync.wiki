@@ -379,3 +379,9 @@ These switches are specific to the Home Assistant optimiser. PowerSync Cloud use
 ### Calibration deferral
 
 Paired Tesla gateways can expose a manual whole-hour calibration-delay action when their status endpoint reports support and an available allowance. This is separate from **Refresh calibration**, which only clears PowerSync's local guard. Requesting a deferral never clears that guard or resumes optimiser dispatch. Unimplemented/missing status disables the selector, and a command acknowledgement is not physical proof that calibration moved. See [local control actions](Services-Reference#tesla-powerwall-local-control).
+
+### Minimum automatic explanation interval
+
+In **Settings → Devices & services → PowerSync → Configure → Smart Optimization → AI Plan Explanation**, enable **Automatically refresh explanations** and set **Minimum automatic explanation interval (minutes)**. The interval accepts **5–1440 minutes** and defaults to **5** for existing and new installations; choose **30** to reduce requests when prices change every five minutes.
+
+Automatic requests explain the newest materially changed committed plan after the interval, with a short debounce. Optimizer refreshes and battery controls continue independently. Manual **Refresh Explanation** remains immediate, and an older explanation stays marked stale when the plan changes. Changing AI settings cancels queued automatic work; restarting Home Assistant resets the timer.
