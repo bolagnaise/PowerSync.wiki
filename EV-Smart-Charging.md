@@ -144,6 +144,8 @@ PowerSync supports either a Zaptec charger entity from the Zaptec HA integration
 
 For standalone Zaptec chargers, the site import limit can reduce EV current while the home battery or other loads use the available power. Installation-current updates have a 15-minute minimum interval. If an update fails or is rate-limited, PowerSync retains the last acknowledged current and retries on later control cycles. Recovery also depends on available site headroom and the charger and vehicle accepting the current.
 
+After PowerSync stops a standalone Zaptec session, a fresh charger poll confirming a stopped state with low measured power clears the pending stop guard. Price-Level charging can then start again when its normal conditions allow it. A poll begun before the stop, missing or invalid power, or an uncertain charger state cannot confirm the stop. Genuine externally controlled sessions remain protected, and Zaptec authorisation still applies.
+
 ### Generic Charger
 
 Use Generic Charger for any charger that exposes simple Home Assistant entities. The switch entity is required and must be a full entity ID such as `switch.charger_charge`.
