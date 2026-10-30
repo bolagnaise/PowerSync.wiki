@@ -4,6 +4,10 @@
 
 PowerSync includes an **auto-generated Lovelace dashboard** that adapts to your configuration. The dashboard checks which entities exist and only builds cards for features you have set up.
 
+## Redesigned graph tooltips (v2.12.1560+)
+
+Hover over or tap **Prices today**, **Energy since midnight**, **Load forecast**, **Planned battery power**, or **Solar and load forecast** to read the time and values. You can also focus the graph and use the left and right arrow keys; press Escape to dismiss the tooltip. Power values use kW, prices use your tariff’s minor currency unit per kWh, and battery power above zero means charging. Update through HACS, restart Home Assistant, and hard-refresh your browser to load the fix.
+
 ## HACS Frontend Cards
 
 PowerSync bundles the dashboard strategy, price charts, and animated energy-flow card. Install these via HACS > Frontend only where noted:
