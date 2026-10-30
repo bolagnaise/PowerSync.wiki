@@ -394,6 +394,6 @@ complete cleanup. Update and restart Home Assistant before retrying **Tariff**.
 
 ## Grid Charging is On but Local V1R says disabled or unknown
 
-On Powerwall firmware **26.34.2, build 56d7ba06**, the gateway can omit the native permission field when Grid Charging is On. From **v2.12.1552**, PowerSync recognizes this specific encoding using fresh signed firmware and complete native configuration reads. The fix covers manual and scheduled local/native charging and restoration.
+The native gateway configuration omits the charge-from-grid disallow flag when it is false. From **v2.12.1553**, PowerSync correctly reads that native default across firmware versions for manual V1R, native Max, scheduled charging and restoration. The firmware restriction introduced in v2.12.1552 has been removed.
 
-Update through HACS and restart Home Assistant. Confirm Grid Charging is On in the Tesla app before retrying. Other firmware builds or unreadable configuration remain blocked; a working discharge/dispatch path does not establish charging permission. The compatibility fix does not bypass SOC, site import, EV, Monitoring Mode, or ownership checks, and successful admission alone does not prove battery charging.
+Update through HACS and restart Home Assistant. A failed native configuration read or explicit invalid permission value is still reported as unknown. Check battery power/SOC to confirm the result of charging and restoration.
