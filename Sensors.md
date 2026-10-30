@@ -310,7 +310,7 @@ Tesla sites may also expose binary sensors for site capabilities and local-contr
 | Powerwall Alert Active | Whether local Powerwall alerts are present |
 | Powerwall Local Paired | Whether local gateway pairing is complete |
 | Grid Services Active | Whether Tesla grid-services dispatch is active |
-| Calibration Active | Whether PowerSync suspects a calibration cycle is active |
+| Calibration Active | Whether PowerSync has detected a calibration cycle. After a local `BatteryCalibration` alert, missing alert data retains the pause on automatic battery charge/export control. Three consecutive valid readings without the alert are required to clear it; a missing alert payload resets that count. |
 | Permission to Operate | Whether the site reports PTO where available |
 | Powerwall Gateway IP Missing | Whether local control needs a gateway IP |
 | Powerwall Off-Grid | Whether local data reports the site is islanded |
