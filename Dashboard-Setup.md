@@ -4,6 +4,21 @@
 
 PowerSync includes an **auto-generated Lovelace dashboard** that adapts to your configuration. The dashboard checks which entities exist and only builds cards for features you have set up.
 
+## Solar charging and Super Export in the optimizer plan
+
+The battery band and upcoming windows distinguish **Solar charge** from charging
+that uses the grid. **Next control** shows the next planned control action; natural
+solar charging can begin earlier. Charging costs apply only to the grid-backed
+share when the plan provides that source data. A mixed window shows both total
+battery energy and the portion from the grid.
+
+For GloBird ZeroHero, the plan shows the configured **Super Export bonus cap** and
+the allowance remaining today. This is a daily premium-rate allowance, not a
+limit on total export. Window earnings use the available premium allowance shared
+by battery and natural solar export; additional energy can earn the base rate.
+
+After updating through HACS, restart Home Assistant and refresh the dashboard.
+
 ## Redesigned graph tooltips (v2.12.1560+)
 
 Hover over or tap **Prices today**, **Energy since midnight**, **Load forecast**, **Planned battery power**, or **Solar and load forecast** to read the time and values. You can also focus the graph and use the left and right arrow keys; press Escape to dismiss the tooltip. Power values use kW, prices use your tariff’s minor currency unit per kWh, and battery power above zero means charging. Update through HACS, restart Home Assistant, and hard-refresh your browser to load the fix.
