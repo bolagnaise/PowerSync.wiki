@@ -288,7 +288,7 @@ retry every five minutes while live gateway telemetry is failing. A successful
 diagnostic response does not make live power/SOC readings fresh or enable battery
 control; the normal telemetry safety checks still apply.
 | Powerwall Count | `sensor.power_sync_pw_count` | Number of detected Powerwall blocks |
-| Active Alerts | `sensor.power_sync_pw_active_alerts` | Count and attributes for local gateway alerts |
+| Active Alerts | `sensor.power_sync_pw_active_alerts` | Count of actionable local gateway alerts; informational records remain in attributes |
 | Per-pack SOC | `sensor.powerwall_1_soc`, `sensor.powerwall_2_soc`, ... | State of charge by Powerwall pack |
 | Per-pack Capacity | `sensor.powerwall_1_capacity`, ... | Energy capacity by pack |
 | Per-pack Voltage | `sensor.powerwall_1_voltage`, ... | Created only when the scan supplies pack voltage |
@@ -307,13 +307,25 @@ Tesla sites may also expose binary sensors for site capabilities and local-contr
 |---------------|-------------|
 | Storm Watch Active | Whether Tesla Storm Watch is active |
 | Manual Export Override | Whether a manual export override is active |
-| Powerwall Alert Active | Whether local Powerwall alerts are present |
+| Powerwall Alert Active | Whether actionable local Powerwall alerts are present |
 | Powerwall Local Paired | Whether local gateway pairing is complete |
 | Grid Services Active | Whether Tesla grid-services dispatch is active |
 | Calibration Active | Whether PowerSync has detected a calibration cycle. After a local `BatteryCalibration` alert, missing alert data retains the pause on automatic battery charge/export control. Three consecutive valid readings without the alert are required to clear it; a missing alert payload resets that count. |
 | Permission to Operate | Whether the site reports PTO where available |
 | Powerwall Gateway IP Missing | Whether local control needs a gateway IP |
 | Powerwall Off-Grid | Whether local data reports the site is islanded |
+
+The local gateway also reports normal status records. `SystemConnectedToGrid`,
+`FWUpdateSucceeded`, `GridCodesWrite`, `PodCommissionTime`, `BatteryCalibration`
+and `EVSENotChargingWhenAllowed` do not by themselves raise **Powerwall Alert
+Active** or increase **Active Alerts**. A vehicle can be allowed to charge while
+waiting on its own schedule or deliberately stopped; that status alone does not
+establish a Powerwall fault. Calibration has its own status sensor.
+
+These records remain available in `informational_alerts` and
+`informational_alert_details`; `all_alerts` and `all_alert_details` retain the
+complete feed. Explicit warning, fault or unknown severity takes precedence over
+the normal-status names. Other unknown alerts and EVSE faults remain actionable.
 
 ---
 
