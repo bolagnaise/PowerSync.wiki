@@ -233,6 +233,8 @@ PowerSync retries the hold on a later optimizer execution. For FoxESS, this hold
 uses Backup mode; an unreachable inverter still needs its connection restored.
 An accepted command alone does not prove that battery discharge has stopped.
 
+After manual Force Charge ends, an active FoxESS EV home-battery-preservation request is applied again on the next eligible optimiser execution. PowerSync clears the earlier `no_discharge` acknowledgement when normal operation is restored, and reports it again only after the new hold succeeds.
+
 ### Existing Tesla vehicle schedules
 
 The **Plan Tesla charge schedules** switch under **EVs & Chargers > Vehicles** includes or excludes each car's imported Tesla windows from household planning. It defaults on and is independent of Smart EV Charging. Turn it off during a longer absence when that car is not expected to charge at home; the setting survives restarts and affects that car only.
