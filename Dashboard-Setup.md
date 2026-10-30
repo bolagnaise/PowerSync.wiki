@@ -8,6 +8,23 @@ PowerSync includes an **auto-generated Lovelace dashboard** that adapts to your 
 
 Hover over or tap **Prices today**, **Energy since midnight**, **Load forecast**, **Planned battery power**, or **Solar and load forecast** to read the time and values. You can also focus the graph and use the left and right arrow keys; press Escape to dismiss the tooltip. Power values use kW, prices use your tariff’s minor currency unit per kWh, and battery power above zero means charging. Update through HACS, restart Home Assistant, and hard-refresh your browser to load the fix.
 
+## Configure dashboard settings (v2.12.1568+)
+
+Settings with a chevron open a configuration popup when you select their name or description. The toggle beside each setting still turns the feature on or off directly. The popup uses the dashboard's colours, fonts, borders and controls in both light and dark themes.
+
+- **Smart Optimization** opens battery planning inputs, import/export limits, grid charging and EV-plan preferences supported by your installation.
+- **Apply recommended reserve** opens the manual export floor used when automatic reserve is off.
+- **Cost neutral** opens the daily supply charge.
+- **Charge by time** opens the target charge level and local deadline.
+- **Configure solar charging**, under **Car charging → Modes → Solar Surplus**, opens battery and price thresholds, buffer, delays and multiple-car preferences. The existing mode control remains the place to enable automatic charging.
+- **Auto update** opens the scheduled local update time. An administrator must save schedule changes. Changing the time keeps the enabled state and other settings intact; it does not reload the integration.
+
+Only the options you change are saved. Cancel or Escape discards your draft. Failed saves remain open with an error so you can retry. Controls that have no additional options remain simple toggles.
+
+**Solar Only** selects the source for a session started with **Start**. Automatic **Solar Surplus** charging is enabled under **Car charging → Modes → Solar Surplus**; the duplicate Optimizer settings switch has been removed.
+
+Update through HACS, restart Home Assistant and refresh the dashboard to load these controls.
+
 ## HACS Frontend Cards
 
 PowerSync bundles the dashboard strategy, price charts, and animated energy-flow card. Install these via HACS > Frontend only where noted:
