@@ -67,6 +67,10 @@ For Generic chargers, Price-Level releases its home-battery preservation request
 
 Recent PowerSync commands and fresh restart recovery state take priority over delayed telemetry. A stop acknowledgement is not proof that charging physically stopped; check fresh charger power/status when confirming the result.
 
+An explicit Tesla Stop sends the vehicle-specific stop request even when the charging sensor still says Stopped or Complete. A rejected request reports failure; an accepted request still needs fresh vehicle power/status to confirm the physical stop.
+
+Tesla Solar Only charging uses the configured electrical phases when live charger phase telemetry is missing. Set **Single phase** or **Three phase** under **Configure > EV load management** for your installation. Explicit session phases and usable live charger phase data take precedence. At 240 V on three phases, 8.1 kW corresponds to about 11 A per phase rather than 16 A.
+
 For Sigenergy EVAC Price-Level charging, a fresh confirmed unplugged reading releases that session's home-battery preserve request, so an old session cannot keep blocking optimizer export. Pending commands, missing or conflicting readings, and another charging mode's valid preserve request keep the battery hold in place.
 
 ## Supported EV Chargers
