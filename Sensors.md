@@ -32,6 +32,12 @@ Home Load excludes observed EV power. A Sigenergy EVAC or EVDC charger is counte
 
 ## Price and Tariff Sensors
 
+The TOU Schedule sensor's `schedule` display rows use Home Assistant's local
+timezone, including daylight saving and date rollover. Raw `buy_prices` and
+`sell_prices` keys retain the tariff's source timezone. On dynamic tariffs,
+the dashboard's Peak, Off-peak and Shoulder labels compare forecast prices;
+they are not the network operator's named time-of-use periods.
+
 PowerSync creates price sensors based on your electricity provider.
 
 | Sensor | Entity ID | Unit | Description |
