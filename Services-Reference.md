@@ -17,15 +17,21 @@ PowerSync services are battery-agnostic where possible. Brand-specific control i
 
 | Service | Description | Parameters |
 |---------|-------------|------------|
-| `power_sync.force_charge` | Force battery charge from grid for a timed window | `duration` optional, minutes, default 30; `power_w` optional, 0/omitted uses the inverter default |
-| `power_sync.force_discharge` | Force battery discharge/export for a timed window | `duration` optional, whole minutes 1–1440, default 30; presets through 360 minutes; `power_w` optional, 0/omitted uses the inverter default |
+| `power_sync.force_charge` | Force battery charge from grid for a timed window | `duration` optional, whole minutes 1–1440, or `until` as HH:mm in HA timezone; omit both for 30 minutes; `power_w` optional, 0/omitted uses inverter default |
+| `power_sync.force_discharge` | Force battery discharge/export for a timed window | `duration` optional, whole minutes 1–1440, or `until` as HH:mm in HA timezone; omit both for 30 minutes; `power_w` optional, 0/omitted uses inverter default |
 | `power_sync.hold_battery_soc` | Hold the battery around its current SOC and block normal charge/discharge where the hardware supports it | `duration` optional, minutes, default 30 |
 | `power_sync.set_self_consumption` | Put the battery into self-consumption mode | None |
 | `power_sync.restore_normal` | Cancel force/hold/self-consumption overrides and return to normal operation | None |
 
+### Custom charge/discharge timing (v2.12.1580)
+
+In Battery controls, enable **Custom charge/discharge time** to enter hours and minutes under **Run for**, or a finish time under **Until**. Both Charge and Discharge use this timing; +/− changes duration by one minute. Quick presets return to preset timing. Hold charge and Power the home continue to use the Run for preset. Tap twice to confirm; changing time or power requires confirmation again.
+
+Both services accept whole-minute `duration` values from 1 to 1440, or `until: "18:30"` in Home Assistant’s configured timezone. Supply one timing field only; omitting both retains 30 minutes. Until selects the next valid occurrence, shows tomorrow when appropriate, and rounds up by less than one minute. DST skips/repeated hours use the next real occurrence; windows beyond 24 elapsed hours are rejected. Provider limits still apply, including Amber’s 240-minute maximum, FoxESS’s 1092-minute maximum and native SolaX/Neovolt duration support. Existing discharge Custom entity IDs and saved values remain compatible.
+
 **Coverage notes:**
 
-- Force Discharge offers presets through six hours. For another whole-minute window, choose **Custom** and set **Force Discharge Custom Duration**, or enter minutes directly in the service. The supported maximum is 24 hours, with shorter device/provider limits: Amber overrides remain capped at 240 minutes and FoxESS at 1092 minutes. New SolaX durations must match the native export option or remote-control range; Neovolt durations must fit every battery's native range and step. Unsupported requests return an error before control changes. Charge, Hold and Self Consumption retain their existing ranges; Hold / Self Consumption has a separate duration picker seeded from the previous shared selection.
+- Force Discharge retains presets through six hours and its existing Custom entity IDs. The dashboard’s custom time now applies to Charge and Discharge; Hold / Self Consumption retains its separate preset duration picker. SolaX discharge durations must match the native export option or remote-control range; SolaX charge schedules must be shorter than 24 hours. Neovolt durations must fit every battery’s native range and step. Unsupported manual requests are rejected before ownership or timer changes.
 - The countdown is the requested window. Native modes, SOC/reserve limits, connectivity, HA availability and restore success can affect actual discharge; a running timer does not prove battery export. Cancellation, expiry and restart use the existing restore and recovery safeguards.
 
 - Force charge/discharge routes through Tesla, Sigenergy, Sungrow, FoxESS, GoodWe, AlphaESS, Solax Hybrid, ESY Sunhome, SAJ H2/HS2, Fronius Reserva, SolarEdge, and Anker Solix where the configured hardware exposes the required controls.
@@ -217,7 +223,7 @@ These are Home Assistant entities, not Developer Tools services, but they are pa
 | `switch.power_sync_auto_sync` | Automatically refreshes tariff prices. Tesla sites show this as Auto-Sync TOU Schedule because the schedule is uploaded to the Powerwall; non-Tesla systems show Auto-Sync Tariff Prices because PowerSync stores the prices for display and optimization |
 | `select.power_sync_force_charge_duration` | Default duration used by force-charge controls |
 | `select.power_sync_force_discharge_duration` | Default duration used by force-discharge controls |
-| `number.power_sync_force_discharge_custom_duration` | Custom discharge duration in whole minutes; used when Force Discharge Duration is set to Custom |
+| `number.power_sync_force_discharge_custom_duration` | Saved custom duration in whole minutes; retains its entity ID and existing discharge Custom behavior, and initializes dashboard custom charge/discharge timing |
 | `select.power_sync_hold_self_duration` | Separate Hold / Self Consumption duration, retaining the existing choices through 240 minutes |
 | `number.power_sync_force_power_kw` | Preferred manual force charge/discharge power target in kW; 0 uses inverter/BMS maximum |
 | `switch.power_sync_optimization_enabled` | Turns Smart Optimization on or off without deleting saved optimizer settings |
