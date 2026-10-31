@@ -98,6 +98,10 @@ Tesla currently rejects reserve values from 81-99%; PowerSync clamps those reque
 
 From v2.12.1320, Tesla backup reserve changes, including optimizer and restore requests, use the Tesla cloud API and require a separate matching reserve readback. Local pairing does not provide offline reserve control. If cloud access or confirmation fails, PowerSync reports the reserve change as unconfirmed and retains its existing restore/retry safeguards. Other local telemetry and controls remain available.
 
+From v2.12.1572, when another force or restore command takes over, an older force-charge reserve request stops retrying its previous value. A standalone reserve request also stops if a newer settings request takes its place. A temporary reserve pulse still completes its exact restore before releasing the reserve write lock. Cleanup from a failed charge kick carries its original ownership checks, so a queued cleanup cannot restore settings over a newer command.
+
+The Grid Export Rule selector waits for its settings operation to finish before the next automation action can run, and reports a failure to that automation if the change fails. When combining ordinary settings with Force Charge or Force Discharge, apply the ordinary settings first and start the force action last: a later manual settings change can restore an active force session before applying the new setting.
+
 PowerSync no longer guesses the user-facing reserve from local gateway configuration or treats a pending local write as a measured reserve. The Backup Reserve entity uses the cloud value, with its existing saved-value fallback when cloud data is unavailable; local raw reserve remains diagnostic data. Previously saved user preferences are not automatically rewritten. Confirm your intended reserve after updating if you previously saw unexpected settings.
 
 ## Tesla Powerwall Settings
