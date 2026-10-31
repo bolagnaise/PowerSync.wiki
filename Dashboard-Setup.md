@@ -178,4 +178,6 @@ A paired Powerwall with a LAN gateway address supports a Force Power slider for 
 
 The battery controls and status summary show **Starting charge…** or **Starting discharge…** while a request awaits acknowledgement, then show the active duration. During cleanup they show **Restoring…** instead of the previous force-action countdown. Local V1R publishes pending requests before waiting for the gateway.
 
+**Right now** and **Battery controls** identify the recorded command source: **Optimiser control**, **Manual override**, **Automation control**, or **Price spike control**. An optimiser-started charge or discharge is no longer labelled as a manual command. If the source is missing or unrecognised, the cards show **Battery control active**. The remaining time describes the current command and can change when the optimiser replans.
+
 A manual Restore no longer reports failure solely because Native Max settings were restored while physical settling is still being checked. Control ownership and recovery remain held until verification finishes; settings and readback failures still report an error. Check measured Battery Power and Grid Power to confirm physical behaviour.
