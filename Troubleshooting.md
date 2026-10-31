@@ -171,11 +171,20 @@ fresh charging state and measured draw before deciding whether another Start
 is needed. Boost expiry and a manual Stop still cancel further starts.
 
 If a bridge may retain an older command, PowerSync quarantines that bridge and
-requires fresh confirmation that its BLE connection is off before handing
-control to the alternate integration. The affected bridge can remain disabled
-while the other car continues normally. Retain the recovery logs and check the
+requires a fresh producer receipt confirming that its connection and queued
+commands have stopped before handing control to the alternate integration.
+The common legacy BLE status is nearby-vehicle presence and cannot prove this.
+Legacy firmware without the producer handshake keeps uncertain commands pending.
+The affected bridge can remain disabled while the other car continues normally.
+Retain the recovery logs and check the
 car's fresh current/power; turning its BLE connection back on can release an
 older queued command. No firmware flash or key change is part of this recovery.
+
+PowerSync checks the bridge's charging telemetry before sending a new BLE
+command. If that check fails before a mutation is sent, Both mode can use the
+exact car's configured Fleet fallback. Fresh wake status alone is insufficient.
+An existing unknown command still needs verified bridge recovery; locate its
+original ESPHome configuration and rollback image before preparing firmware changes.
 
 Automatic Fleet polling can stay disabled. Recovery may make bounded explicit
 vehicle reads and permitted Fleet fallback commands, which can incur provider
