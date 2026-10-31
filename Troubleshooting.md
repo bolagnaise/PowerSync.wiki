@@ -163,6 +163,27 @@ provider's allowance, so this does not guarantee that all 429 responses disappea
 
 ## Tesla BLE EV Charging
 
+With Both provider mode, PowerSync tries the paired ESPHome BLE bridge first
+and can use the configured Tesla Fleet or Teslemetry integration when BLE fails.
+An uncertain Start keeps the charging plan pending within its original deadline;
+it does not mean charging was confirmed. Recovery checks the exact car for
+fresh charging state and measured draw before deciding whether another Start
+is needed. Boost expiry and a manual Stop still cancel further starts.
+
+If a bridge may retain an older command, PowerSync quarantines that bridge and
+requires fresh confirmation that its BLE connection is off before handing
+control to the alternate integration. The affected bridge can remain disabled
+while the other car continues normally. Retain the recovery logs and check the
+car's fresh current/power; turning its BLE connection back on can release an
+older queued command. No firmware flash or key change is part of this recovery.
+
+Automatic Fleet polling can stay disabled. Recovery may make bounded explicit
+vehicle reads and permitted Fleet fallback commands, which can incur provider
+charges. Native Teslemetry keeps its own BLE-first/cloud-fallback routing;
+separate modern command-only Bluetooth entities also support local commands.
+Command acceptance, live vehicle state and physical charging are separate
+results.
+
 Smart Schedule can own an active charging controller while the car is paused or
 waiting for sustained solar. Its internal `is_charging` flag alone does not prove
 that the car is drawing power. Compare the vehicle's charging state and measured
