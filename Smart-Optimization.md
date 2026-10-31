@@ -19,6 +19,10 @@ A plan is a proposed action. Monitoring, manual ownership, device permissions, r
 
 When Monitoring Mode is switched on, PowerSync first releases its active battery control and restores any backup reserve temporarily raised for an IDLE or EV preservation hold. The switch stays off if that cleanup cannot be confirmed, retaining the saved reserve for retry. Successful cleanup enables monitoring and blocks subsequent automatic battery commands; it does not confirm that an EV has stopped charging or restore exhausted provider credits.
 
+## Tesla vehicle schedule availability
+
+From v2.12.1577, a Tesla vehicle going offline during a schedule read does not stop regular home-battery replanning or reads for other vehicles. The last confirmed vehicle schedule remains usable only within its existing freshness limits; a failed read does not clear or renew it. PowerSync does not wake the vehicle for these reads.
+
 ## Paired Powerwall Spread Import
 
 From v2.12.1478, Spread Import levels total grid import across eligible charging windows. Short local dispatch leases adjust battery input using measured home and EV demand and solar, so forecast EV demand does not leave unused headroom when the car is absent. Manual Charge input remains battery power. Spread Import and Spread Export are Home Assistant features; Cloud does not expose these switches.
