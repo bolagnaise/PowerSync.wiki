@@ -102,6 +102,8 @@ From v2.12.1572, when another force or restore command takes over, an older forc
 
 The Grid Export Rule selector waits for its settings operation to finish before the next automation action can run, and reports a failure to that automation if the change fails. When combining ordinary settings with Force Charge or Force Discharge, apply the ordinary settings first and start the force action last: a later manual settings change can restore an active force session before applying the new setting.
 
+The Backup Reserve number also waits for its settings service to finish before the next automation action runs. This keeps a following Grid Charging or force action from overtaking the reserve request. Completion of the service does not by itself prove that Tesla applied the reserve or that the battery is charging; check the reported reserve and fresh Battery/Grid Power.
+
 PowerSync no longer guesses the user-facing reserve from local gateway configuration or treats a pending local write as a measured reserve. The Backup Reserve entity uses the cloud value, with its existing saved-value fallback when cloud data is unavailable; local raw reserve remains diagnostic data. Previously saved user preferences are not automatically rewritten. Confirm your intended reserve after updating if you previously saw unexpected settings.
 
 ## Tesla Powerwall Settings
