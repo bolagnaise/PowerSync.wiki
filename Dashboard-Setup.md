@@ -79,6 +79,8 @@ The **24-Hour Optimizer Plan** card identifies an expired HA optimiser licence, 
 
 For the energy-flow scene, optional weather and PV string entities are auto-detected where possible. Tesla local pairing adds off-grid controls and Powerwall block health details when available.
 
+The generated energy-flow picture shows up to two distinct vehicles that are home and plugged in, including cars waiting to charge. Each car keeps its own name, battery level and measured power; selecting a different car in the charging controls does not change which cars appear in the picture. Unknown power appears as `--`. Custom standalone energy-flow cards can continue using their configured EV entities. After updating PowerSync and restarting Home Assistant, refresh the browser to load the updated picture.
+
 ### Mobile Energy Summary
 
 The mobile dashboard's Day, Week, Month, and Year tabs use the integration's calendar-history energy rows. For non-Tesla systems with a dynamic tariff, longer-period import cost and export earnings are estimates based on those period energy totals and the current half-hour tariff schedule; they are not historical invoice totals.
