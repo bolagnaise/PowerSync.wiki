@@ -107,6 +107,13 @@ Energy present before tracking begins or added during a telemetry gap remains
 unknown and is valued conservatively. Updating does not reconstruct the origin
 of energy already stored as unknown; that portion reduces as the battery discharges.
 
+The saved inventory also survives Home Assistant restarts and integration
+reloads. If battery SOC has not arrived yet, PowerSync keeps the saved inventory
+until measured SOC is available; a temporary planning estimate does not rewrite
+it. Pending accounting is saved when shutdown battery restoration fails, while
+restoration remains pending. Updating prevents new losses of attribution but
+does not identify energy already recorded as unknown.
+
 ## Live solar forecast correction
 
 **Live solar forecast correction** is an optional setting under **Weather & solar
