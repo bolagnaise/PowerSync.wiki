@@ -15,6 +15,15 @@ Smart Optimization combines prices, solar and household-load forecasts to plan b
 
 A plan is a proposed action. Monitoring, manual ownership, device permissions, reserves and site constraints can prevent dispatch; an accepted command still needs readback and measured power to establish the result.
 
+## Saving accounting and learning history
+
+PowerSync saves battery energy origin, daily costs, solar forecast learning, and
+battery efficiency learning in batches. From v2.12.1584, continued polling does
+not postpone a pending save: the first update starts a five-minute delay, and the
+write includes the latest available data. Normal shutdown still flushes pending
+writes. Disk failures or an interrupted shutdown can still lose unsaved updates;
+an unexplained battery energy increase is retained as unknown origin after restart.
+
 ## Enabling Monitoring Mode
 
 When Monitoring Mode is switched on, PowerSync first releases its active battery control and restores any backup reserve temporarily raised for an IDLE or EV preservation hold. The switch stays off if that cleanup cannot be confirmed, retaining the saved reserve for retry. Successful cleanup enables monitoring and blocks subsequent automatic battery commands; it does not confirm that an EV has stopped charging or restore exhausted provider credits.
