@@ -265,6 +265,53 @@ accept this trigger.
 
 See [Sungrow history relink](Sungrow-History-Relink) for identity checks and verification. These are HA services, not the normal connection-source selector or mobile charging-mode buttons.
 
+## Tesla BLE transport recovery
+
+The recovery and finite-session improvements below are available in
+v2.12.1587. Update through HACS and restart Home Assistant.
+
+`power_sync.recover_ev_transport` takes the exact `vin`, an optional `incident_id`
+and optional `entry_id`. It performs the supported stock-node restart and
+independent vehicle reconciliation, preserving charge limits, existing plans
+and original stop times. Request its structured response in Developer Tools →
+Actions to distinguish completed recovery from a held incident.
+
+Recovery tries BLE Wake first when a sleeping car prevents fresh readback.
+If cloud fallback is configured and BLE still fails, it can request one native
+Fleet or Teslemetry cloud Wake and wait up to 60 seconds before reading again.
+This can use provider credits. BLE-only mode keeps cloud Wake disabled, and a
+Wake acknowledgement alone cannot release the charging hold.
+
+Native Teslemetry recovery may also request an explicit data refresh when
+cloud fallback is permitted, because its ordinary vehicle-data response can
+be cached. Each read permits at most one refresh and can use provider credits;
+the returned vehicle timestamp and requested settings still require validation.
+Command confirmation can use the same bounded refresh after an ordinary read
+returns cached data, without changing the selected provider or extending the
+charging deadline. Periodic status reads do not force refreshes. BLE-only mode
+does not enable these paid refreshes.
+
+Supported stock bridges may omit unchanged charge fields. PowerSync can use an
+advancing authenticated vehicle-data update to establish local transport health
+within the same established connection. Cached updates replayed on reconnect
+do not qualify. This does not make cached power fresh or confirm that a command
+changed the car. Completed or proven-unsent commands retain exact completion
+proofs so reload cannot incorrectly turn them back into pending commands.
+
+If recovery fails, it requests the bridge's **BLE Connection** switch off to
+contain the unresolved transport and logs the reason. This is a recovery
+action; a connected BLE status alone does not prove fresh vehicle charge data.
+
+This service does not clear historical uncertainty, confirm missing producer
+inventory or grant a new charging session. Its initial supported profiles and
+held-state guidance are in [Tesla BLE EV Charging](Troubleshooting#tesla-ble-ev-charging).
+Automatic controllers use the same recovery and retain pending plans for retry.
+
+After a cleanup Stop completes, its saved completion proof releases the old
+stop-only route in the running controller as well as storage. A new command
+selects its own route without requiring a reload. Unresolved commands and
+other vehicles' holds remain separate.
+
 ## Native Amber battery controls
 
 The existing force-charge, force-discharge, hold-SOC, self-consumption and restore services route through Amber when that battery backend is selected. `power_sync.preserve_battery` accepts `entry_id` and a duration from 1 to 240 minutes. Explicit nonzero watt targets are rejected. See [Amber modes, ownership and expiry](Amber-Smart-Shift#operation).

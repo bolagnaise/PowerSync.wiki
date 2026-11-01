@@ -165,26 +165,61 @@ provider's allowance, so this does not guarantee that all 429 responses disappea
 
 With Both provider mode, PowerSync tries the paired ESPHome BLE bridge first
 and can use the configured Tesla Fleet or Teslemetry integration when BLE fails.
+Check the bridge's **BLE Connection** switch as well as **BLE Status**. An off
+or disabled connection control blocks BLE commands with an explicit diagnostic;
+a disconnected status can still permit Wake while the connection control is on.
+PowerSync does not automatically enable a user-disabled connection switch.
 An uncertain Start keeps the charging plan pending within its original deadline;
 it does not mean charging was confirmed. Recovery checks the exact car for
 fresh charging state and measured draw before deciding whether another Start
 is needed. Boost expiry and a manual Stop still cancel further starts.
 
-If a bridge may retain an older command, PowerSync quarantines that bridge and
-requires a fresh producer receipt confirming that its connection and queued
-commands have stopped before handing control to the alternate integration.
-The common legacy BLE status is nearby-vehicle presence and cannot prove this.
-Legacy firmware without the producer handshake keeps uncertain commands pending.
-The affected bridge can remain disabled while the other car continues normally.
-Retain the recovery logs and check the
-car's fresh current/power; turning its BLE connection back on can release an
-older queued command. No firmware flash or key change is part of this recovery.
+If a bridge may retain an older command, PowerSync quarantines it. Supported
+stock bridges can recover through a verified restart and fresh independent
+vehicle settings; bridges with the explicit producer-fence protocol can use
+its nonce-bound receipt. Presence, a reconnect or an accepted Restart request
+alone does not resolve the command. The stock path requires the same exact
+node to disconnect/reconnect and publish low, then advancing, uptime. It then
+checks native requested amps, charge limit, charging state and measured power
+through the configured Fleet or Teslemetry cloud client. It preserves the
+historical unknown outcome separately from successful operational recovery.
 
-PowerSync checks the bridge's charging telemetry before sending a new BLE
+When the car is asleep, recovery first waits for the ordinary BLE Wake. If
+that fails and cloud fallback is configured, it can send one Wake through the
+exact native cloud provider and wait up to 60 seconds for readiness. Fresh
+charge-state readback is still required. BLE-only mode disables this paid
+cloud Wake fallback.
+
+Teslemetry's ordinary vehicle-data response can be cached. When cloud fallback
+is allowed, recovery can request a bounded explicit refresh, which can consume
+credits; a cached response or refresh acknowledgement alone does not qualify.
+Failed recovery requests **BLE Connection** off and logs that containment
+action. The incident and charging hold remain until recovery succeeds.
+
+The initial reviewed stock profiles are project 2026.2.0 / ESPHome 2026.1.5
+and project 2026.8.0 / ESPHome 2026.6.5 for
+`PedroKTFC.esphome-tesla-ble`, with HA 2026.10.4 / `aioesphomeapi` 46.6.0.
+Other profiles need qualification or the explicit producer-fence mechanism.
+An unsupported profile, missing uptime, changed identity or failed persistence
+keeps recovery pending. This recovery does not require re-pairing or flashing
+firmware. Keep the exact recovery reason when reporting a held state.
+
+PowerSync checks the bridge's vehicle communication before sending a new BLE
 command. If that check fails before a mutation is sent, Both mode can use the
 exact car's configured Fleet fallback. Fresh wake status alone is insufficient.
-An existing unknown command still needs verified bridge recovery; locate its
-original ESPHome configuration and rollback image before preparing firmware changes.
+BLE wake waits up to two minutes for a fresh vehicle response before considering
+fallback. If the same bridge reports the car still asleep after the first
+request, PowerSync can retry Wake once within that original timeout. Stop,
+cancellation and the original
+charging deadline remain effective throughout the wait. This does not require
+a bridge firmware upgrade.
+Recovery records and finite stop deadlines are stored separately from the
+legacy automation projection and loaded before charging callbacks. If an older
+build already removed those original records, an evidence-loss incident retains
+the surviving facts and missing fields. Recovery needs confirmed coverage of
+all plausible command producers; it never treats an empty projection as proof
+that an old command was cancelled. Do not delete recovery records to unblock
+charging.
 
 Automatic Fleet polling can stay disabled. Recovery may make bounded explicit
 vehicle reads and permitted Fleet fallback commands, which can incur provider
@@ -192,6 +227,36 @@ charges. Native Teslemetry keeps its own BLE-first/cloud-fallback routing;
 separate modern command-only Bluetooth entities also support local commands.
 Command acceptance, live vehicle state and physical charging are separate
 results.
+
+Before Fleet control, PowerSync refreshes the exact vehicle so an old Online
+cache cannot suppress the provider's wake-up. A separate Wake button is not
+required for charging-only permissions. Native Fleet and Teslemetry commands
+also retain uncertain outcomes across reload; cleanup Stop remains available
+after an expired charging deadline or failed metadata refresh. A successful
+fallback stays with the exact selected provider for that charging session,
+including current changes and cleanup. A later session prefers BLE again when
+the previous session and any uncertain work have finished.
+After restart, resumed charging keeps the same provider and vehicle binding.
+Restoring an expired session permits cleanup only and does not restart charging.
+
+Finite manual charging keeps its original stop time while Wake, Start and
+current changes are pending. The stop obligation is saved before a positive
+command, restored after restart, and remains separate from the HTTP request.
+Manual Stop revokes further charging work before waiting for its provider.
+Boost expiry can stop its own car while another car's Start is still waiting
+for a provider response. Existing ownership and native solar holds still apply
+to automatic cleanup.
+
+From v2.12.1587, fresh stopped or disconnected vehicle data can finish an
+expired Boost or manual session without sending another Stop. When BLE data
+is stale, permitted native readback can supply that confirmation. A completed
+cleanup Stop also releases its old route for subsequent commands without a
+reload; a failed journal save or unresolved command keeps the hold in place.
+
+Retained BLE Charging/power must not overwrite a newer Fleet stopped report.
+During bridge quarantine, the car's identity, battery level and plug information
+can remain visible while charging power is unknown. Bridge status or battery
+updates do not renew an old charging measurement.
 
 Smart Schedule can own an active charging controller while the car is paused or
 waiting for sustained solar. Its internal `is_charging` flag alone does not prove
