@@ -379,7 +379,7 @@ The dashboard forecast summary labels each solar, load, and average-price value 
 
 | Sensor | Entity ID | Unit | Key Attributes |
 |--------|-----------|------|----------------|
-| Solar Forecast | `sensor.power_sync_lp_solar_forecast` | kWh | `peak_kw`, `forecast_values_kw` |
+| Solar Forecast | `sensor.power_sync_lp_solar_forecast` | kWh | `peak_kw`, `forecast_values_kw`, `forecast_status` (preferred provider, active provider, fallback reason and Solcast quota status) |
 | Load Forecast | `sensor.power_sync_lp_load_forecast` | kWh | `peak_kw`, `forecast_values_kw`, `planned_ev_load_peak_kw`, `planned_ev_load_kwh`, `planned_ev_load_forecast_w` when configured |
 | Battery Power Forecast | `sensor.power_sync_lp_battery_power_forecast` | kW | Planned battery power values over the optimizer horizon; `efficiency_learning` reports the battery learner state, evidence, confidence, applied values, and rejection reasons |
 | Import Price Forecast | `sensor.power_sync_lp_import_price_forecast` | $/kWh | `min_price`, `max_price`, `price_values` |

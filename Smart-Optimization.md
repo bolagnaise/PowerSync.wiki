@@ -15,6 +15,14 @@ Smart Optimization combines prices, solar and household-load forecasts to plan b
 
 A plan is a proposed action. Monitoring, manual ownership, device permissions, reserves and site constraints can prevent dispatch; an accepted command still needs readback and measured power to establish the result.
 
+## Automatic Solcast quota fallback
+
+To use a backup forecast, install and configure **Open-Meteo Solar Forecast** in Home Assistant for your PV arrays, then leave **Solar forecast provider** set to **Solcast** under **PowerSync → Configure → Weather & solar forecast**. There is no separate fallback switch. The ordinary Open-Meteo weather integration does not provide the solar forecast PowerSync needs.
+
+When Solcast reports that its daily API quota is exhausted, PowerSync uses a usable Open-Meteo forecast on the next forecast read or optimizer cycle, even if Solcast still has cached data. It automatically returns to Solcast when the quota resets at **00:00 UTC**. PowerSync reads existing integration data and does not spend extra API calls to check the quota.
+
+The optimizer displays the active fallback and its reason. If Open-Meteo is missing or has no forecast covering the planning window, PowerSync keeps usable Solcast cache and shows that the fallback is unavailable. If neither provider has usable data, the existing missing-forecast warning applies. The LP solar forecast sensor's `forecast_status` attribute also reports the preferred provider, active provider, fallback reason, and quota status.
+
 ## Saving accounting and learning history
 
 PowerSync saves battery energy origin, daily costs, solar forecast learning, and
