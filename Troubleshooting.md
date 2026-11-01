@@ -260,6 +260,19 @@ Fleet/Teslemetry fallback, must confirm the exact car is stopped. Two fresh
 samples and the existing ownership, pending-command and recovery checks still
 apply; missing or ambiguous readback keeps the hold in place.
 
+From v2.12.1589, starting native Powerwall charging offers inactive retained
+EV reservations fresh readback even when native site limits already permit
+battery and EV charging together. A still-selected BLE route can use its exact
+remembered native producer for this read-only check; this does not change the
+provider used for later controls. Active ownership and uncertain commands keep
+their existing protections.
+
+A stopped Tesla can report a small standby voltage before charging starts.
+From v2.12.1589, a fresh report showing stopped, zero current and zero power can
+use the configured charging voltage and phases to reserve prospective demand.
+Missing electrical settings, stale data, conflicting phases or invalid active
+readings still prevent Start. Update through HACS and restart Home Assistant.
+
 Retained BLE Charging/power must not overwrite a newer Fleet stopped report.
 During bridge quarantine, the car's identity, battery level and plug information
 can remain visible while charging power is unknown. Bridge status or battery
