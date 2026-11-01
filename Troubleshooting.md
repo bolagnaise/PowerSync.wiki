@@ -267,6 +267,14 @@ remembered native producer for this read-only check; this does not change the
 provider used for later controls. Active ownership and uncertain commands keep
 their existing protections.
 
+From v2.12.1590, this read-only check also handles reservations that remember
+only their original BLE producer. It requires one uniquely matched native
+vehicle source, or the exact provider and device pinned by a valid cleanup
+Stop route. Two fresh stopped readings must confirm zero current and power.
+An unresolved transport recovery, active owner or ambiguous source still
+keeps the reservation in place. Ordinary status updates do not start paid
+vehicle polling.
+
 A stopped Tesla can report a small standby voltage before charging starts.
 From v2.12.1589, a fresh report showing stopped, zero current and zero power can
 use the configured charging voltage and phases to reserve prospective demand.

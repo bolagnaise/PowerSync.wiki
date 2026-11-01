@@ -347,4 +347,11 @@ A gateway can enforce lower timed-dispatch charge and discharge limits than its 
 
 ### Paired Powerwall Max discharge
 
+From v2.12.1590, native Max charging and export require readback of the exact
+temporary tariff before reporting the command accepted. Restore normal also
+rechecks the actual tariff before releasing control, including when resuming
+cleanup after a restart. A temporary PowerSync tariff keeps cleanup pending;
+an unavailable readback does not establish restoration. Confirm battery and
+grid power separately to establish the physical result.
+
 A manual or automation `force_discharge` request with omitted or zero `power_w` selects Max. When native safety checks allow it, PowerSync releases timed local control and uses the previous tariff method, allowing larger systems to use their native output beyond a timed-command ceiling. Positive kW targets retain local control. Site export limits and the current reserve remain effective; Restore normal returns the captured tariff and settings. For larger sites, a tighter software export limit is temporarily enforced at the gateway and verified before tariff upload; failed takeover is explicit. The temporary limit remains through physical settling and is restored only while PowerSync still owns it.
