@@ -4,6 +4,18 @@
 
 PowerSync includes an **auto-generated Lovelace dashboard** that adapts to your configuration. The dashboard checks which entities exist and only builds cards for features you have set up.
 
+## Self-consumption and current battery flow (v2.12.1582+)
+
+Self-consumption allows surplus solar to charge the battery. The main status
+heading uses measured battery power to show charging, powering the home or idle
+while this control is active. When that reading is unavailable, the heading says
+only that self-consumption is enabled.
+
+The optimizer plan labels its selected action **Current control**. This describes
+the control, while the live power tiles show the measured flows. A self-consumption
+control can therefore appear alongside a **Solar charge** plan and a charging
+battery. Update through HACS, restart Home Assistant and refresh the dashboard.
+
 ## Solar charging and Super Export in the optimizer plan
 
 The battery band and upcoming windows distinguish **Solar charge** from charging
