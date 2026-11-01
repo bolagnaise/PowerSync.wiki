@@ -253,6 +253,13 @@ is stale, permitted native readback can supply that confirmation. A completed
 cleanup Stop also releases its old route for subsequent commands without a
 reload; a failed journal save or unresolved command keeps the hold in place.
 
+From v2.12.1588, a charging attempt made while its current setting was
+unavailable can finish reconciling when the same control producer recovers.
+The original provider's fresh setting, or fresh settings from its remembered
+Fleet/Teslemetry fallback, must confirm the exact car is stopped. Two fresh
+samples and the existing ownership, pending-command and recovery checks still
+apply; missing or ambiguous readback keeps the hold in place.
+
 Retained BLE Charging/power must not overwrite a newer Fleet stopped report.
 During bridge quarantine, the car's identity, battery level and plug information
 can remain visible while charging power is unknown. Bridge status or battery
