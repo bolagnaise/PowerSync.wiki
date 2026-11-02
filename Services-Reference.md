@@ -86,6 +86,12 @@ The optimiser's configured charge/discharge rate is a planning value. A rounded 
 
 The **Battery Mode** attributes distinguish a pending request, acknowledged tariff control and pending restoration. `startup_kick_w` describes the startup request, not current battery power. Use Battery Power and Grid Power to check physical results. Interrupted actions retain their original restoration owner across restart.
 
+## Powerwall Local Settings Recovery
+
+If a signed local settings reply is lost, **Settings → System → Repairs → Powerwall local settings recovery** retains the affected site and incident. **PowerSync: Resume Powerwall settings through cloud** (`power_sync.resume_powerwall_settings`) requires the notice's `entry_id`, `site_id`, `incident_id` and explicit `acknowledge: true`. It resumes cloud access under supervision; it does not change device settings or prove that the earlier request finished. Verify the intended Tesla settings and measured Battery/Grid Power after a subsequent supported change. Keep the Repair until the incident is resolved.
+
+Local settings writes remain suspended for that site. From v2.12.1604, timed Local V1R charging also respects this restriction when it would enable or restore grid-charging permission. Unfinished permission restoration stays pending. Short timed power commands that require no settings change remain subject to their normal fresh-telemetry, ownership, SOC, power-limit and permission checks; charging requires grid charging already permitted. These commands do not clear the Repair or reopen local settings. Native Max has separate recovery admission checks.
+
 ## SolarEdge Control Recovery
 
 | Service | Description | Parameters |
