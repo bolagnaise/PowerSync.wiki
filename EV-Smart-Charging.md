@@ -126,6 +126,10 @@ When Tesla BLE reports Stopped or Complete, PowerSync rejects an unchanged posit
 
 The calculated site EV total is not a separate charger reading. PowerSync uses actual Tesla Wall Connector records or Home Assistant charger meters to add Wall Connector telemetry. This keeps an old EV total from restoring charging after completion or appearing as an extra Wall Connector after unplugging, and prevents it from repeatedly reducing Home Load.
 
+From v2.12.1602, a native Tesla connectivity sensor reporting asleep prevents retained charging readings from showing the vehicle as charging. An unknown or unavailable connectivity sensor makes its retained power and plug readings unknown, including immediately after a Home Assistant reload. Disabled connectivity entities are ignored. Fresh readings from a matching BLE bridge or Wall Connector can still establish current charging and power.
+
+Sleeping or offline Fleet vehicles no longer keep an includes-EV Home Load unavailable merely because their retained charging state says Charging. An awake charging vehicle whose power is unavailable still leaves Home Load unknown. The loadpoint status API includes `telemetry_state` (`live`, `asleep`, `offline` or `stale`) and `observed_at` (an ISO timestamp or `null`); fresh accepted Wall Connector measurements update both. The 15-minute display freshness window does not extend the 90-second power window used for control and Home Load accounting.
+
 
 With Solar Surplus enabled, PowerSync uses Tesla charging state and measured charging power to distinguish an active charge from a stopped session. When reliable telemetry reports stopped at 0 W, stale commanded current is removed from the surplus calculation and PowerSync can restart charging after the configured sustained-surplus delay. If either signal is unavailable, the previous commanded-load fallback remains in place rather than assuming the vehicle has stopped.
 
