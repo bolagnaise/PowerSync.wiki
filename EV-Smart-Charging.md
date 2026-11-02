@@ -93,6 +93,12 @@ OCPP chargers connect via the Home Assistant OCPP integration. PowerSync can sta
 
 ### Tesla Vehicle Charging
 
+Turning off native Tesla schedule rate management for the last vehicle releases
+its shared-site charging guard on the next controller update, even when no
+vehicle is connected. Active or unconfirmed EV reservations still block
+Powerwall tariff charging until their cleanup is confirmed; turning a setting
+off does not discard those reservations.
+
 Tesla EV charging is separate from the Tesla Powerwall energy-site provider. Configure the EV provider under **Configure > EV charging**:
 
 | Provider | Use When |
