@@ -87,6 +87,8 @@ PowerSync values measured solar charging at zero acquisition cost, grid charging
 
 Timestamped battery measurements are settled once, so repeated plan updates using the same measurement do not replace known solar energy with unknown energy. Updating does not reclassify previously stored unknown energy; missing measurements and long telemetry gaps still retain the conservative valuation.
 
+From v2.12.1595, when battery power updates before state of charge, measured energy keeps its source attribution across optimizer runs until state of charge changes. Startup, telemetry gaps and capacity changes still reconcile conservatively; previously accumulated unknown energy is not reassigned.
+
 ## AI Plan Explanation
 
 The explanation opens with a short headline and four compact answers: **Right now**, **Next**, **Why this plan**, and **Expected outcome**. Every AI provider uses the same brevity limits. Cost comparisons use the supplied plan figures: a higher estimated cost is described as more than the baseline, rather than negative savings. Monitoring-only operation and important forecast limitations stay visible.
