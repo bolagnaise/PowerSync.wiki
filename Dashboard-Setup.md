@@ -47,6 +47,8 @@ After updating through HACS, restart Home Assistant and refresh the dashboard.
 
 Hover over or tap **Prices today**, **Energy since midnight**, **Load forecast**, **Planned battery power**, or **Solar and load forecast** to read the time and values. You can also focus the graph and use the left and right arrow keys; press Escape to dismiss the tooltip. Power values use kW, prices use your tariff’s minor currency unit per kWh, and battery power above zero means charging. Update through HACS, restart Home Assistant, and hard-refresh your browser to load the fix.
 
+The **Planned battery power** graph leaves out time labels that would overlap, including midnight close to the start of the plan. Labels adapt to the card width; hover, tap, or use the arrow keys to see the exact time for any bar.
+
 ## Configure dashboard settings (v2.12.1568+)
 
 Settings with a chevron open a configuration popup when you select their name or description. The toggle beside each setting still turns the feature on or off directly. The popup uses the dashboard's colours, fonts, borders and controls in both light and dark themes.
@@ -63,8 +65,6 @@ Only the options you change are saved. Cancel or Escape discards your draft. Fai
 **Solar Only** selects the source for a session started with **Start**. Automatic **Solar Surplus** charging is enabled under **Car charging → Modes → Solar Surplus**; the duplicate Optimizer settings switch has been removed.
 
 Update through HACS, restart Home Assistant and refresh the dashboard to load these controls.
-
-The **Planned battery power** graph leaves out time labels that would overlap, including midnight close to the start of the plan. Labels adapt to the card width; hover, tap, or use the arrow keys to see the exact time for any bar.
 
 ## HACS Frontend Cards
 
