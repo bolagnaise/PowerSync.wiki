@@ -49,6 +49,16 @@ write, or an unconfirmed write still blocks forcing. Pending writes retain
 recovery state after restart. Verify measured Battery Power and Grid Power;
 an accepted settings response does not prove physical battery export.
 
+### Pending restore after reload in Monitoring Mode
+
+From v2.12.1598, an unfinished Powerwall restore can survive a restart without an active force
+action and finish its tariff cleanup in Monitoring Mode,
+including before a change from Local V1R to Tariff. Ordinary tariff syncs and new
+optimizer controls remain blocked in Monitoring Mode.
+
+Update through HACS and restart Home Assistant. A control-method change still
+waits if restoration cannot be confirmed; leave the saved recovery state intact.
+
 ### Max restore remains pending or changing the control method fails
 
 An expired request can show `0 minutes` while PowerSync still holds its recovery
