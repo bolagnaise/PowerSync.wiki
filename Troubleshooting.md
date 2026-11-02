@@ -51,10 +51,13 @@ an accepted settings response does not prove physical battery export.
 
 ### Pending restore after reload in Monitoring Mode
 
-From v2.12.1598, an unfinished Powerwall restore can survive a restart without an active force
-action and finish its tariff cleanup in Monitoring Mode,
-including before a change from Local V1R to Tariff. Ordinary tariff syncs and new
+From v2.12.1600, an unfinished Powerwall restore can finish its tariff cleanup
+in Monitoring Mode after a restart, including when no force action remains active
+or before a change from Local V1R to Tariff. Ordinary tariff syncs and new
 optimizer controls remain blocked in Monitoring Mode.
+
+This also fixes a remaining case in v2.12.1598–1599 where cleanup was allowed
+but its tariff write was rejected as stale, leaving restoration pending.
 
 Update through HACS and restart Home Assistant. A control-method change still
 waits if restoration cannot be confirmed; leave the saved recovery state intact.
