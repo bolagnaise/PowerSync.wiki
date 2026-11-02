@@ -163,6 +163,18 @@ provider's allowance, so this does not guarantee that all 429 responses disappea
 
 ## Tesla BLE EV Charging
 
+From v2.12.1595, an ESPHome node being online over Wi-Fi does not make its
+vehicle online over BLE. When both Status and BLE Status exist, both must be on
+before BLE readings confirm the vehicle's plug or home presence. Older bridges
+with just one status entity remain supported.
+
+If the native cable sensor is unknown and its idle charging-state report has
+expired, PowerSync shows unavailable status rather than assuming the car is
+plugged in. An expired home location is also unconfirmed when native connectivity
+is unknown. BLE disconnection alone does not establish an away location; compare
+the native location timestamp, cable state and BLE Status. Known cable-on states
+and fresh idle reports remain supported for sleeping cars.
+
 With Both provider mode, PowerSync tries the paired ESPHome BLE bridge first
 and can use the configured Tesla Fleet or Teslemetry integration when BLE fails.
 Check the bridge's **BLE Connection** switch as well as **BLE Status**. An off
