@@ -15,6 +15,10 @@ Smart Optimization combines prices, solar and household-load forecasts to plan b
 
 A plan is a proposed action. Monitoring, manual ownership, device permissions, reserves and site constraints can prevent dispatch; an accepted command still needs readback and measured power to establish the result.
 
+## Solar recharge before protected exports
+
+When planning battery exports ahead of more expensive household use, the optimizer preserves energy for that later load. Solar charging planned before the export window can add to the usable stored energy, even when the battery is low at the start of the day. Solar sold directly or arriving later does not add to that allowance, and grid charging cannot replenish spent solar credit. The plan is recalculated as forecasts and the measured battery level change.
+
 ## Automatic Solcast quota fallback
 
 To use a backup forecast, install and configure **Open-Meteo Solar Forecast** in Home Assistant for your PV arrays, then leave **Solar forecast provider** set to **Solcast** under **PowerSync → Configure → Weather & solar forecast**. There is no separate fallback switch. The ordinary Open-Meteo weather integration does not provide the solar forecast PowerSync needs.
