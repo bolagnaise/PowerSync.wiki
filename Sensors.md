@@ -101,6 +101,13 @@ All daily energy sensors are compatible with the Home Assistant Energy Dashboard
 
 ## Cost Sensors
 
+For configured GloBird Super Export, Daily Export Earnings exposes an
+`export_bonus` attribute containing the local day, configured window and total
+rate, observed remaining allowance, and observation time. The allowance includes
+all measured grid export, including solar. Missing coverage leaves the remaining
+allowance unknown. The dashboard uses this alongside the sensor's coverage and
+source currency to show the current eligible export value.
+
 PowerSync calculates daily and month-to-date costs from the live price feed and measured energy.
 
 | Sensor | Entity ID | Unit | Description |

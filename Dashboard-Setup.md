@@ -1,5 +1,17 @@
 # Dashboard Setup
 
+## Current GloBird export value
+
+The **Right now** card includes the configured Super Export rate while the local
+bonus window is active and measured premium allowance remains. For a plan set to
+15c/kWh for the first 15 kWh, it shows 15c/kWh, then returns to the base feed-in
+rate when that shared solar-and-battery export allowance is exhausted. A higher
+base rate is retained.
+
+If allowance history is incomplete or stale, the card labels the base rate and
+shows **bonus unknown**. This is an estimated current value; it does not confirm
+the retailer's bill or a battery command.
+
 [Configuration index](Configuration) · [Battery connections](Battery-System-Setup)
 
 PowerSync includes an **auto-generated Lovelace dashboard** that adapts to your configuration. The dashboard checks which entities exist and only builds cards for features you have set up.
