@@ -419,3 +419,12 @@ Paired Tesla gateways can expose a manual whole-hour calibration-delay action wh
 In **Settings → Devices & services → PowerSync → Configure → Smart Optimization → AI Plan Explanation**, enable **Automatically refresh explanations** and set **Minimum automatic explanation interval (minutes)**. The interval accepts **5–1440 minutes** and defaults to **5** for existing and new installations; choose **30** to reduce requests when prices change every five minutes.
 
 Automatic requests explain the newest materially changed committed plan after the interval, with a short debounce. Optimizer refreshes and battery controls continue independently. Manual **Refresh Explanation** remains immediate, and an older explanation stays marked stale when the plan changes. Changing AI settings cancels queued automatic work; restarting Home Assistant resets the timer.
+
+
+## Home Assistant events and EV stop warnings
+
+PowerSync publishes `power_sync_optimizer_action` for current battery action evaluation, Monitoring Mode and recorded runtime targets. `power_sync_ev_command` exposes recorded EV command and ownership results. A successful request is not proof of physical charging or stopping; only newer stopped telemetry is marked `physical_confirmation: true` with `command: stop_observed`.
+
+Use `power_sync_ev_stop_failed` to trigger a phone notification when a recorded stop fails. PowerSync also creates a persistent **PowerSync: EV stop needs attention** warning in HA, with one unresolved warning per instance/loadpoint. Newer stopped telemetry clears it; a successful retry alone does not. Tesla observation and standalone Zaptec polling can also warn when fresh telemetry still reports charging at least 90 seconds after a stop. Missing or stale telemetry cannot establish the result, and other chargers need an independent power-sensor check for accepted requests that do not take effect.
+
+See the [event payloads and phone-notification example](https://github.com/bolagnaise/PowerSync/blob/main/docs/ha-action-events.md). These events do not bypass command permissions or send extra charger commands. Keep a separate HA automation monitoring actual charger power and home battery level when independent protection is needed.
