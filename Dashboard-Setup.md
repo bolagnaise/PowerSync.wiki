@@ -64,6 +64,8 @@ Only the options you change are saved. Cancel or Escape discards your draft. Fai
 
 Update through HACS, restart Home Assistant and refresh the dashboard to load these controls.
 
+The **Planned battery power** graph leaves out time labels that would overlap, including midnight close to the start of the plan. Labels adapt to the card width; hover, tap, or use the arrow keys to see the exact time for any bar.
+
 ## HACS Frontend Cards
 
 PowerSync bundles the dashboard strategy, price charts, and animated energy-flow card. Install these via HACS > Frontend only where noted:
