@@ -175,6 +175,14 @@ is unknown. BLE disconnection alone does not establish an away location; compare
 the native location timestamp, cable state and BLE Status. Known cable-on states
 and fresh idle reports remain supported for sleeping cars.
 
+From v2.12.1598, a newer disconnect from the explicitly paired BLE bridge also
+invalidates older, expired Fleet cable-on, home and Charging reports. PowerSync
+shows the vehicle as unconfirmed and keeps possible charging power unavailable
+in EV/Home readings. Fresh repeated native reports remain valid; an expired
+Wall Connector report cannot restore connection. New telemetry identifying the
+exact vehicle can confirm it again. This does not declare the vehicle away or
+prove that charging has stopped.
+
 With Both provider mode, PowerSync tries the paired ESPHome BLE bridge first
 and can use the configured Tesla Fleet or Teslemetry integration when BLE fails.
 Check the bridge's **BLE Connection** switch as well as **BLE Status**. An off
