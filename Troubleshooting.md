@@ -73,6 +73,14 @@ Update through HACS, restart Home Assistant, and retry the control-method change
 Restoration must still succeed and be confirmed before switching; leave the
 saved recovery state intact if another error remains.
 
+From v2.12.1612, recovery also converts the configured Custom TOU tariff into
+the same Tesla upload format used by normal tariff syncing, including the buy
+and sell schedule. This covers unfinished restoration loaded after a restart,
+where the configured tariff can take precedence over the cached Tesla tariff.
+The shared recovery block can affect other controls in the Powerwall settings
+box too. Update through HACS, restart Home Assistant, and retry the setting;
+successful restoration and confirmation are still required.
+
 An expired request can show `0 minutes` while PowerSync still holds its recovery
 state. `Native Max restore was not confirmed` means a saved restore step is
 unresolved; new commands and control-method changes wait for that cleanup.
