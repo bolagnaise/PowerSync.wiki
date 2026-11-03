@@ -64,6 +64,15 @@ waits if restoration cannot be confirmed; leave the saved recovery state intact.
 
 ### Max restore remains pending or changing the control method fails
 
+From v2.12.1611, restoring a saved Tesla tariff expands abbreviated time fields
+using the same schedule defaults PowerSync already uses to read that tariff.
+This addresses a restore-payload problem that can produce HTTP 400
+`Unable to read tou settings payload` and block switching between Local V1R and
+Automatic battery control. Saved prices and explicit time values are preserved.
+Update through HACS, restart Home Assistant, and retry the control-method change.
+Restoration must still succeed and be confirmed before switching; leave the
+saved recovery state intact if another error remains.
+
 An expired request can show `0 minutes` while PowerSync still holds its recovery
 state. `Native Max restore was not confirmed` means a saved restore step is
 unresolved; new commands and control-method changes wait for that cleanup.
