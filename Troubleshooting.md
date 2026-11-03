@@ -325,6 +325,15 @@ An unresolved transport recovery, active owner or ambiguous source still
 keeps the reservation in place. Ordinary status updates do not start paid
 vehicle polling.
 
+From v2.12.1613, passive EV reservation recovery checks cached vehicle and
+local meter evidence frequently enough to catch fresh reports arriving between
+the normal control updates. This can release an inactive reservation with EV
+rate controls off, allowing cloud Tariff charging to proceed. It does not wake
+the vehicle, request paid refreshes or increase the charging command rate.
+Two fresh, matching stopped/zero-current/zero-power observations are still
+required; sleeping or stale sources, active owners and unresolved commands
+continue to hold the reservation. Update through HACS and restart Home Assistant.
+
 A stopped Tesla can report a small standby voltage before charging starts.
 From v2.12.1589, a fresh report showing stopped, zero current and zero power can
 use the configured charging voltage and phases to reserve prospective demand.
