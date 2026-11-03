@@ -286,6 +286,13 @@ slot:
 
 The battery and EV plans update together every 5 minutes.
 
+Changes to an active **Preserve home battery** request also trigger battery
+control immediately, without waiting for the next five-minute plan update.
+This applies to Price-Level, Scheduled charging and Smart Schedule. Repeated
+evaluations and handoffs between modes keep an existing hold in place without
+reissuing it. Monitoring mode and manual battery controls still take precedence;
+failed battery commands remain eligible for the normal execution retries.
+
 Forecast-only EV load uses the same load forecast overlay step, but it does not require EV integration to be enabled and does not create charger commands.
 
 ## Field reference

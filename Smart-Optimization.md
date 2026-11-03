@@ -15,6 +15,10 @@ Smart Optimization combines prices, solar and household-load forecasts to plan b
 
 A plan is a proposed action. Monitoring, manual ownership, device permissions, reserves and site constraints can prevent dispatch; an accepted command still needs readback and measured power to establish the result.
 
+Changes to EV **Preserve home battery** requests trigger execution of the current
+battery action without waiting for the next five-minute plan update. The usual
+monitoring, manual-control and command-safety checks still apply.
+
 ## Solar recharge before protected exports
 
 When planning battery exports ahead of more expensive household use, the optimizer preserves energy for that later load. Solar charging planned before the export window can add to the usable stored energy, even when the battery is low at the start of the day. Solar sold directly or arriving later does not add to that allowance, and grid charging cannot replenish spent solar credit. The plan is recalculated as forecasts and the measured battery level change.
