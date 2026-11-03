@@ -343,6 +343,21 @@ Tesla sites may also expose binary sensors for site capabilities and local-contr
 | Powerwall Gateway IP Missing | Whether local control needs a gateway IP |
 | Powerwall Off-Grid | Whether local data reports the site is islanded |
 
+### Storm Watch notifications
+
+When Tesla reports Storm Watch active through current Fleet/Teslemetry status,
+PowerSync creates a Home Assistant notification and sends a push to registered
+PowerSync mobile devices. The message explains that storm protection may charge
+the battery from the grid or pause normal discharge. Enabling the Storm Watch
+setting alone does not trigger it.
+
+Repeated readings and integration reloads do not repeat the alert. An already
+active first reading after Home Assistant starts does alert. Missing or invalid
+status does not clear it; an explicit inactive reading dismisses the Home
+Assistant notification and rearms the next activation. PowerSync does not change
+Storm Watch or battery settings. Check Battery Power and Grid Power for physical
+behaviour. Update through HACS and restart Home Assistant to apply this feature.
+
 The local gateway also reports normal status records. `SystemConnectedToGrid`,
 `FWUpdateSucceeded`, `GridCodesWrite`, `PodCommissionTime`, `BatteryCalibration`
 and `EVSENotChargingWhenAllowed` do not by themselves raise **Powerwall Alert
