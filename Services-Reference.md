@@ -92,6 +92,8 @@ If a signed local settings reply is lost, **Settings → System → Repairs → 
 
 Local settings writes remain suspended for that site. From v2.12.1604, timed Local V1R charging also respects this restriction when it would enable or restore grid-charging permission. Unfinished permission restoration stays pending. Short timed power commands that require no settings change remain subject to their normal fresh-telemetry, ownership, SOC, power-limit and permission checks; charging requires grid charging already permitted. These commands do not clear the Repair or reopen local settings. Native Max has separate recovery admission checks.
 
+An open in-memory incident can remain after clearing its saved record succeeds but verification fails. From v2.12.1608, supervised recovery can save that same incident again before granting cloud access, provided no different saved incident exists. It still requires the exact current IDs and acknowledgment, preserves the original restore evidence, and leaves local settings suspended. A recovery error does not establish that the earlier device command failed or finished.
+
 ## SolarEdge Control Recovery
 
 | Service | Description | Parameters |
