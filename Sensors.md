@@ -40,6 +40,12 @@ timezone, including daylight saving and date rollover. Raw `buy_prices` and
 the dashboard's Peak, Off-peak and Shoulder labels compare forecast prices;
 they are not the network operator's named time-of-use periods.
 
+For a seasonal static tariff, the displayed chart, period windows and buy/sell
+rate attributes select the season for the current local date automatically,
+including the 1 November change. No tariff sync or integration reload is needed
+at the season boundary. Tariff season dates and daylight-saving changes are
+separate: the configured tariff hours remain local wall-clock hours.
+
 PowerSync creates price sensors based on your electricity provider.
 
 | Sensor | Entity ID | Unit | Description |
