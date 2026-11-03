@@ -81,6 +81,12 @@ The shared recovery block can affect other controls in the Powerwall settings
 box too. Update through HACS, restart Home Assistant, and retry the setting;
 successful restoration and confirmation are still required.
 
+From v2.12.1614, saved Custom TOU time periods are also converted into Tesla's
+current upload format, including flat all-day tariffs. Buy and sell prices and
+explicit schedule boundaries are preserved. Update through HACS and restart
+Home Assistant before retrying the setting; failed restoration still retains
+the recovery state and blocks conflicting changes.
+
 An expired request can show `0 minutes` while PowerSync still holds its recovery
 state. `Native Max restore was not confirmed` means a saved restore step is
 unresolved; new commands and control-method changes wait for that cleanup.
