@@ -89,6 +89,17 @@ sample invalid, skips solar nowcasting and forecast learning for that sample,
 and skips its daily energy accumulation. Clearing the optional field restores
 the normal inverter-only telemetry.
 
+### Solar curtailment method
+
+Direct GoodWe control can curtail uneconomic export in two ways. Choose under **GoodWe connection** → **Solar curtailment method** (existing installations). Saving reloads the integration.
+
+- **Export limit 0 W (default)** enables the export limiter and sets a 0 W limit, then restores the saved limiter values.
+- **EMS load following (BuyPower 0 W)** puts the inverter in GoodWe's documented EMS BuyPower mode with a 0 W grid set point. The inverter balances against its own meter: solar keeps supplying the house and charging the battery, surplus solar is reduced, and the battery covers any shortfall. Release restores the saved EMS mode and set point. It does not change the export limiter, Off-grid mode, fallback or meter settings.
+
+Use EMS load following if the export limit is accepted but the inverter keeps exporting once the battery is full (seen on the ESA/EHA-G20). It needs a working GoodWe meter on the grid connection. The inverter's EMS fallback must also be the factory default, "keep last mode". PowerSync checks this and will not start load following otherwise, and it never changes the fallback. Force charge and force discharge take over from the hold while they run. If SEMS or another controller has already replaced the hold, PowerSync releases without overwriting it. An interrupted release is retried after a restart.
+
+The curtailment card shows **Active** only after fresh telemetry shows export below 250 W.
+
 ### Modbus TCP Gateway Setup
 
 If your GoodWe inverter is connected via a Modbus TCP gateway (rather than a direct WiFi/LAN dongle), force charge and force discharge require an extra configuration step. GoodWe's operation mode registers only accept writes over the proprietary UDP protocol on port 8899 — TCP writes are silently ignored.
@@ -151,4 +162,5 @@ The tables use the current form labels and help text. They list the conditional 
 | Port | Default: 8899 for UDP, 502 for TCP. | 1–65535; step 1 |
 | EMS control method | Choose how PowerSync sends GoodWe EMS commands. Direct IP requires UDP 8899 control. For TCP / LAN Kit-20 setups, PowerSync auto-uses detected GoodWe Experimental EMS entities because direct operation-mode writes do not reliably control the inverter. TCP / LAN Kit-20 telemetry can also use detected GoodWe HA sensors to avoid a second direct TCP/502 polling client. | Saved/detected value or the form’s shown fallback |
 | GoodWe entity mode prefix | Required only when EMS control method is Home Assistant entity control. PowerSync will auto-detect a matching EMS entity pair when possible. You can also enter only the prefix for the GoodWe Experimental EMS controls. Example: goodwe uses select.goodwe_ems_mode and number.goodwe_ems_power_limit. | Saved/detected value or the form’s shown fallback |
+| Solar curtailment method | How direct GoodWe control stops uneconomic export. Export limit writes a 0 W grid export limit. EMS load following holds grid exchange at 0 W with GoodWe's EMS BuyPower mode, so solar keeps supplying the house and battery while surplus PV is reduced. Use it when the export limit is accepted but the inverter keeps exporting at full battery (seen on ESA/EHA-G20). Needs a working GoodWe meter and EMS fallback 47505 = 10. | Export limit 0 W (default) |
 | Whole-site solar power sensor (all PV) | Optional. A sensor reporting TOTAL solar production for the whole property: the GoodWe inverter's own PV plus any AC-coupled array such as Enphase microinverters. Leave empty if the GoodWe PV strings are all your solar. If this sensor becomes unavailable, PowerSync ignores solar samples instead of using a partial reading. | Saved/detected value or the form’s shown fallback |
