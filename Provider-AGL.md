@@ -12,6 +12,9 @@ Daily/monthly supply fields belong to this provider model. For a Cost Neutral ta
 
 Updating and restarting automatically repairs an unchanged older automatic preset and preserves its prices and evening export reward. Manual selection and edited tariffs retain their saved definitions.
 
+For a fresh setup, including reinstalling the integration, the tariff chosen
+during setup replaces any tariff retained from an earlier installation.
+
 ## Verify
 
 Check weekday/weekend and summer/winter import prices plus the evening export boundary against the account's fact sheet. Save provider settings and inspect the tariff schedule/current prices. Provider pricing is separate from [AEMO spike detection](Provider-AEMO-VPP) and battery connection permissions.
