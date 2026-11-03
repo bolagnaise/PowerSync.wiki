@@ -46,6 +46,13 @@ including the 1 November change. No tariff sync or integration reload is needed
 at the season boundary. Tariff season dates and daylight-saving changes are
 separate: the configured tariff hours remain local wall-clock hours.
 
+The automatic AGL/Ausgrid import preset uses peak 15:00–21:00 every day in
+November–March and June–August. April–May and September–October are all off-peak.
+Updating and restarting repairs an unchanged older automatic preset while
+preserving its prices. Manual and edited tariffs keep their saved definitions;
+check those against the account's offer. The evening Battery Rewards export
+window remains separate at 17:00–21:00.
+
 PowerSync creates price sensors based on your electricity provider.
 
 | Sensor | Entity ID | Unit | Description |

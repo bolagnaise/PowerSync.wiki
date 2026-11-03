@@ -4,11 +4,13 @@ Open **Configure > Electricity pricing & provider** and select **AGL Battery Rew
 
 ## Import tariff setup
 
-**Import tariff setup** selects manual entry or the opt-in Ausgrid seasonal schedule. With the seasonal choice, enter the summer/winter weekday peak and off-peak import rates from the offer. With manual entry, continue into the shared [tariff editor](Tariffs-and-Time-Periods).
+**Import tariff setup** selects manual entry or the opt-in Ausgrid seasonal schedule. With the seasonal choice, enter the summer/winter peak and off-peak import rates from the offer. Peak import is 15:00–21:00 every day in November–March and June–August. April–May and September–October are all off-peak, using the April–October off-peak rate. With manual entry, continue into the shared [tariff editor](Tariffs-and-Time-Periods).
 
 Configure **17:00–21:00 feed-in tariff** and **Off-peak feed-in tariff** from the written plan. The evening export window applies daily. AGL's manual tariff editor collects import periods; its export rates are applied separately. Rate selectors retain hundredths of a cent where shown, so do not round a written rate to a whole cent.
 
 Daily/monthly supply fields belong to this provider model. For a Cost Neutral target, review **Smart Optimization > Core goals > Daily supply charge** separately. AGL VPP events are a different feature; choosing AGL pricing does not enroll PowerSync as a VPP controller.
+
+Updating and restarting automatically repairs an unchanged older automatic preset and preserves its prices and evening export reward. Manual selection and edited tariffs retain their saved definitions.
 
 ## Verify
 
@@ -22,11 +24,11 @@ The tables use the current form labels and help text. They list the conditional 
 
 | Field | Meaning / input | Fallback / limits |
 | --- | --- | --- |
-| Import tariff setup | Automatic Ausgrid seasonal TOU is opt-in. Manual entry leaves your existing custom tariff workflow unchanged. | Fallback manual |
+| Import tariff setup | Automatic Ausgrid seasonal TOU uses 15:00-21:00 peak every day in November-March and June-August; April-May and September-October are all off-peak. Choose manual entry for a different offer. | Fallback manual |
 | Summer off-peak import rate | Enter the cents/kWh rate from your configured AGL/Ausgrid offer (November through March). | Fallback 20.0; 0–200; step 0.01 |
-| Summer weekday peak import rate | Enter the weekday 14:00-20:00 cents/kWh rate from your configured offer (November through March). | Fallback 35.0; 0–200; step 0.01 |
-| Winter off-peak import rate | Enter the cents/kWh rate from your configured AGL/Ausgrid offer (April through October). | Fallback 20.0; 0–200; step 0.01 |
-| Winter weekday peak import rate | Enter the weekday 17:00-21:00 cents/kWh rate from your configured offer (April through October). | Fallback 35.0; 0–200; step 0.01 |
+| Summer peak import rate | Enter your daily 15:00-21:00 peak rate in cents/kWh (November through March). | Fallback 35.0; 0–200; step 0.01 |
+| April-October off-peak import rate | Enter your off-peak rate in cents/kWh for April through October, including the all-off-peak April-May and September-October months. | Fallback 20.0; 0–200; step 0.01 |
+| Winter peak import rate | Enter your daily 15:00-21:00 peak rate in cents/kWh (June through August only). | Fallback 35.0; 0–200; step 0.01 |
 | 17:00-21:00 feed-in tariff | Total export rate, not a bonus added to the off-peak rate. AGL currently advertises 28c/kWh; confirm your offer. | Fallback 28.0; 0–200; step 0.01 |
 | Off-peak feed-in tariff | Export rate outside 17:00-21:00. AGL currently advertises 3c/kWh; confirm your offer. | Fallback 3.0; 0–200; step 0.01 |
 | Daily supply charge ($) | Fixed daily supply charge from your current AGL offer. This is also used by demand-charge cost tracking. | Fallback 0.0; 0.0–500.0; step 0.01 |
@@ -36,11 +38,11 @@ The tables use the current form labels and help text. They list the conditional 
 
 | Field | Meaning / input | Fallback / limits |
 | --- | --- | --- |
-| Import tariff setup | Automatic Ausgrid seasonal TOU is opt-in. Manual entry leaves your existing custom tariff workflow unchanged. | Saved/detected value or the form’s shown fallback |
+| Import tariff setup | Automatic Ausgrid seasonal TOU uses 15:00-21:00 peak every day in November-March and June-August; April-May and September-October are all off-peak. Choose manual entry for a different offer. | Saved/detected value or the form’s shown fallback |
 | Summer off-peak import rate | Enter the cents/kWh rate from your configured AGL/Ausgrid offer (November through March). | 0–200; step 0.01 |
-| Summer weekday peak import rate | Enter the weekday 14:00-20:00 cents/kWh rate from your configured offer (November through March). | 0–200; step 0.01 |
-| Winter off-peak import rate | Enter the cents/kWh rate from your configured AGL/Ausgrid offer (April through October). | 0–200; step 0.01 |
-| Winter weekday peak import rate | Enter the weekday 17:00-21:00 cents/kWh rate from your configured offer (April through October). | 0–200; step 0.01 |
+| Summer peak import rate | Enter your daily 15:00-21:00 peak rate in cents/kWh (November through March). | 0–200; step 0.01 |
+| April-October off-peak import rate | Enter your off-peak rate in cents/kWh for April through October, including the all-off-peak April-May and September-October months. | 0–200; step 0.01 |
+| Winter peak import rate | Enter your daily 15:00-21:00 peak rate in cents/kWh (June through August only). | 0–200; step 0.01 |
 | 17:00-21:00 feed-in tariff | Total export rate, not a bonus added to the off-peak rate. AGL currently advertises 28c/kWh; confirm your offer. | 0–200; step 0.01 |
 | Off-peak feed-in tariff | Export rate outside 17:00-21:00. AGL currently advertises 3c/kWh; confirm your offer. | 0–200; step 0.01 |
 | Daily supply charge ($) | Fixed daily supply charge from your current AGL offer. This is also used by demand-charge cost tracking. | 0.0–500.0; step 0.01 |
