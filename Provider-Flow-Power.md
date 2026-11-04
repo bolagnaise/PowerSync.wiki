@@ -46,11 +46,19 @@ PowerSync tracks the 30-day time-weighted average wholesale price automatically.
 
 ### Export Pricing (Happy Hour)
 
-Flow Power accounts can use either a **5:30pm-7:30pm** or **5:30pm-9:30pm** Happy Hour window. In PowerSync setup or Flow Power options, set **Happy Hour plan end time** to the end time shown on your account's current plan or energy price fact sheet. Existing PowerSync installations remain on the 7:30pm end time until you change this setting. Outside the selected window, export is valued at 0 c/kWh.
+For **Legacy / unclassified** accounts, choose either a **5:30pm-7:30pm** or **5:30pm-9:30pm** Happy Hour window. In PowerSync setup or Flow Power options, set **Happy Hour plan end time** to the end time shown on your account's current plan or energy price fact sheet. Existing legacy selections retain their saved end time. Outside the selected window, export is valued at 0 c/kWh.
 
-The Happy Hour export rate is configured separately. Set **Happy Hour export rate** to the total fixed export value in c/kWh stated by your plan. The selected window and fixed rate are used by price sensors, tariff schedules, cost tracking, and Smart Optimization without replacing Flow Power PEA import pricing. If the value is 0, Happy Hour export is effectively disabled for optimizer planning.
+For legacy selections, the Happy Hour export rate is configured separately. Set **Happy Hour export rate** to the total fixed export value in c/kWh stated by your plan. The selected window and fixed rate are used by price sensors, tariff schedules, cost tracking, and Smart Optimization without replacing Flow Power PEA import pricing. If the value is 0, Happy Hour export is effectively disabled for optimizer planning.
 
-Some current Flow Power offers publish daily export tiers or allowances. PowerSync currently applies one configured export rate across the selected Happy Hour window, so check your account-specific fact sheet rather than inferring the window or rate from your NEM region alone.
+Select the matching named plan for daily export tiers, or configure an account-specific contract when your written terms differ. Do not infer the window or rate from your NEM region alone.
+
+#### Happy Hour Plus
+
+Choose **Happy Hour Plus (40c)** in the Flow Power plan selector when your contract pays **40c/kWh for the first 15 kWh exported between 5:30pm and 9:30pm each day**, then **10c/kWh for additional exports in that window**. This preset values exports outside the window at 0c/kWh. Existing Battery Happy Hour and legacy selections retain their rates.
+
+PowerSync counts measured grid exports, including solar and battery energy, against the daily premium allowance. The current export price drops to 10c/kWh once the allowance is used. The optimizer uses a separate allowance for each local tariff day and retains measured usage across restarts. When today's quota coverage is unknown, it uses the 10c base rate until coverage is established. Static battery tariffs contain the 10c base rate; the limited premium is handled separately by the optimizer.
+
+Selecting the preset does not change your retailer contract. Use the account-specific export editor below if your terms differ.
 
 ### Network Tariff Configuration
 
