@@ -519,6 +519,15 @@ PowerSync does not use GoodWe Off-grid mode as an automatic curtailment fallback
 | Wrong product | Ensure product code matches your actual tariff |
 | Limited price data | Octopus publishes next-day prices after 4pm UK time |
 | Saving Sessions not appearing | Check whether Direct API mode has an Octopus API key/account number, or whether the BottlecapDave entity source is selected and the source entity is updating |
+| BottlecapDave updates report `octopus_bridge.py` / `hass.async_create_task` thread errors | Update to v2.12.1630 or later through HACS and restart Home Assistant. Rate, entity, startup and boundary updates now refresh on the Home Assistant event loop |
+
+Tariff auto-sync uploads prices to Tesla. Smart Optimization can separately request
+charging through your selected Powerwall control method, including local gateway
+dispatch when configured and permitted. A cheap rate alone does not guarantee
+charging. If charging cycles unexpectedly, retain debug logs covering about ten
+minutes around one switch, exact slot times/timezone, and matching import price,
+SOC, Battery Power, Grid Power and Battery Mode attributes. The price-update fix
+does not establish the cause of physical cycling.
 
 ## EPEX Day-Ahead
 
