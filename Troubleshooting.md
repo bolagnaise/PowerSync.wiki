@@ -20,7 +20,8 @@ This only releases the completed record and reservation: it sends no battery
 commands and does not transfer the old settings to the new pairing.
 
 Uncertain writes, remaining forced settings, missing site ownership or failed
-readback keep recovery pending. Discharge retains its existing pairing checks.
+readback keep recovery pending. Failed readback checks wait at least 30 seconds
+before retrying. Discharge retains its existing pairing checks.
 If the warning remains, keep the saved record and contact support; deleting it
 or pairing again does not confirm restoration.
 
