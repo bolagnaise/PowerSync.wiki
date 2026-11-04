@@ -4,6 +4,17 @@
 
 ## General
 
+### Native Max recovery and Gateway pairing
+
+Finish **Restore Normal** before re-pairing, unpairing or changing the Gateway
+address. PowerSync blocks those changes while Native Max cleanup is pending,
+including a cleanup record retained after restart. Pairing also checks again
+before saving a new key if recovery began during the handshake.
+
+If the log already says `Native Max cleanup belongs to another paired identity`,
+keep the saved recovery record and contact support. Updating does not transfer
+that record to a new pairing, and deleting it does not confirm restoration.
+
 | Issue | Solution |
 |-------|----------|
 | No sensors appearing | Check that the integration is enabled in Settings > Devices & Services |
