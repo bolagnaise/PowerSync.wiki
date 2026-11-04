@@ -87,6 +87,8 @@ Tariff control uses Tesla’s own operating mode and prices; it does not hold an
 
 ## Stored-energy acquisition cost
 
+For a Tesla Powerwall paired to a local gateway, the optimizer uses one fresh local SOC and site-power sample, matching the local readings shown by the energy sensors. This prevents delayed cloud SOC steps from discarding measured solar/grid attribution during charging and discharging. If the local sample is stale, unavailable or incomplete, the optimizer falls back to cloud telemetry and conservative reconciliation. Previously accumulated unknown energy is not reassigned, and genuine telemetry gaps or unexplained SOC changes can still add unknown energy.
+
 PowerSync values measured solar charging at zero acquisition cost, grid charging at its measured cost, and unknown stored energy conservatively from import prices. Discharge reduces the source categories and retained grid cost proportionally.
 
 Timestamped battery measurements are settled once, so repeated plan updates using the same measurement do not replace known solar energy with unknown energy. Updating does not reclassify previously stored unknown energy; missing measurements and long telemetry gaps still retain the conservative valuation.
