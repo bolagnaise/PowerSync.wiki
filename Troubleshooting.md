@@ -220,6 +220,19 @@ provider's allowance, so this does not guarantee that all 429 responses disappea
 
 ## Tesla BLE EV Charging
 
+If BLE is connected but the EV card reports stale telemetry, compare the car's
+charging-state, battery-level and power report timestamps. Fresh repeated BLE
+state or battery reports can update telemetry status while power stays
+unavailable. Power expires independently after 90 seconds; fresh SOC, a
+connection or a command acknowledgement cannot renew it.
+
+The legacy bridge's **Last update** text has no timezone and may describe other
+vehicle data. PowerSync does not use it to refresh charging readings. If it
+stops advancing, inspect vehicle-data polling as well as the BLE connection.
+Matching raw receipt entities, where supported by the bridge firmware, preserve
+the original sample age across HA reconnects. Without them, PowerSync retains
+the legacy HA timestamp fallback and cannot identify every cached replay.
+
 From v2.12.1595, an ESPHome node being online over Wi-Fi does not make its
 vehicle online over BLE. When both Status and BLE Status exist, both must be on
 before BLE readings confirm the vehicle's plug or home presence. Older bridges

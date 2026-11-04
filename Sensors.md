@@ -194,6 +194,8 @@ Created automatically when EV charging is configured. These sensors feed into th
 
 Vehicle status, measured charging power, and battery percentage can arrive at different times. The EV status uses the newest vehicle-state report for its last-update time. A newer state report does not refresh an older power measurement: expired power remains unavailable, including a cached idle zero.
 
+Fresh BLE charging-state and battery-level reports also update the EV telemetry status when their values have not changed. When available, matching raw receipt timestamps take precedence over HA report times. A connected bridge alone does not refresh telemetry. Without raw receipt entities, legacy bridges still rely on HA timestamps, so a reconnect replay cannot be distinguished from a new native sample.
+
 When Tesla Fleet and an explicitly paired BLE bridge both report the same car, PowerSync selects its battery percentage using the battery reading's own timestamp. It does not prefer a battery percentage merely because that source supplies power data. A displayed last-known percentage can still be old; fresh reports are needed to establish the current value. Offline, sleeping, and quarantined vehicle safeguards continue to apply.
 
 ---
