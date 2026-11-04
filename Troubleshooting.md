@@ -12,8 +12,17 @@ including a cleanup record retained after restart. Pairing also checks again
 before saving a new key if recovery began during the handshake.
 
 If the log already says `Native Max cleanup belongs to another paired identity`,
-keep the saved recovery record and contact support. Updating does not transfer
-that record to a new pairing, and deleting it does not confirm restoration.
+update through HACS and restart Home Assistant. An expired Native Max **charge**
+record can now recover automatically when the separate saved site reservation
+proves the original owner and fresh settings, tariff and physical readings
+confirm that cleanup has finished. Mode and reserve must already be released.
+This only releases the completed record and reservation: it sends no battery
+commands and does not transfer the old settings to the new pairing.
+
+Uncertain writes, remaining forced settings, missing site ownership or failed
+readback keep recovery pending. Discharge retains its existing pairing checks.
+If the warning remains, keep the saved record and contact support; deleting it
+or pairing again does not confirm restoration.
 
 | Issue | Solution |
 |-------|----------|
