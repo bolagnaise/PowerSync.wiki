@@ -394,6 +394,18 @@ retry, not just the wake command. Capture about five minutes either side of the
 attempt, including charging state, measured current, target amps and the decision
 reason. A wake acknowledgement does not establish that charging started.
 
+## Tesla Fleet and Teslemetry EV charging
+
+An uncertain native charging command can keep new Start and current-setting
+requests on hold even when direct provider controls work. A later accepted Stop
+does not clear that uncertainty or prove the vehicle physically stopped.
+
+Stop remains available to the same exact native vehicle after its PowerSync
+session expires, changes or reloads. If an older version refuses Stop after a
+session change, update through HACS and restart Home Assistant. Leave recovery
+storage unchanged. For an unresolved provider error, retain the existing full HA
+exception at its timestamp; an extra charging attempt is not needed.
+
 ## FoxESS
 
 | Issue | Solution |
