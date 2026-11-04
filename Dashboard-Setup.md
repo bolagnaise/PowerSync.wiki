@@ -2,6 +2,19 @@
 
 ## Current GloBird export value
 
+The **Optimizer plan** graph keeps **Base export price** visible and adds a
+separate **Planned export value (quota applies)** line when the plan includes
+Super Export. This uses the same shared allowance as the plan's earnings,
+including partly used intervals, and returns to the base rate after that
+allowance is used. Past price history remains the recorded base tariff.
+
+Both the plan and **Tariff today** show the configured **Super Export offer**:
+total rate, window in site time, and the first eligible kWh per day shared by
+solar and battery export. This describes a conditional offer, not a guarantee
+that unused allowance remains. The tariff table retains the base rates.
+
+Update through HACS, restart Home Assistant and refresh the dashboard.
+
 The **Right now** card includes the configured Super Export rate while the local
 bonus window is active and measured premium allowance remains. For a plan set to
 15c/kWh for the first 15 kWh, it shows 15c/kWh, then returns to the base feed-in
