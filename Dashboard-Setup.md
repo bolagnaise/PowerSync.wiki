@@ -172,6 +172,12 @@ Prices use their own scale alongside power in kW and battery level in percent. T
 
 The Force Charge and Force Discharge duration selectors are created automatically by the integration. No manual helper setup is required.
 
+## Power Limit
+
+Where manual power control is available, **Battery controls → Power limit** uses a slider with a live kW readout. Drag to the desired value; the selection is saved when you release the slider. You can also use the keyboard arrow keys.
+
+**0 = Max** uses the fastest rate allowed by the system. The slider follows the power entity's range and increments and is disabled when that entity is unavailable. Choose **Charge** or **Discharge** and confirm to start the manual action at the selected power.
+
 ## Battery Health
 
 The Battery Health sensor (`sensor.power_sync_battery_health`) shows your battery's state of health as a percentage. How it gets populated depends on your battery system:
