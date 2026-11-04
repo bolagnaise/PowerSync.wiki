@@ -192,6 +192,10 @@ Created automatically when EV charging is configured. These sensors feed into th
 | EV Power | `sensor.power_sync_ev_power` | kW | Current EV charging power |
 | EV Battery Level | `sensor.power_sync_ev_battery_level` | % | EV battery state of charge |
 
+Vehicle status, measured charging power, and battery percentage can arrive at different times. The EV status uses the newest vehicle-state report for its last-update time. A newer state report does not refresh an older power measurement: expired power remains unavailable, including a cached idle zero.
+
+When Tesla Fleet and an explicitly paired BLE bridge both report the same car, PowerSync selects its battery percentage using the battery reading's own timestamp. It does not prefer a battery percentage merely because that source supplies power data. A displayed last-known percentage can still be old; fresh reports are needed to establish the current value. Offline, sleeping, and quarantined vehicle safeguards continue to apply.
+
 ---
 
 ## PV Array Sensors (v2.6.5+)
