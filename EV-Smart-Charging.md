@@ -67,6 +67,12 @@ For Generic chargers, Price-Level releases its home-battery preservation request
 
 Recent PowerSync commands and fresh restart recovery state take priority over delayed telemetry. A stop acknowledgement is not proof that charging physically stopped; check fresh charger power/status when confirming the result.
 
+When a Tesla Price-Level session is waiting for transport recovery, its status
+shows a pending start and the recovery reason rather than confirmed charging.
+The managed session retains ownership while it waits, and a high-price decision
+can still request Stop. This status does not clear an uncertain command or
+unblock Start/current adjustments; leave recovery storage unchanged.
+
 An explicit Tesla Stop sends the vehicle-specific stop request even when the charging sensor still says Stopped or Complete. A rejected request reports failure; an accepted request still needs fresh vehicle power/status to confirm the physical stop.
 
 Tesla Solar Only charging uses the configured electrical phases when live charger phase telemetry is missing. Set **Single phase** or **Three phase** under **Configure > EV load management** for your installation. Explicit session phases and usable live charger phase data take precedence. At 240 V on three phases, 8.1 kW corresponds to about 11 A per phase rather than 16 A.
