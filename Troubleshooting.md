@@ -227,6 +227,17 @@ provider's allowance, so this does not guarantee that all 429 responses disappea
 
 ### Native Max restoration stays pending
 
+From v2.12.1634, Amber sites managed by PowerSync with automatic tariff sync
+build and upload a fresh Amber schedule during Native Max cleanup. Recovery no
+longer replays stale Amber prices or waits for an old PowerSync force tariff to
+match the saved tariff. Existing recovery records use this path after updating
+through HACS and restarting Home Assistant; no reset or file deletion is needed.
+
+If fresh Amber prices or Tesla confirmation are unavailable, cleanup continues
+to retry. Pairing/site/session ownership and settings/physical-settling checks
+still apply. Monitoring Mode and Amber SmartShift keep their existing control
+ownership rules.
+
 If Native Max cannot verify the restored tariff or physical settling, it retains
 the saved recovery record and site ownership. Failed background cleanup waits at
 least 30 seconds before retrying; an explicit restore or restart recovery can
