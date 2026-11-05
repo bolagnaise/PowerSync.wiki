@@ -218,6 +218,18 @@ pending restore cleanup remains armed and waits for the known cooldown before
 retrying. Other API clients can still consume the
 provider's allowance, so this does not guarantee that all 429 responses disappear.
 
+### Native Max restoration stays pending
+
+If Native Max cannot verify the restored tariff or physical settling, it retains
+the saved recovery record and site ownership. Failed background cleanup waits at
+least 30 seconds before retrying; an explicit restore or restart recovery can
+still run immediately. A quieter log does not prove that restoration completed.
+
+Leave the saved record unchanged. If restoration remains pending after updating
+and restarting Home Assistant, capture the first five minutes of PowerSync debug
+logging, including the startup cleanup error and your installed version. Do not
+delete the record, re-pair the Gateway, or start another force test to clear it.
+
 ## Tesla BLE EV Charging
 
 If BLE is connected but the EV card reports stale telemetry, compare the car's
