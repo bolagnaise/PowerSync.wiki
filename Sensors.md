@@ -26,6 +26,8 @@ Battery Mode's `control_source` attribute identifies the recorded source of the 
 
 Live energy sensors become unavailable when their source telemetry is not ready or the flow snapshot is stale. A control-health update does not refresh the age of the underlying power readings. For SolarEdge, PowerSync checks when the HA source sensors last reported; cached values older than two minutes cannot be used for telemetry-dependent control or energy accounting. Fresh reports restore availability automatically. See [SolarEdge troubleshooting](Troubleshooting#solaredge) if the inverter app and PowerSync disagree.
 
+For Tesla sites with a paired local Powerwall gateway, fresh local energy readings can keep live-flow sensors available during cloud network failures or temporary Fleet-token refresh failures. The gateway must be reachable, its snapshot must be no older than 30 seconds, and all four power meters must be valid. Missing readings remain unavailable; this does not add offline scheduling or restore internet-dependent prices, forecasts, or controls. Revoked cloud credentials still require reauthentication.
+
 From v2.12.1459, SolarEdge grid power uses the native meter when it has a numeric reading. Separate import/export helper sensors are a fallback when that meter is missing or unavailable, so an unchanged zero helper cannot hide otherwise fresh native flows. The selected sources still need to report within two minutes.
 
 ---
