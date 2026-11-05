@@ -25,6 +25,13 @@ before retrying. Discharge retains its existing pairing checks.
 If the warning remains, keep the saved record and contact support; deleting it
 or pairing again does not confirm restoration.
 
+From v2.12.1633, force charge and discharge switches cancel their expired
+countdown listeners. Repeated pending-restoration updates no longer accumulate
+listeners or flood the log with expiry messages. The switch remains active
+until restoration is confirmed; an expired countdown alone does not confirm
+that settings or battery operation have returned to normal. Update through
+HACS and restart Home Assistant to remove listeners left by an older version.
+
 | Issue | Solution |
 |-------|----------|
 | No sensors appearing | Check that the integration is enabled in Settings > Devices & Services |
