@@ -233,6 +233,11 @@ longer replays stale Amber prices or waits for an old PowerSync force tariff to
 match the saved tariff. Existing recovery records use this path after updating
 through HACS and restarting Home Assistant; no reset or file deletion is needed.
 
+From v2.12.1635, cleanup also handles an optimiser shortening a Native Max
+charge's stop time. The same session can finish restoring even though its site
+lease retains the original later deadline. Update through HACS and restart to
+retry an already affected session; leave its saved recovery file unchanged.
+
 If fresh Amber prices or Tesla confirmation are unavailable, cleanup continues
 to retry. Pairing/site/session ownership and settings/physical-settling checks
 still apply. Monitoring Mode and Amber SmartShift keep their existing control
