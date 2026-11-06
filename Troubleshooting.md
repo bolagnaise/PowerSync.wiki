@@ -269,7 +269,14 @@ bindings, operator confirmation of every affected physical vehicle, and fresh
 producer-correlated stopped/zero-current/zero-power proof after reboot. Updating
 PowerSync alone does not release the hold. Do not delete records, re-pair or
 manually enable the radio to bypass a refusal. See the
-[setup and recovery guide](https://github.com/bolagnaise/PowerSync/blob/v2.12.1641/docs/tesla-ble-stop-recovery.md).
+[setup and recovery guide](https://github.com/bolagnaise/PowerSync/blob/v2.12.1644/docs/tesla-ble-stop-recovery.md).
+
+From v2.12.1644, a retry of the same complete inventory can also recover when
+another uncertain Stop was saved during an earlier interrupted attempt.
+PowerSync checks that the added Stop belongs to the original bridges and
+vehicles, preserves the previous scope, and requires new stopped/zero readings
+from every bridge. Keep EV writers paused as directed in the recovery guide;
+missing old records, changed bindings and non-Stop commands still require review.
 
 
 If BLE is connected but the EV card reports stale telemetry, compare the car's
