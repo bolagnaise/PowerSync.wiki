@@ -262,6 +262,16 @@ delete the record, re-pair the Gateway, or start another force test to clear it.
 
 ## Tesla BLE EV Charging
 
+**BLE-only retained Stops:** v2.12.1641 adds a supervised whole-inventory
+recovery action with a pinned companion firmware update. This is separate from
+the stock restart/native-provider route below. It requires exact original
+bindings, operator confirmation of every affected physical vehicle, and fresh
+producer-correlated stopped/zero-current/zero-power proof after reboot. Updating
+PowerSync alone does not release the hold. Do not delete records, re-pair or
+manually enable the radio to bypass a refusal. See the
+[setup and recovery guide](https://github.com/bolagnaise/PowerSync/blob/v2.12.1641/docs/tesla-ble-stop-recovery.md).
+
+
 If BLE is connected but the EV card reports stale telemetry, compare the car's
 charging-state, battery-level and power report timestamps. Fresh repeated BLE
 state or battery reports can update telemetry status while power stays

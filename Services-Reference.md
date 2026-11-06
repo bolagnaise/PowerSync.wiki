@@ -273,6 +273,28 @@ accept this trigger.
 
 See [Sungrow history relink](Sungrow-History-Relink) for identity checks and verification. These are HA services, not the normal connection-source selector or mobile charging-mode buttons.
 
+## BLE-only Stop recovery
+
+From v2.12.1641, `power_sync.recover_ble_stop_history` provides an explicit
+recovery route for held **Stop-only** history on bridges running the PowerSync
+companion firmware. It needs the complete `inventory` of `{prefix, vin}` pairs,
+`confirm_complete_history: true`, and optionally `entry_id`. Do not confirm if
+any historical vehicle is missing, a bridge moved between vehicles, or its
+history is uncertain. Legacy bridge aliases remain historical aliases.
+
+Every declared bridge restarts into a persistent read-only session and must
+provide fresh native stopped, zero-current and zero-power proof. PowerSync
+saves the entire release before unlocking bridges. Mixed positive/unknown
+commands, changed bindings/owners, another held incident and missing proof
+remain held. Retained outcomes are not rewritten as confirmed, and recovery
+does not replay a saved Start. An interrupted unlock retries the same complete
+inventory against the exact durable release.
+
+Updating HA alone is insufficient. Follow the pinned companion firmware and
+operator procedure in the [BLE-only Stop recovery guide](https://github.com/bolagnaise/PowerSync/blob/v2.12.1641/docs/tesla-ble-stop-recovery.md).
+Keep keys, VIN mappings and recovery files intact. This provides recovery;
+the original communication failure and physical recovery still require evidence.
+
 ## Tesla BLE transport recovery
 
 The recovery and finite-session improvements below are available in
