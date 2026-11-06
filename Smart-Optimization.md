@@ -8,7 +8,7 @@ Smart Optimization combines prices, solar and household-load forecasts to plan b
 | Reserve controls | Minimum discharge level, auto-apply and hardware reserve |
 | Battery & forecast inputs | Capacity/power, load sources, EV forecast, efficiency and optional planning allowance |
 | Grid & site constraints | Charging permissions, price/SOC restrictions and site limits |
-| Dispatch behaviour | Spread import/export, idle/monitoring and supported surplus balancing |
+| Dispatch behaviour | Spread import/export, idle/monitoring, Tesla force-discharge prices and supported surplus balancing |
 | AI Plan Explanation | Provider/readiness, credentials/models and opt-in refresh |
 
 [Settings reference](Optimization-Settings) · [Connection capabilities](Connection-Methods) · [Access and recovery](HA-Optimiser-Access) · [Technical reference](Optimization-Technical-Reference)

@@ -42,6 +42,17 @@ With **Allow grid charging** off, measured solar-origin energy can continue supp
 
 ## Dispatch behaviour
 
+### Tesla force-discharge prices
+
+From v2.12.1642, configure **Force-discharge buy price ($/kWh)** and **Force-discharge sell price ($/kWh)** under **Settings > Devices & Services > PowerSync > Configure > Smart Optimization > Dispatch behaviour**. These fields appear only for Tesla Powerwall sites and have moved out of Tesla API connection. Existing saved values are retained.
+
+These are temporary prices sent to Tesla to trigger force discharge for both optimiser and manual sessions. They are not retail/feed-in tariffs or price thresholds for the optimiser's charge/discharge decisions. Changes apply to the next force-discharge session. Force charge continues to use fixed $0/kWh buy and sell prices.
+
+| Control | Default | Allowed values |
+| --- | --- | --- |
+| Force-discharge buy price ($/kWh) | $0.55/kWh | $0–$99/kWh |
+| Force-discharge sell price ($/kWh) | $25.00/kWh | Above the buy price, up to $99/kWh |
+
 **Spread export across window** and **Spread import across window** are shown for non-Tesla systems. Support for controlled target power still depends on the battery route; see the detailed feature sections below. **Disable idle mode** changes planned idle/hold actions into self-consumption. It does not mean force discharge.
 
 **Monitoring mode** keeps ordinary optimizer dispatch from commanding hardware while telemetry and plans continue. A monitoring-only connection also restricts capabilities independently. Explicitly permitted curtailment and cleanup of previously owned control have separate rules; read [Curtailment](Curtailment).

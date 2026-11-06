@@ -159,8 +159,6 @@ The tables use the current form labels and help text. They list the conditional 
 | --- | --- | --- |
 | Powerwall API provider | Controls how PowerSync reads and writes your Powerwall TOU schedule. PowerSync.cc is free and handles OAuth for you. | Fallback powersync |
 | Vehicle API provider | Only needed if you want PowerSync to send commands to a Tesla vehicle (e.g. start/stop charging). Choose None if you only have a Powerwall or use BLE. | Fallback none |
-| Force-discharge buy price ($/kWh) | Temporary Tesla import price during force discharge. Defaults to $0.55/kWh; this is a control signal, not your retail tariff. | Fallback 0.55; 0–99; step 0.01 |
-| Force-discharge sell price ($/kWh) | Temporary Tesla export price during force discharge. Defaults to $25.00/kWh and must exceed the buy price; this is a control signal, not your feed-in tariff. | Fallback 25.0; 0.01–99; step 0.01 |
 
 ### Teslemetry API key — initial setup
 
@@ -187,13 +185,13 @@ The tables use the current form labels and help text. They list the conditional 
 
 ### Tesla API connection — existing installation
 
+Force-discharge prices are configured under [Smart Optimization > Dispatch behaviour](Optimization-Settings#tesla-force-discharge-prices) from v2.12.1642. Saved values are retained.
+
 | Field | Meaning / input | Fallback / limits |
 | --- | --- | --- |
 | Powerwall API provider | Controls how PowerSync reads and writes your Powerwall TOU schedule. PowerSync.cc is free and handles OAuth for you. | Saved/detected value or the form’s shown fallback |
 | Vehicle API provider | Only needed if you want PowerSync to send commands to a Tesla vehicle (e.g. start/stop charging). Choose None if you only have a Powerwall or use BLE. | Saved/detected value or the form’s shown fallback |
 | Powerwall gateway IP address | Optional. Provides direct LAN access for live local polling and fast gateway writes — pairing handles authentication via RSA signing, no password required. | Saved/detected value or the form’s shown fallback |
-| Force-discharge buy price ($/kWh) | Temporary Tesla import price during force discharge. Defaults to $0.55/kWh; this is a control signal, not your retail tariff. | 0–99; step 0.01 |
-| Force-discharge sell price ($/kWh) | Temporary Tesla export price during force discharge. Defaults to $25.00/kWh and must exceed the buy price; this is a control signal, not your feed-in tariff. | 0.01–99; step 0.01 |
 
 ### Tesla Powerwall settings — legacy token continuation
 
