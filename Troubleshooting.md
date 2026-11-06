@@ -238,6 +238,13 @@ charge's stop time. The same session can finish restoring even though its site
 lease retains the original later deadline. Update through HACS and restart to
 retry an already affected session; leave its saved recovery file unchanged.
 
+From v2.12.1638, an unconfirmed normal Amber upload can retry with current
+prices when readback still shows the same session's force tariff or a recognized
+normal Amber tariff. This prevents a failed upload from leaving cleanup waiting
+indefinitely for an older price snapshot. Interrupted retries also recover after
+restart. Unknown or foreign readback and uncertain forcing commands stay pending;
+the saved record is retained until tariff confirmation and settling complete.
+
 If fresh Amber prices or Tesla confirmation are unavailable, cleanup continues
 to retry. Pairing/site/session ownership and settings/physical-settling checks
 still apply. Monitoring Mode and Amber SmartShift keep their existing control
