@@ -294,10 +294,17 @@ From v2.12.1645, a retry of the same complete inventory also covers an original
 quarantine preserved in history after a later unconfirmed Stop reused its key.
 Its original attempt and bridge binding must still match exactly, and every
 bridge must supply fresh proof. Keep EV automations and other writers paused
-through recovery. Existing companion setups need no firmware change for this fix.
+through recovery. This v2.12.1645 HA retry fix does not require a firmware change.
 
-Updating HA alone is insufficient. Follow the pinned companion firmware and
-operator procedure in the [BLE-only Stop recovery guide](https://github.com/bolagnaise/PowerSync/blob/v2.12.1645/docs/tesla-ble-stop-recovery.md).
+The v2.12.1647 companion also fixes recovery charge-state queries being discarded
+while the vehicle is asleep. Explicit recovery can use the existing authenticated
+wake path to obtain fresh proof; missing or incomplete readings still keep it
+held. Update both PowerSync references in each original bridge YAML to
+v2.12.1647, then rebuild and install that bridge firmware. Preserve its pairing,
+keys and VIN mapping. Updating HA alone cannot apply this firmware fix.
+
+Follow the pinned companion firmware and operator procedure in the
+[BLE-only Stop recovery guide](https://github.com/bolagnaise/PowerSync/blob/v2.12.1647/docs/tesla-ble-stop-recovery.md).
 Keep keys, VIN mappings and recovery files intact. This provides recovery;
 the original communication failure and physical recovery still require evidence.
 
