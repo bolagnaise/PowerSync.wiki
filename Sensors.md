@@ -187,6 +187,10 @@ After updating and reloading PowerSync, previous usage aggregates are rebuilt fr
 
 ## EV Sensors (v2.6.5+)
 
+Deleting a vehicle charging profile clears its saved Smart Schedule and cached SOC, including the settings used after a restart. A schedule left by an earlier deletion can be removed by retrying deletion for that vehicle.
+
+The vehicle list also discovers active providers and configured chargers. A BYD vehicle and the generic `EV` charger entry can both appear for one car; deleting a charging profile does not remove the BYD integration or disable the generic charger. Use **Enable generic charger** in PowerSync's EV options to control whether that configured charger is exposed.
+
 Created automatically when EV charging is configured. These sensors feed into the power flow card and power flow visualizations.
 
 | Sensor | Entity ID | Unit | Description |
