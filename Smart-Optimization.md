@@ -19,6 +19,10 @@ Changes to EV **Preserve home battery** requests trigger execution of the curren
 battery action without waiting for the next five-minute plan update. The usual
 monitoring, manual-control and command-safety checks still apply.
 
+## Solcast forecast refreshes
+
+From v2.12.1639, PowerSync processes Solcast's full cached forecast in the background when refreshing a plan, including after a manual force command. This removes one source of brief interface and automation delays on smaller Home Assistant hosts. Update through HACS and restart Home Assistant; no forecast settings need to change.
+
 ## Solar recharge before protected exports
 
 When planning battery exports ahead of more expensive household use, the optimizer preserves energy for that later load. Solar charging planned before the export window can add to the usable stored energy, even when the battery is low at the start of the day. Solar sold directly or arriving later does not add to that allowance, and grid charging cannot replenish spent solar credit. The plan is recalculated as forecasts and the measured battery level change.
