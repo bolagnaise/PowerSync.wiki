@@ -131,6 +131,8 @@ The optimizer finds the cheapest way to run your home over the next 48 hours. It
 
 It runs every 5 minutes, updating the plan as prices and solar forecasts change.
 
+If the main solver cannot finish, the fallback planner compares available solar with paid charging and keeps storage room for cheaper solar before later household demand. A sunny forecast can therefore remove an unnecessary early grid top-up while preserving Charge By Time targets. Grid charging can still be planned when solar is insufficient, arrives too late, or charging is restricted.
+
 If GoodWe readings are still loading when the first startup attempt runs,
 PowerSync starts that first plan when the readings recover and startup battery
 restoration finishes, without waiting for the next five-minute interval.
