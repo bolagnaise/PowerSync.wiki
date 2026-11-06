@@ -125,6 +125,12 @@ source currency to show the current eligible export value.
 
 PowerSync calculates daily and month-to-date costs from the live price feed and measured energy.
 
+Live energy and cost totals are checkpointed about every five minutes during
+continuous telemetry and saved when the integration unloads normally. An abrupt
+restart can lose the latest unsaved interval; updating cannot recover earlier
+lost measurements. These live estimates are separate from Amber's metered
+billing totals and may differ from later billing corrections.
+
 | Sensor | Entity ID | Unit | Description |
 |--------|-----------|------|-------------|
 | Daily Import Cost | `sensor.power_sync_daily_import_cost` | currency | Cost of grid imports today |
