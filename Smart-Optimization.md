@@ -33,6 +33,12 @@ From v2.12.1639, PowerSync processes Solcast's full cached forecast in the backg
 
 When planning battery exports ahead of more expensive household use, the optimizer preserves energy for that later load. Solar charging planned before the export window can add to the usable stored energy, even when the battery is low at the start of the day. Solar sold directly or arriving later does not add to that allowance, and grid charging cannot replenish spent solar credit. The plan is recalculated as forecasts and the measured battery level change.
 
+## Solar forecasts with curtailment enabled
+
+From v2.12.1643, enabling solar curtailment keeps the available solar forecast in the battery plan. An earlier forecast adjustment could assume the battery would fill, discard later solar, and then schedule paid grid charging to replace that discarded energy. The optimizer now considers available solar alongside its chosen battery and EV plan; surplus curtailment is modeled by the solver.
+
+Grid charging can still be selected when prices, load, reserves or a charge deadline require it. Explicitly configured whole-site solar production stops during negative import prices still reduce the forecast. Update through HACS and restart Home Assistant; no curtailment settings need to change.
+
 ## Automatic Solcast quota fallback
 
 To use a backup forecast, install and configure **Open-Meteo Solar Forecast** in Home Assistant for your PV arrays, then leave **Solar forecast provider** set to **Solcast** under **PowerSync → Configure → Weather & solar forecast**. There is no separate fallback switch. The ordinary Open-Meteo weather integration does not provide the solar forecast PowerSync needs.
