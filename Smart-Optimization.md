@@ -13,6 +13,12 @@ Smart Optimization combines prices, solar and household-load forecasts to plan b
 
 [Settings reference](Optimization-Settings) · [Connection capabilities](Connection-Methods) · [Access and recovery](HA-Optimiser-Access) · [Technical reference](Optimization-Technical-Reference)
 
+## Solcast forecast refreshes
+
+PowerSync processes Solcast's full cached forecast in the background so that
+refreshing a plan, including after a manual force command, can keep Home
+Assistant responsive on smaller hosts. No forecast settings need to change.
+
 A plan is a proposed action. Monitoring, manual ownership, device permissions, reserves and site constraints can prevent dispatch; an accepted command still needs readback and measured power to establish the result.
 
 Changes to EV **Preserve home battery** requests trigger execution of the current
