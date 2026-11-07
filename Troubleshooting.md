@@ -4,6 +4,17 @@
 
 ## General
 
+### Battery grid charging blocked by retained EV headroom
+
+If charging reports `Cloud tariff charging cannot reserve shared EV headroom`,
+an uncertain EV command may still have a conservative reservation. From
+v2.12.1650, use the explicit
+[Recover EV charging headroom action](Services-Reference#ev-headroom-recovery)
+to request fresh proof instead of waiting for the cached car data to advance.
+Read the credit-use and no-wake limits before running it. A failed response keeps
+the safety reservation and identifies the next support question; send the
+response and attempt time before collecting another diagnostic log.
+
 ### Native Max recovery and Gateway pairing
 
 Finish **Restore Normal** before re-pairing, unpairing or changing the Gateway

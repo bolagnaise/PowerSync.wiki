@@ -13,6 +13,40 @@ PowerSync services are battery-agnostic where possible. Brand-specific control i
 | `power_sync.sync_tou_schedule` | Manually refresh Time-of-Use tariff prices. Tesla systems upload the schedule; Modbus systems store it for PowerSync display and optimization | None |
 | `power_sync.sync_now` | Refresh provider and battery data immediately | None |
 
+## EV Headroom Recovery
+
+From v2.12.1650, `power_sync.recover_ev_headroom` can request fresh Tesla vehicle
+and local Powerwall meter readings when a retained EV reservation blocks battery
+grid charging. Update through HACS and restart Home Assistant, then choose
+**Developer Tools → Actions → PowerSync: Recover EV charging headroom**.
+
+Supply the affected vehicle's exact VIN and enable **Allow provider refresh**.
+Specify `entry_id` when multiple PowerSync entries are installed.
+
+```yaml
+action: power_sync.recover_ev_headroom
+data:
+  vin: YOUR_17_CHARACTER_VIN
+  allow_provider_refresh: true
+```
+
+The action makes up to two independent vehicle reads and local meter updates,
+with a three-second settling interval and an eight-second timeout per round.
+Teslemetry refreshes can consume credits; there are no automatic paid retries.
+The car is not woken or commanded, settings are not changed, and battery charging
+is not started. There is a one-minute cooldown between recovery attempts.
+
+`success: true` with `reservation_cleared: true` confirms durable retirement of
+the targeted reservation after consistent fresh stopped/zero-current/zero-power
+readings. Retry the intended battery charge or wait for the next optimizer cycle.
+Other guards still apply; this response does not prove physical battery charging.
+
+Stale or conflicting data, active EV ownership, unresolved recovery holds,
+unavailable sources, or changed identities leave the reservation held and return
+`success: false` with an `error`. Send that response and attempt time to support
+first. Another log is not required to try recovery. Do not delete the reservation
+store or repeatedly run the action when the car cannot supply fresh data.
+
 ## Battery Control
 
 | Service | Description | Parameters |
