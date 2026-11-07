@@ -79,6 +79,12 @@ Tesla Solar Only charging uses the configured electrical phases when live charge
 
 For Sigenergy EVAC Price-Level charging, a fresh confirmed unplugged reading releases that session's home-battery preserve request, so an old session cannot keep blocking optimizer export. Pending commands, missing or conflicting readings, and another charging mode's valid preserve request keep the battery hold in place.
 
+For manual **Solar Only** and **Limited Grid + Solar**, the dashboard banner says
+the charging request was accepted. Charging may still be waiting for sufficient
+solar or transport recovery. Check live vehicle status and measured charging
+power to confirm charging; request acceptance does not clear retained command
+holds.
+
 ## Supported EV Chargers
 
 > EV charger support is **experimental** and depends on the HA integration for your charger exposing the right entities and services.
