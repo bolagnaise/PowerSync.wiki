@@ -41,6 +41,14 @@ HACS and restart Home Assistant to remove listeners left by an older version.
 | GloBird account or billing sensors are unavailable after portal login | PowerSync retries a failed initial portal refresh and adds the account sensors when the portal recovers. If they remain unavailable, capture the GloBird refresh error with debug logging and confirm the portal credentials are valid |
 | Old GloBird Pricing device remains after changing electricity provider | From v2.12.1489, update and restart Home Assistant, then remove the old GloBird Pricing device from Settings > Devices & services. Removal is available only after selecting another electricity provider; an active GloBird device remains protected. |
 
+## Tesla EV charging through Tessie
+
+If a completed EV causes repeated stop/wake attempts or home battery preservation
+stays active, update to v2.12.1649 or later through HACS and restart Home Assistant.
+This release restores Tessie charging command compatibility. Check fresh EV power
+and battery/grid readings after updating; unresolved command recovery holds remain
+in place and must not be cleared from a completed status alone.
+
 ## Tesla Powerwall
 
 | Issue | Solution |
