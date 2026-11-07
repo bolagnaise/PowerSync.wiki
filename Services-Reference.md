@@ -31,7 +31,9 @@ data:
 ```
 
 The action makes up to two independent vehicle reads and local meter updates,
-with a three-second settling interval and an eight-second timeout per round.
+with a five-second interval and an eight-second timeout per round. This gives
+normal two-second meter polling time to satisfy the unchanged three-second
+acquisition-progress check.
 Teslemetry refreshes can consume credits; there are no automatic paid retries.
 The car is not woken or commanded, settings are not changed, and battery charging
 is not started. There is a one-minute cooldown between recovery attempts.
