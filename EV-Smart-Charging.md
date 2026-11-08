@@ -75,6 +75,14 @@ unblock Start/current adjustments; leave recovery storage unchanged.
 
 An explicit Tesla Stop sends the vehicle-specific stop request even when the charging sensor still says Stopped or Complete. A rejected request reports failure; an accepted request still needs fresh vehicle power/status to confirm the physical stop.
 
+From v2.12.1653, finite Tesla controls distinguish retained native command outcomes
+from a changed producer or unavailable entity. The read-only
+[`power_sync.get_ev_recovery_status` action](Services-Reference#inspect-tesla-ev-recovery-status)
+shows the exact VIN's original attempts without refreshing the car or clearing a
+hold. New native current/limit values are saved before dispatch; old unknown
+values and deadlines remain unchanged. This diagnostic/recording repair does not
+recover older unknown native commands or change location/plug eligibility.
+
 Tesla Solar Only charging uses the configured electrical phases when live charger phase telemetry is missing. Set **Single phase** or **Three phase** under **Configure > EV load management** for your installation. Explicit session phases and usable live charger phase data take precedence. At 240 V on three phases, 8.1 kW corresponds to about 11 A per phase rather than 16 A.
 
 For Sigenergy EVAC Price-Level charging, a fresh confirmed unplugged reading releases that session's home-battery preserve request, so an old session cannot keep blocking optimizer export. Pending commands, missing or conflicting readings, and another charging mode's valid preserve request keep the battery hold in place.

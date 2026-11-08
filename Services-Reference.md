@@ -309,6 +309,25 @@ accept this trigger.
 
 See [Sungrow history relink](Sungrow-History-Relink) for identity checks and verification. These are HA services, not the normal connection-source selector or mobile charging-mode buttons.
 
+## Inspect Tesla EV recovery status
+
+From v2.12.1653, `power_sync.get_ev_recovery_status` inspects retained attempts for
+one exact uppercase VIN. Supply `vin` and, when multiple PowerSync entries are
+loaded, `entry_id`. It returns original IDs, operations, deadlines, producer
+identities, generation/revision and available request metadata. It performs no
+provider refresh, wake, control, history migration or hold removal, and does not
+end a manual-control session. Unloaded history is reported as unavailable.
+
+New native Fleet/Teslemetry/Tessie current and limit requests retain their actual
+HA service value and unit before dispatch. This is request provenance, not
+physical readback or a qualified effect bound. Old missing values remain missing.
+Finite controls distinguish retained native outcomes from binding changes or
+unavailable entities. These changes do not unlock older unknown commands.
+
+Native retirement still needs proof covering the original attempts, or a
+supported lifecycle guarantee excluding later effects. A subsequent Stop ACK or
+fresh zero draw is insufficient. See [native recovery details](https://github.com/bolagnaise/PowerSync/blob/main/docs/tesla-native-recovery.md).
+
 ## Inspect BLE recovery status
 
 From v2.12.1652, `power_sync.get_ble_recovery_status` returns each configured bridge's native receipt capability, power freshness and retained command requirements. Enable response data and supply the exact `entry_id` when multiple PowerSync entries are installed. It reads existing HA data without refreshing telemetry, restarting a bridge, ending a manual-control session or issuing vehicle commands.
