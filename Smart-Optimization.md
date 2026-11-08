@@ -13,6 +13,15 @@ Smart Optimization combines prices, solar and household-load forecasts to plan b
 
 [Settings reference](Optimization-Settings) · [Connection capabilities](Connection-Methods) · [Access and recovery](HA-Optimiser-Access) · [Technical reference](Optimization-Technical-Reference)
 
+## Planned power ranges
+
+From v2.12.1658, the dashboard shows the lowest and highest planned power when
+consecutive charge or export slots have different rates. For example,
+**100 W–5.0 kW** means the target varies within that window. A single displayed
+rate means all slots round to that rate. These values describe the plan, rather
+than measured battery output. Update through HACS, restart Home Assistant and
+refresh the dashboard to load the corrected display.
+
 ## Sungrow optimizer export targets
 
 On Sungrow SH Modbus systems, optimizer export power is a grid-export target.
