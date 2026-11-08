@@ -83,6 +83,16 @@ hold. New native current/limit values are saved before dispatch; old unknown
 values and deadlines remain unchanged. This diagnostic/recording repair does not
 recover older unknown native commands or change location/plug eligibility.
 
+From v2.12.1654, PowerSync adds bounded operational recovery for native Fleet, Teslemetry
+and Tessie commands and a general BLE companion recovery action. Native recovery
+checks two advancing stopped/zero source reports and stable settings; BLE also
+restarts the original producer into a persistent read-only session. Original
+unknown outcomes stay in history while completed recovery releases their
+operational holds. Stop can interrupt recovery, and later commands still require
+current ownership and electrical admission. See [recovery services](Services-Reference#ble-charging-command-recovery)
+and [native recovery details](https://github.com/bolagnaise/PowerSync/blob/main/docs/tesla-native-recovery.md).
+
+
 Tesla Solar Only charging uses the configured electrical phases when live charger phase telemetry is missing. Set **Single phase** or **Three phase** under **Configure > EV load management** for your installation. Explicit session phases and usable live charger phase data take precedence. At 240 V on three phases, 8.1 kW corresponds to about 11 A per phase rather than 16 A.
 
 For Sigenergy EVAC Price-Level charging, a fresh confirmed unplugged reading releases that session's home-battery preserve request, so an old session cannot keep blocking optimizer export. Pending commands, missing or conflicting readings, and another charging mode's valid preserve request keep the battery hold in place.

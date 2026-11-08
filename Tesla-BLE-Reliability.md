@@ -8,4 +8,21 @@ A paired value must agree with the displayed measurement before its timestamp ca
 
 After a single BLE write, PowerSync allows a finite 35-second confirmation budget and at most three exact-bridge read requests. It preserves ownership and request deadlines. Start requires fresh charging state and actual current or native power. A timeout remains uncertainty rather than a proven failure or permission to repeat the positive write.
 
-Use [Inspect BLE recovery status](Services-Reference#inspect-ble-recovery-status) for read-only capabilities and hold reasons. The existing [BLE-only Stop recovery](Services-Reference#ble-only-stop-recovery) remains Stop-only. General recovery of an old uncertain Start, Rate or Limit is still an open requirement: retiring bridge queues and observing current zero draw do not establish that previously accepted vehicle work has completed or been cancelled. A separately qualified execution fence is needed before those liabilities can be released. Keep existing recovery files, pairing and holds intact.
+Use [Inspect BLE recovery status](Services-Reference#inspect-ble-recovery-status)
+for read-only capabilities and current blockers. The Stop-only compatibility
+action remains available. From v2.12.1654, PowerSync adds
+[`power_sync.recover_ble_command_history`](Services-Reference#ble-charging-command-recovery)
+for retained Start, Stop, current and limit commands.
+
+Both firmware families now have matching optional recovery adapters: Pedro uses
+the existing companion; yoziru uses the new persistent hold and correlated native
+report callback in [component PR287](https://github.com/yoziru/esphome-tesla-ble/pull/287)
+and [library PR126](https://github.com/yoziru/tesla-ble/pull/126). Immutable source
+pins and build instructions are in the [setup guide](https://github.com/bolagnaise/PowerSync/blob/main/docs/tesla-ble-reliability.md#yoziru-recovery-adapter).
+
+Recovery freezes producers, reboots into a read-only session, obtains advancing
+native stopped/zero reports from the whole inventory, and durably finishes the
+exact firmware commit. Historical unknown outcomes remain unknown; they cease
+to block normal admission after operational reconciliation. This does not claim
+a vehicle queue-drain guarantee. Preserve the journal, pairing and physical
+inventory; an integration update cannot add missing firmware capability.

@@ -318,21 +318,40 @@ identities, generation/revision and available request metadata. It performs no
 provider refresh, wake, control, history migration or hold removal, and does not
 end a manual-control session. Unloaded history is reported as unavailable.
 
-New native Fleet/Teslemetry/Tessie current and limit requests retain their actual
-HA service value and unit before dispatch. This is request provenance, not
-physical readback or a qualified effect bound. Old missing values remain missing.
-Finite controls distinguish retained native outcomes from binding changes or
-unavailable entities. These changes do not unlock older unknown commands.
+Native Fleet/Teslemetry/Tessie current and limit requests retain their actual
+HA service value and unit before dispatch. Historical missing values stay missing.
 
-Native retirement still needs proof covering the original attempts, or a
-supported lifecycle guarantee excluding later effects. A subsequent Stop ACK or
-fresh zero draw is insufficient. See [native recovery details](https://github.com/bolagnaise/PowerSync/blob/main/docs/tesla-native-recovery.md).
+From v2.12.1654, PowerSync adds operational recovery for native Start, Stop, current and
+limit uncertainty. It uses two advancing stopped/zero reports with stable
+settings, exact producer identity, no active writer and a finite settling period.
+It preserves old outcomes as unknown and re-enters normal electrical/ownership
+admission. Status separates historical unknowns from current blockers and shows
+recovery results/retry times. It no longer requires an unavailable historical
+terminal proof to resume ordinary control. See [native recovery details](https://github.com/bolagnaise/PowerSync/blob/main/docs/tesla-native-recovery.md).
 
 ## Inspect BLE recovery status
 
 From v2.12.1652, `power_sync.get_ble_recovery_status` returns each configured bridge's native receipt capability, power freshness and retained command requirements. Enable response data and supply the exact `entry_id` when multiple PowerSync entries are installed. It reads existing HA data without refreshing telemetry, restarting a bridge, ending a manual-control session or issuing vehicle commands.
 
-A Stop-only candidate still requires the complete inventory and native proof below. Positive or unknown history reports `vehicle_execution_fence_unproven`; neither fresh zero readings nor a bridge reboot proves that all vehicle-accepted work has completed or been cancelled. This diagnostic does not clear any hold. See [Tesla BLE reliability](Tesla-BLE-Reliability).
+From v2.12.1654, the action reports the applicable Stop-only or general command-history
+action, firmware recovery capability and any unfinished bridge commit. Historical
+unknown outcomes can remain while no operational blockers remain. Inspection
+never clears a hold. See [Tesla BLE reliability](Tesla-BLE-Reliability).
+
+## BLE charging command recovery
+
+`power_sync.recover_ble_command_history` reconciles Start, Stop, current and
+charge-limit history using the full `inventory`, `confirm_complete_history: true`
+and optional exact `entry_id`. Both Pedro and yoziru have compatible companion
+adapters; they require different component/library pins.
+
+Every bridge freezes executable old work, reboots into a persistent read-only
+session, and supplies fresh source-native stopped/zero reports. HA saves the
+recovery decision before firmware commit, and retains a durable pending-commit
+fence across restart until the exact generation unlocks. Original outcomes stay
+unknown. New commands traverse ordinary ownership, settings and electrical
+admission. A new unknown command receives a new hold. See the
+[complete procedure](https://github.com/bolagnaise/PowerSync/blob/main/docs/tesla-ble-stop-recovery.md).
 
 ## BLE-only Stop recovery
 
