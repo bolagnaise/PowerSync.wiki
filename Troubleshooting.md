@@ -52,6 +52,36 @@ HACS and restart Home Assistant to remove listeners left by an older version.
 | GloBird account or billing sensors are unavailable after portal login | PowerSync retries a failed initial portal refresh and adds the account sensors when the portal recovers. If they remain unavailable, capture the GloBird refresh error with debug logging and confirm the portal credentials are valid |
 | Old GloBird Pricing device remains after changing electricity provider | From v2.12.1489, update and restart Home Assistant, then remove the old GloBird Pricing device from Settings > Devices & services. Removal is available only after selecting another electricity provider; an active GloBird device remains protected. |
 
+## Optional read-only remote support
+
+The new HA Support card is available only to administrators. Local diagnostics
+can be downloaded without enabling a remote session. The separate support broker
+ships disabled; availability depends on its operator configuration and release.
+
+When an investigator requests access in your private ticket, paste their
+short-lived invitation into HA, choose the categories/time range, and send the
+resulting pairing code through that ticket. Refresh status and review the named
+investigator, reporter, ticket, scope and processing policy before approving.
+Pairing by itself grants no diagnostic access. Revoke in HA after the session.
+
+This feature reads selected cached values and recorded events. It cannot change
+energy settings, control devices, refresh hardware or provide AI chat. It needs
+no native mobile setting and is independent of ChatGPT optimizer sign-in.
+Missing timestamps or history remain explicitly unavailable. Command success
+alone is not evidence of physical charging or export.
+
+Local history recording is separately opt-in; persistent history may enter HA
+backups. A separately approved incident archive can remain readable for up to
+24 hours while HA is offline. Live revoke preserves that separate archive;
+use **Revoke shared archive** to revoke retained copies. If HA reports central
+revocation pending, access has stopped locally but central cleanup is not yet
+confirmed. Restart never restores live consent. Copies already disclosed to
+investigators/models follow the policy shown before approval.
+
+See the integration repository's `docs/remote-support.md` for scopes, bounds,
+retention, Recorder import and operational prerequisites.
+
+
 ## Tesla EV charging through Tessie
 
 If a completed EV causes repeated stop/wake attempts or home battery preservation
