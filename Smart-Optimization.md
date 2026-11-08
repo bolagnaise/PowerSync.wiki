@@ -13,6 +13,15 @@ Smart Optimization combines prices, solar and household-load forecasts to plan b
 
 [Settings reference](Optimization-Settings) · [Connection capabilities](Connection-Methods) · [Access and recovery](HA-Optimiser-Access) · [Technical reference](Optimization-Technical-Reference)
 
+## Sungrow optimizer export targets
+
+On Sungrow SH Modbus systems, optimizer export power is a grid-export target.
+PowerSync applies the separate export limit while leaving battery power available
+to serve the house. This also covers small Cost Neutral export slots when Spread
+Export is off. Temporary limits are restored when export control ends. Native
+iHomeManager uses its own dispatch route; manual force-discharge power remains a
+battery-output setting.
+
 ## Solcast forecast refreshes
 
 PowerSync processes Solcast's full cached forecast in the background so that
