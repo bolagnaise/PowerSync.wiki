@@ -1,5 +1,11 @@
 # Dashboard Setup
 
+## Solar inverter controls (v2.12.1659+)
+
+The **AC inverter** card provides **Load Follow**, **Stop** and **Restore** directly in the dashboard without requiring the HACS button-card. Load Follow requests home-load following or zero export, depending on the inverter; Stop requests zero output; Restore returns normal operation.
+
+Tap an action twice to confirm. Controls are disabled when inverter status is unknown, unavailable, offline or in error. A sent request does not confirm a physical change: check inverter status and measured solar power. Update through HACS, restart Home Assistant and refresh the dashboard.
+
 The **Tariff today** card matches period names to both the import and export rates. For AGL Battery Rewards, an ordinary period that shares the reward period's import price keeps its own name; check the Export column for the reward rate and its hours.
 
 ## Current GloBird export value
