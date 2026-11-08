@@ -382,6 +382,12 @@ preference solve fails or returns an invalid result.
 Cycle diagnostics include all solve attempts, including discarded passes, and
 identify the selected result and fallback reason.
 
+## Cost Neutral export timing
+
+From v2.12.1662, for ordinary export tariffs, the backup planner keeps higher-rate export candidates first when applying each local day's earnings limit. This avoids spending extra stored energy at a low rate when an already-planned higher-rate window can earn the same credit. Manual controls and capped export-reward allowances retain their existing chronological accounting.
+
+A low-rate export can still be valid when a different local day's costs need covering or the later window cannot cover the remaining target. Forecasts, battery charge and the remaining daily costs can change the plan at the next solve. Update through HACS and restart Home Assistant.
+
 ## Cost Neutral solar credits
 
 From v2.12.1435, Cost Neutral credits solar export from the final plan before
