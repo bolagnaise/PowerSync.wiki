@@ -1,5 +1,7 @@
 # Dashboard Setup
 
+The **Tariff today** card matches period names to both the import and export rates. For AGL Battery Rewards, an ordinary period that shares the reward period's import price keeps its own name; check the Export column for the reward rate and its hours.
+
 ## Current GloBird export value
 
 The **Optimizer plan** graph keeps **Base export price** visible and adds a
