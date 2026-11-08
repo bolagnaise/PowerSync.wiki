@@ -309,6 +309,12 @@ accept this trigger.
 
 See [Sungrow history relink](Sungrow-History-Relink) for identity checks and verification. These are HA services, not the normal connection-source selector or mobile charging-mode buttons.
 
+## Inspect BLE recovery status
+
+From v2.12.1652, `power_sync.get_ble_recovery_status` returns each configured bridge's native receipt capability, power freshness and retained command requirements. Enable response data and supply the exact `entry_id` when multiple PowerSync entries are installed. It reads existing HA data without refreshing telemetry, restarting a bridge, ending a manual-control session or issuing vehicle commands.
+
+A Stop-only candidate still requires the complete inventory and native proof below. Positive or unknown history reports `vehicle_execution_fence_unproven`; neither fresh zero readings nor a bridge reboot proves that all vehicle-accepted work has completed or been cancelled. This diagnostic does not clear any hold. See [Tesla BLE reliability](Tesla-BLE-Reliability).
+
 ## BLE-only Stop recovery
 
 From v2.12.1641, `power_sync.recover_ble_stop_history` provides an explicit
@@ -340,7 +346,7 @@ v2.12.1647, then rebuild and install that bridge firmware. Preserve its pairing,
 keys and VIN mapping. Updating HA alone cannot apply this firmware fix.
 
 Follow the pinned companion firmware and operator procedure in the
-[BLE-only Stop recovery guide](https://github.com/bolagnaise/PowerSync/blob/v2.12.1647/docs/tesla-ble-stop-recovery.md).
+[BLE-only Stop recovery guide](https://github.com/bolagnaise/PowerSync/blob/v2.12.1652/docs/tesla-ble-stop-recovery.md).
 Keep keys, VIN mappings and recovery files intact. This provides recovery;
 the original communication failure and physical recovery still require evidence.
 
