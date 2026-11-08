@@ -454,3 +454,11 @@ PowerSync publishes `power_sync_optimizer_action` for current battery action eva
 Use `power_sync_ev_stop_failed` to trigger a phone notification when a recorded stop fails. PowerSync also creates a persistent **PowerSync: EV stop needs attention** warning in HA, with one unresolved warning per instance/loadpoint. Newer stopped telemetry clears it; a successful retry alone does not. Tesla observation and standalone Zaptec polling can also warn when fresh telemetry still reports charging at least 90 seconds after a stop. Missing or stale telemetry cannot establish the result, and other chargers need an independent power-sensor check for accepted requests that do not take effect.
 
 See the [event payloads and phone-notification example](https://github.com/bolagnaise/PowerSync/blob/main/docs/ha-action-events.md). These events do not bypass command permissions or send extra charger commands. Keep a separate HA automation monitoring actual charger power and home battery level when independent protection is needed.
+
+## Multiple cars sharing one generic charger
+
+In **EV Charging → Shared charger vehicles**, add each car with its SOC sensor and usable battery capacity. Each car keeps its own Smart Schedule target and weekly departure times. Select the car before plugging it in; selecting it restores those saved settings.
+
+Stop charging, unplug the current car and wait for a fresh disconnected charger reading before changing the selection. PowerSync refuses a change while a charger command, charging session or recovery is still active. Vehicle identification is manual. Missing selection or unavailable selected-car SOC blocks Smart Schedule charging rather than borrowing another car's battery percentage.
+
+The configured power meter and connector-status sensor must describe the physical charger. That meter contributes once to EV/Home load accounting whichever car is connected. Existing single-car setups continue to work until shared-charger profiles are configured. Update through HACS and restart Home Assistant to use this feature.
