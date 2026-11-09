@@ -11,6 +11,12 @@ From v2.12.1665, support invitations allow 30 minutes, and pairing plus HA appro
 must finish within 30 minutes of preparing the session. Update through HACS and
 restart Home Assistant to use the longer setup window.
 
+Paste the private ticket invitation into **Support invitation**, the input above
+the category checkboxes, then click **Prepare invitation**. Send the resulting
+pairing code in that private ticket. From v2.12.1669, a failed preparation returns
+to the invitation form instead of leaving access pending without a pairing code.
+If an invitation expired or was already used, request a fresh one before retrying.
+
 After support claims your code, click **Refresh status**, verify the investigator,
 ticket, matching phrase and selected scope, then review the processing policy and
 approve in HA. Claiming a code alone grants no diagnostic access. The selected
