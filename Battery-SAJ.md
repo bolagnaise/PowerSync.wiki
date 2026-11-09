@@ -46,15 +46,20 @@ Setting the correct battery capacity helps the LP optimizer make accurate schedu
 
 ### How Control Works
 
-PowerSync controls the SAJ H2 in **passive mode** using the number and switch entities exposed by the SAJ H2 Modbus integration:
+PowerSync controls the SAJ H2 using the number, text and switch entities exposed by the SAJ H2 Modbus integration. Force charge and discharge use **TOU mode**, with PowerSync owning slot 7:
 
 | Action | Entities used |
 |--------|---------------|
-| Force charge | `passive_bat_charge_power` (number) + `passive_charge_control` (switch on) |
-| Force discharge | `passive_bat_discharge_power` (number) + `passive_discharge_control` (switch on) |
-| Restore normal | Both `passive_charge_control` and `passive_discharge_control` switched off |
+| Force charge | Charge slot 7 schedule, power at 100%, charge-enable bit 6, AppMode=1 |
+| Force discharge | Discharge slot 7 schedule, requested percentage of configured rated AC power, discharge-enable bit 6, AppMode=1 |
+| Hold / idle | Passive battery charge and discharge setpoints at zero, passive charge control enabled |
+| Restore normal | Owned slot 7 bits cleared, cached opposing schedule restored, passive controls disabled and AppMode=0 (Self-Use) |
 
-Power is specified as a percentage of the inverter's rated maximum (0–1000 scale internally). PowerSync converts the requested watts proportionally using `BatChargePower` / `BatDischargePower` entities.
+TOU slot power inputs use ordinary percentages (0–100). They must not be multiplied by ten. Set the inverter's rated AC power correctly in PowerSync so requested discharge watts can be converted to a percentage.
+
+### SAJ Modbus 3.1.3 power-setting sensors
+
+PowerSync v2.12.1667 supports the new unitless power-setting sensors (`500` = 50%) and the older percentage sensors. PowerSync's own limits require no manual scaling change. Personal automations or dashboards that read the eight changed upstream sensors directly still need their thresholds adjusted. See [power-setting formats and update steps](SAJ#power-setting-sensors-in-saj-modbus-313).
 
 ### Known Limitations
 
