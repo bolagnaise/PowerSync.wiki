@@ -25,6 +25,7 @@ The selected battery entry is **Tesla API connection**, **Sigenergy connection**
 | Network export limits / Flexible Exports | [Network envelope monitoring](Network-Export-Limits) |
 | AC inverter curtailment | [Separate AC inverter](AC-Inverter-Curtailment) |
 | Curtailment settings | [Independent curtailment permissions and thresholds](Curtailment) |
+| Additional solar accounting | [Include a separate array missing from Solar](Additional-Solar-Accounting) |
 | Demand charge tracking | [Peak/billing settings](Demand-Charges) |
 | Weather & solar forecast | [Forecast sources](Weather-and-Solar-Forecasts) |
 | PowerSync auto-update | [Scheduled HACS updates and restart](Updates-and-Maintenance) |

@@ -12,6 +12,22 @@ During the day, excess solar that can't go into the battery or power the house g
 
 Both the battery and EV plans update every 5 minutes.
 
+## Solar Surplus during negative export prices
+
+On Sigenergy and Sungrow, an eligible Solar Surplus session can briefly lift the
+native export limit to discover PV hidden by curtailment. This is a timed trial,
+not a standing exemption for a plugged-in car. PowerSync reapplies the price
+limit when increased EV consumption is observed, the trial expires, or conditions
+become unsafe. Startup includes the configured sustained-surplus delay; repeated
+trials share a site cooldown. Unknown EV SOC alone does not establish charging.
+
+An unfinished native restoration is retained across reload and retried against
+fresh inverter readback. Hardware or communication failures can delay physical
+restoration; command acceptance alone is not proof that export stopped. Other
+controllers' idle solar-load trials are bounded separately and are not counted
+as measured surplus. A negative import price does not by itself authorize Solar
+Surplus to charge from the grid.
+
 ## Charging Modes
 
 The table below describes strategies within **Smart Schedule**. The mobile EV screen also has separate **Solar Surplus**, **Scheduled Charging** and **Price-Level Charging** entries; they are not all one HA configuration dropdown.
