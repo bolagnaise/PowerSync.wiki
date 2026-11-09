@@ -25,3 +25,7 @@ Ordinary pricing and optimizer edits do not require stepping through every Advan
 | <a id="push-notifications-v250"></a>[Mobile App](Mobile-App) | Earlier detailed links lead to this reference. |
 | <a id="free-electricity-periods-v250"></a>[Tariffs and Time Periods](Tariffs-and-Time-Periods) | Earlier detailed links lead to this reference. |
 | <a id="powerwall-off-grid-control-v2120"></a><a id="off-grid-curtailment"></a><a id="ha-services"></a><a id="requirements"></a>[Controls and Automations](Controls-and-Automations) | Earlier detailed links lead to this reference. |
+
+## Additional solar accounting
+
+Use [Additional solar accounting](Additional-Solar-Accounting) to include a separate array that the primary Solar reading excludes. Open Configure → Advanced settings → Additional solar accounting. This is an accounting option; it does not enable curtailment or change inverter controls.

@@ -23,3 +23,4 @@
 - [Current limitations](Known-Limitations)
 
 - [Amber Smart Shift battery control](Amber-Smart-Shift)
+- [Additional Solar Accounting](Additional-Solar-Accounting)
