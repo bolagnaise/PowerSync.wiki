@@ -7,20 +7,27 @@
 ### Connecting read-only support
 
 Open **Support** in the PowerSync dashboard as a Home Assistant administrator.
-From v2.12.1665, support invitations allow 30 minutes, and pairing plus HA approval
-must finish within 30 minutes of preparing the session. Update through HACS and
-restart Home Assistant to use the longer setup window.
+From v2.12.1671, setup has three clear steps and refreshes automatically while
+this card is open. Update through HACS and restart Home Assistant.
 
-Paste the private ticket invitation into **Support invitation**, the input above
-the category checkboxes, then click **Prepare invitation**. Send the resulting
-pairing code in that private ticket. From v2.12.1669, a failed preparation returns
-to the invitation form instead of leaving access pending without a pairing code.
-If an invitation expired or was already used, request a fresh one before retrying.
+Paste the invitation from your private ticket into **Support invitation** and
+select **Get pairing code**. Use **Copy pairing code** to send the code in that
+same ticket. **Choose what to share** lets you change the selected categories,
+history range and access duration before preparing the code.
 
-After support claims your code, click **Refresh status**, verify the investigator,
-ticket, matching phrase and selected scope, then review the processing policy and
-approve in HA. Claiming a code alone grants no diagnostic access. The selected
-session deadline still applies; you can revoke access in HA at any time.
+When **Review and approve** appears, check the investigator, reporter, ticket,
+matching phrase, sharing scope and expanded processing policy. Tick consent and
+select **Approve read-only access**. Claiming a code alone grants no diagnostic
+access. Pairing and approval must finish within 30 minutes of getting the code;
+this is a time limit, not a required wait. An expired or already-used invitation
+requires a fresh invitation from support. A failed preparation returns to the
+invitation form so you can retry.
+
+Use **Cancel setup** before approval or **Stop support access** after approval.
+Optional local recording and downloads are under **Local diagnostics and
+recording**. A separately shared archive has its own **Revoke shared archive**
+button, which remains available after live access ends. The selected session
+deadline still applies.
 
 Older support captures can show power readings as unavailable even when HA has
 a valid number. From v2.12.1665, diagnostics correctly handle HA's standard power
