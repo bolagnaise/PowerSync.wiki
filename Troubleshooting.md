@@ -4,6 +4,23 @@
 
 ## General
 
+### Connecting read-only support
+
+Open **Support** in the PowerSync dashboard as a Home Assistant administrator.
+From v2.12.1665, support invitations allow 30 minutes, and pairing plus HA approval
+must finish within 30 minutes of preparing the session. Update through HACS and
+restart Home Assistant to use the longer setup window.
+
+After support claims your code, click **Refresh status**, verify the investigator,
+ticket, matching phrase and selected scope, then review the processing policy and
+approve in HA. Claiming a code alone grants no diagnostic access. The selected
+session deadline still applies; you can revoke access in HA at any time.
+
+Older support captures can show power readings as unavailable even when HA has
+a valid number. From v2.12.1665, diagnostics correctly handle HA's standard power
+units. Update and collect a new capture before interpreting that older diagnostic
+output as an equipment outage.
+
 ### Battery grid charging blocked by retained EV headroom
 
 If charging reports `Cloud tariff charging cannot reserve shared EV headroom`,
