@@ -52,6 +52,20 @@ HACS and restart Home Assistant to remove listeners left by an older version.
 | GloBird account or billing sensors are unavailable after portal login | PowerSync retries a failed initial portal refresh and adds the account sensors when the portal recovers. If they remain unavailable, capture the GloBird refresh error with debug logging and confirm the portal credentials are valid |
 | Old GloBird Pricing device remains after changing electricity provider | From v2.12.1489, update and restart Home Assistant, then remove the old GloBird Pricing device from Settings > Devices & services. Removal is available only after selecting another electricity provider; an active GloBird device remains protected. |
 
+## Fronius simple-mode curtailment after restart
+
+PowerSync remembers its own Fronius simple-mode curtailment across Home Assistant
+restarts. It checks the saved device identity and fresh registers, then resumes
+the existing price and battery decisions. Startup recovery itself sends no control
+command. Status remains pending until physical curtailment is verified.
+
+This requires a restore record saved before PowerSync changed normal output
+(SunSpec limiting enabled at 100%). An older disabled setting without that record,
+a changed inverter or a user power cap is not automatically adopted. Keep recovery
+records when a restore fails; contact support instead of deleting them or forcing
+a startup restore. Low SOC alone does not release an active limit during
+uneconomic export; fresh battery charging with headroom remains an exception.
+
 ## Optional read-only remote support
 
 The new HA Support card is available only to administrators. Local diagnostics
