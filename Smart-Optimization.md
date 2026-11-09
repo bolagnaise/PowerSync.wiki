@@ -386,6 +386,8 @@ identify the selected result and fallback reason.
 
 From v2.12.1662, for ordinary export tariffs, the backup planner keeps higher-rate export candidates first when applying each local day's earnings limit. This avoids spending extra stored energy at a low rate when an already-planned higher-rate window can earn the same credit. Manual controls and capped export-reward allowances retain their existing chronological accounting.
 
+From v2.12.1665, the main planner also keeps its preference for earlier exports below its existing preference to use less stored energy, including full-day and two-day plans. This prevents an equal daily credit from favouring a much larger low-rate battery sale merely because that slot is earlier. Cost Neutral does not model battery ageing, and solar headroom can still make small low-rate exports useful near full charge.
+
 A low-rate export can still be valid when a different local day's costs need covering or the later window cannot cover the remaining target. Forecasts, battery charge and the remaining daily costs can change the plan at the next solve. Update through HACS and restart Home Assistant.
 
 ## Cost Neutral solar credits
