@@ -360,6 +360,16 @@ delete the record, re-pair the Gateway, or start another force test to clear it.
 
 ## Tesla BLE EV Charging
 
+### Recovery times out after restarting a sleeping-car bridge
+
+The v2.12.1673 companion fixes recovery treating an unknown sleep status after a
+bridge restart as an awake car. Update both PowerSync references and rebuild the
+existing bridge using the [BLE recovery guide](https://github.com/bolagnaise/PowerSync/blob/main/docs/tesla-ble-stop-recovery.md).
+An HA-only update does not change bridge firmware or clear a retained command.
+Keep pairing and history intact. The supported recovery action still requires
+the complete affected-vehicle inventory and fresh stopped, zero-current and
+zero-power readings before it releases a hold. A timeout leaves the hold in place.
+
 **BLE-only retained Stops:** v2.12.1641 adds a supervised whole-inventory
 recovery action with a pinned companion firmware update. This is separate from
 the stock restart/native-provider route below. It requires exact original
