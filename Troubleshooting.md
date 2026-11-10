@@ -108,6 +108,11 @@ resulting pairing code through that ticket. Refresh status and review the named
 investigator, reporter, ticket, scope and processing policy before approving.
 Pairing by itself grants no diagnostic access. Revoke in HA after the session.
 
+From v2.12.1672, investigator email identities and access receipts in the Support
+card show the PowerSync support contact, `dev@powersync.cc`. This also applies
+to saved receipts. Ticket details, matching phrases and sharing approvals still
+identify the session you are reviewing. Update through HACS and restart HA.
+
 This feature reads selected cached values and recorded events. It cannot change
 energy settings, control devices, refresh hardware or provide AI chat. It needs
 no native mobile setting and is independent of ChatGPT optimizer sign-in.
