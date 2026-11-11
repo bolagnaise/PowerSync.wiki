@@ -144,7 +144,7 @@ Inspect the inverter under supervision before calling this service. A restart or
 |---------|-------------|------------|
 | `power_sync.set_backup_reserve` | Set the hardware backup reserve / minimum SOC | `percent` required, 0-100 |
 
-Supported reserve writes: Tesla Powerwall, Sigenergy, Sungrow, FoxESS, GoodWe, Solax Hybrid, Fronius Reserva, SolarEdge, and Neovolt / Bytewatt when the upstream reserve/cutoff entity exists. ESY Sunhome, SAJ H2/HS2, and direct Anker X1 Modbus do not expose a validated PowerSync backup reserve write path, so the call is logged as unsupported or no-op for those systems.
+Supported reserve writes: Tesla Powerwall, Sigenergy, Sungrow, FoxESS, GoodWe, Solax Hybrid, Fronius Reserva, SolarEdge, and Neovolt / Bytewatt when the upstream reserve/cutoff entity exists. GoodWe shared control verifies on-grid reserve through the selected GoodWe Experimental connection and leaves off-grid DOD unchanged. Charge, discharge, Hold SoC and restore use the same connection and fresh device register readback; the EMS controls and telemetry must belong to the same loaded GoodWe device. ESY Sunhome, SAJ H2/HS2, and direct Anker X1 Modbus do not expose a validated PowerSync backup reserve write path, so the call is logged as unsupported or no-op for those systems.
 
 Tesla currently rejects reserve values from 81-99%; PowerSync clamps those requests to 100%.
 
