@@ -234,3 +234,9 @@ The battery controls and status summary show **Starting charge…** or **Startin
 **Right now** and **Battery controls** identify the recorded command source: **Optimiser control**, **Manual override**, **Automation control**, or **Price spike control**. An optimiser-started charge or discharge is no longer labelled as a manual command. If the source is missing or unrecognised, the cards show **Battery control active**. The remaining time describes the current command and can change when the optimiser replans.
 
 A manual Restore no longer reports failure solely because Native Max settings were restored while physical settling is still being checked. Control ownership and recovery remain held until verification finishes; settings and readback failures still report an error. Check measured Battery Power and Grid Power to confirm physical behaviour.
+
+### Today’s weather and live power
+
+The Right now weather chip shows the site’s current temperature, forecast high and low, cloud cover by hour, and today’s dawn, sunrise, sunset and dusk. Times use Home Assistant’s timezone. Missing cloud hours are shown as gaps and a partial average; hourly temperature ranges are labelled as estimates from available forecasts. Failed forecast refreshes retain same-day values with an out-of-date notice and retry after a minute. No weather entity is required for the daylight section.
+
+The iOS and Android apps show the same weather details for Home Assistant connections after updating the integration and app. Older integrations hide the chip. Self-consumption status describes measured solar and battery flow, including solar powering the home while charging the battery. Energy-flow backgrounds without a car hide its labels.
