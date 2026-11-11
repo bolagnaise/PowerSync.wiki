@@ -504,3 +504,7 @@ In **EV Charging → Shared charger vehicles**, add each car with its SOC sensor
 Stop charging, unplug the current car and wait for a fresh disconnected charger reading before changing the selection. PowerSync refuses a change while a charger command, charging session or recovery is still active. Vehicle identification is manual. Missing selection or unavailable selected-car SOC blocks Smart Schedule charging rather than borrowing another car's battery percentage.
 
 The configured power meter and connector-status sensor must describe the physical charger. That meter contributes once to EV/Home load accounting whichever car is connected. Existing single-car setups continue to work until shared-charger profiles are configured. Update through HACS and restart Home Assistant to use this feature.
+
+## Measured charging sources
+
+During uninterrupted measured charging, PowerSync reconciles stepped battery SOC readings against the cumulative measured charge. This prevents normal SOC update timing from gradually replacing known charging sources with unknown energy and changing the stored-energy cost used by optimization. Previously accumulated unknown energy is retained; telemetry gaps, discharge, capacity changes and restarts start a new measurement period.
