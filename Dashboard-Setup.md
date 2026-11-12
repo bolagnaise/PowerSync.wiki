@@ -240,3 +240,9 @@ A manual Restore no longer reports failure solely because Native Max settings we
 The Right now weather chip shows the site’s current temperature, forecast high and low, cloud cover by hour, and today’s dawn, sunrise, sunset and dusk. Times use Home Assistant’s timezone. Missing cloud hours are shown as gaps and a partial average; hourly temperature ranges are labelled as estimates from available forecasts. Failed forecast refreshes retain same-day values with an out-of-date notice and retry after a minute. No weather entity is required for the daylight section.
 
 The iOS and Android apps show the same weather details for Home Assistant connections after updating the integration and app. Older integrations hide the chip. Self-consumption status describes measured solar and battery flow, including solar powering the home while charging the battery. Energy-flow backgrounds without a car hide its labels.
+
+## Today so far: average net energy cost
+
+The average is net electricity cost divided by the energy used at home. Net cost includes the configured supply charge and subtracts export earnings and applicable credits. It is not the tariff paid for grid imports or the acquisition cost of energy stored in the battery.
+
+Solar and free-window battery charging can therefore coexist with a positive household average. The stored-battery acquisition guard uses its separate tracked energy inventory.
