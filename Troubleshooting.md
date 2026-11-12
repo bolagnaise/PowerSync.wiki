@@ -586,6 +586,12 @@ session change, update through HACS and restart Home Assistant. Leave recovery
 storage unchanged. For an unresolved provider error, retain the existing full HA
 exception at its timestamp; an extra charging attempt is not needed.
 
+### Pedro BLE current setting accepted but charging remains held
+
+With PowerSync v2.12.1681, an unchanged current setting can be confirmed from the bridge's native **Current limit sample**, even when HA suppresses an identical **Charging amps** update. Update PowerSync through HACS and restart HA, then rebuild the original Pedro bridge YAML with the v2.12.1681 freshness or stop-recovery package references in the [BLE recovery guide](https://github.com/bolagnaise/PowerSync/blob/main/docs/tesla-ble-stop-recovery.md). Keep the existing identity, keys and pairing. The Current limit sensor and Current limit sample must keep their default entity IDs and belong to the same ESPHome device as Charging amps.
+
+An HA-only update does not add the sample, and publication does not prove the bridge is updated. Existing held command history still needs the documented complete-inventory recovery action, with stopped-vehicle proof and its normal prerequisites. A stale number, a general Last update timestamp, or power alone cannot confirm a current-setting command. This addition applies to Pedro firmware, not yoziru.
+
 ## FoxESS
 
 | Issue | Solution |
