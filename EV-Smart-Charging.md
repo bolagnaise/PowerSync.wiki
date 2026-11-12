@@ -83,6 +83,30 @@ For Generic chargers, Price-Level releases its home-battery preservation request
 
 Recent PowerSync commands and fresh restart recovery state take priority over delayed telemetry. A stop acknowledgement is not proof that charging physically stopped; check fresh charger power/status when confirming the result.
 
+### Retained Tesla EV headroom
+
+An uncertain charging command can retain EV headroom and block Powerwall grid
+charging after the EV session ends. From v2.12.1680, an ended ownership lease no
+longer blocks read-only recovery when the native Fleet API or Teslemetry source
+still matches and no command or hazard remains unresolved. Fresh stopped-vehicle
+and local-meter proof is still required; stale or disconnected status alone does
+not clear the reservation.
+
+Use **Developer Tools → Actions → PowerSync: Inspect Tesla EV recovery status**
+for the affected VIN. The `headroom_recovery` response shows the reservation,
+command and settlement route checks, sidecar hold and native-source verdict.
+`no_retained_history` concerns command history and does not establish that no
+headroom reservation remains. Inspection does not refresh data or issue controls.
+
+If natural fresh reports have not settled the reservation, **PowerSync: Recover
+EV charging headroom** can request up to two independent vehicle reads and local
+meter updates with **Allow provider refresh** enabled. Teslemetry reads may use
+credits. It does not wake the vehicle or send charging commands; unavailable or
+conflicting proof leaves the reservation held. `reservation_cleared: true` means
+durable release, after which normal battery admission checks still apply. For a
+refusal, preserve the record and send the response and time; no store edit or
+test Start is needed. Update through HACS and restart Home Assistant first.
+
 When a Tesla Price-Level session is waiting for transport recovery, its status
 shows a pending start and the recovery reason rather than confirmed charging.
 The managed session retains ownership while it waits, and a high-price decision
