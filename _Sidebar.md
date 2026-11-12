@@ -10,6 +10,7 @@
 - [Smart Optimization](Smart-Optimization)
 - [Optimization settings](Optimization-Settings)
 - [HA optimiser access](HA-Optimiser-Access)
+- [Ongoing HA diagnostics](Ongoing-HA-Diagnostics)
 - [EV charging](EV-Smart-Charging)
 - [EV load management](EV-Load-Management)
 - [Advanced settings](Advanced-Features)

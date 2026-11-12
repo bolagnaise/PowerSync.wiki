@@ -27,6 +27,7 @@ The [battery directory](Battery-System-Setup) covers Tesla, Sigenergy, Sungrow, 
 - [Curtailment](Curtailment) and [separate AC inverter control](AC-Inverter-Curtailment)
 - [Advanced settings](Advanced-Features), including [network envelope monitoring](Network-Export-Limits)
 - [Controls and automations](Controls-and-Automations)
+- [Optional ongoing HA diagnostics](Ongoing-HA-Diagnostics) for Codex and Claude
 
 ## Reference
 
