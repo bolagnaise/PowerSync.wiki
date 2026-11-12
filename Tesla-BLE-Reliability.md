@@ -26,3 +26,5 @@ exact firmware commit. Historical unknown outcomes remain unknown; they cease
 to block normal admission after operational reconciliation. This does not claim
 a vehicle queue-drain guarantee. Preserve the journal, pairing and physical
 inventory; an integration update cannot add missing firmware capability.
+
+From v2.12.1683, charging-current confirmation also accepts the companion current-limit sample when Home Assistant has added a device-name prefix, such as `sensor.garage_teslablefbd_current_limit_sample`. The sample must remain uniquely associated with the same ESPHome device. Keep existing entity names; this correction requires a HACS update and Home Assistant restart, with no additional firmware rebuild when the current-limit sample is already present. It does not clear held command history automatically.
