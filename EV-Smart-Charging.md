@@ -448,7 +448,7 @@ Use **Developer Tools → Actions** or an HA automation to set a mode's enabled 
 
 Set `enabled` to true or false; repeating an action keeps that desired state. Existing mode settings are preserved. New installations use these actions rather than EV mode switches on the integration screen.
 
-**Existing Solar Surplus automations keep working:** the old switch retains its entity ID and remains callable, but is hidden from the normal UI. You can find it by showing hidden entities in Home Assistant's entity registry. Migration is optional: replace its switch action with `power_sync.set_solar_surplus_charging` when convenient.
+**Existing Solar Surplus automations keep working:** the old switch retains its entity ID and visibility. It is not hidden or removed, preserving device- and area-targeted switch actions too. Migration is optional: replace its switch action with `power_sync.set_solar_surplus_charging` when convenient. Only hide an old switch after migrating indirect automation targets too.
 
 To preserve a battery margin during a Scheduled Charging window, disable Scheduled when the battery reaches your threshold, and check the threshold at window start and after HA restarts too. Re-enable for the next day's window with the same SOC check. Allow a margin for telemetry/evaluation delays. Disabling Scheduled leaves Solar Surplus and Price Level eligible; it is not a blanket charger stop.
 
