@@ -161,6 +161,8 @@ holds.
 
 OCPP chargers connect via the Home Assistant OCPP integration. PowerSync can start/stop charging sessions and adjust the charge rate through it. The legacy OCPP WebSocket port setting is retained for existing installs, but current control expects charger entities from the HA OCPP integration. The mobile app includes an OCPP charger management screen — view connected chargers, start/stop, and monitor status.
 
+OCPP automation triggers use status and energy entities registered to the Home Assistant OCPP integration. Tesla BLE connection sensors, inverter or tariff status sensors, and unrelated energy sensors do not supply OCPP automation state. Updating this behavior does not clear an existing Tesla BLE recovery hold.
+
 ### Tesla Vehicle Charging
 
 Turning off native Tesla schedule rate management for the last vehicle releases
