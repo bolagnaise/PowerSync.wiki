@@ -308,7 +308,7 @@ In HA, open **Settings > Devices & Services > PowerSync > Configure > EV chargin
 
 Configure phase-current telemetry separately under **Configure > EV load management**. Use the installation's actual mains/EVSE limits rather than assuming a universal single/three-phase power value. The optimizer's total-site kW cap, session limit and phase-current limits are separate ceilings.
 
-In PowerSync Mobile, **Settings > EV Charging** opens **Smart Schedule**, **Solar Surplus**, **Scheduled Charging**, **Price-Level Charging**, **Home Power Setup** and **Your EVs & Chargers**. Choose the relevant mode or setup entry. These app controls and PowerSync automation actions are separate from HA Developer Tools services; see [Mobile App](Mobile-App) and [Controls and automations](Controls-and-Automations).
+In PowerSync Mobile, **Settings > EV Charging** opens **Smart Schedule**, **Solar Surplus**, **Scheduled Charging**, **Price-Level Charging**, **Home Power Setup** and **Your EVs & Chargers**. Choose the relevant mode or setup entry. The four charging modes also have Home Assistant enable/disable actions (see below). Other mobile automation actions are separate from HA Developer Tools services; see [Mobile App](Mobile-App) and [Controls and automations](Controls-and-Automations).
 
 ### Charging Parameters
 
@@ -433,3 +433,23 @@ The **Home charge forecast** below this switch lists the car's planned home wind
 ### Battery-powered charging near zero grid flow
 
 Scheduled charging with no grid import holds its rate while the home battery keeps measured grid flow within the configured tolerance. Small fluctuations inside that tolerance do not reduce the rate repeatedly. Inverter capacity limits and reductions for grid imports above tolerance still apply.
+
+
+## Home Assistant charging mode actions
+
+Use **Developer Tools → Actions** or an HA automation to set a mode's enabled state:
+
+| Action | Parameters |
+| --- | --- |
+| `power_sync.set_solar_surplus_charging` | `entry_id`, `enabled` |
+| `power_sync.set_scheduled_charging` | `entry_id`, `enabled` |
+| `power_sync.set_price_level_charging` | `entry_id`, `enabled` |
+| `power_sync.set_smart_schedule_charging` | `entry_id`, `enabled`, exact configured `vehicle_id` |
+
+Set `enabled` to true or false; repeating an action keeps that desired state. Existing mode settings are preserved. New installations use these actions rather than EV mode switches on the integration screen.
+
+**Existing Solar Surplus automations keep working:** the old switch retains its entity ID and remains callable, but is hidden from the normal UI. You can find it by showing hidden entities in Home Assistant's entity registry. Migration is optional: replace its switch action with `power_sync.set_solar_surplus_charging` when convenient.
+
+To preserve a battery margin during a Scheduled Charging window, disable Scheduled when the battery reaches your threshold, and check the threshold at window start and after HA restarts too. Re-enable for the next day's window with the same SOC check. Allow a margin for telemetry/evaluation delays. Disabling Scheduled leaves Solar Surplus and Price Level eligible; it is not a blanket charger stop.
+
+Settings apply through the normal EV evaluation cycle; Solar Surplus also uses its existing disable cleanup. Successful action completion proves saved eligibility, not a physical charging stop. Monitoring Mode and existing ownership and provider safeguards still apply.

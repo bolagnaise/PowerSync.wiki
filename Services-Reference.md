@@ -478,3 +478,15 @@ an unavailable readback does not establish restoration. Confirm battery and
 grid power separately to establish the physical result.
 
 A manual or automation `force_discharge` request with omitted or zero `power_w` selects Max. When native safety checks allow it, PowerSync releases timed local control and uses the previous tariff method, allowing larger systems to use their native output beyond a timed-command ceiling. Positive kW targets retain local control. Site export limits and the current reserve remain effective; Restore normal returns the captured tariff and settings. For larger sites, a tighter software export limit is temporarily enforced at the gateway and verified before tariff upload; failed takeover is explicit. The temporary limit remains through physical settling and is restored only while PowerSync still owns it.
+
+
+## EV charging mode actions
+
+| Action | Purpose | Required fields |
+| --- | --- | --- |
+| `power_sync.set_solar_surplus_charging` | Enable/disable Solar Surplus | `entry_id`, boolean `enabled` |
+| `power_sync.set_scheduled_charging` | Enable/disable Scheduled Charging | `entry_id`, boolean `enabled` |
+| `power_sync.set_price_level_charging` | Enable/disable Price Level | `entry_id`, boolean `enabled` |
+| `power_sync.set_smart_schedule_charging` | Enable/disable one existing Smart Schedule | `entry_id`, boolean `enabled`, exact configured `vehicle_id` |
+
+These Home Assistant actions preserve other charging settings and apply through the normal EV control cycle. They do not force charging or bypass safeguards. Other modes may still charge after one is disabled. Existing Solar Surplus switch entity IDs remain callable for automation compatibility and are hidden from the normal UI; new setups use actions. See [EV Smart Charging](EV-Smart-Charging#home-assistant-charging-mode-actions) for details.
