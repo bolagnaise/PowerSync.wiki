@@ -107,6 +107,8 @@ PowerSync now registers its own built-in `custom:power-sync-energy-flow` card an
 
 You do not need to install `tesla-style-solar-power-card` for the PowerSync dashboard. `power-flow-card-plus` remains optional for custom dashboards and as a legacy fallback path.
 
+The energy-flow animation illustrates allocations from the site power readings; it does not measure which source supplies each device. Solar is allocated to household load first. Where EV power is shown separately, the Home figure excludes that EV draw, while Tesla may include it in Home. A missing animated branch alone does not establish that charging has stopped.
+
 ## Installation
 
 The dashboard is auto-created when PowerSync loads. It appears in your sidebar as **PowerSync**.
