@@ -245,6 +245,21 @@ Paired LAN Powerwalls use timed local battery control as the primary path for op
 
 When native tariff control is selected, starting Max waits for any earlier PowerSync price-tariff upload to finish before saving the restore tariff. New price uploads defer during that handoff. This prevents a price refresh from interrupting native charge acquisition; changes made by another controller remain protected, and the original request deadline still applies.
 
+## Powerwall export at low SOC
+
+At or below **20% usable SOC**, optimiser-planned Powerwall export uses tariff
+forcing, including when **Local V1R** is selected. Your configured reserve floor,
+export permission and site export limits still apply. This changes the control
+route; it does not impose a new 20% reserve floor.
+
+If a local export crosses 20%, PowerSync releases local control and requests a
+fresh plan that accounts for tariff forcing without a precise kW target. The
+tariff action keeps its route until restored, and its original settings are
+recovered through the normal restart-safe cleanup. No local startup pulse is
+used for this low-SOC export. Manual kW requests keep their existing behaviour.
+Battery Mode shows `powerwall_native_tariff` and the `low_usable_soc_export`
+reason; Battery Power and Grid Power show the measured result.
+
 ## Powerwall export permission readback
 
 From v2.12.1530, native Max discharge can read the exact export permission from Tesla cloud when the paired gateway omits it. PowerSync records whether the original value came from V1R or cloud and uses that source for confirmation and restoration. Local battery telemetry, reserves and site limits still need to pass their own checks.

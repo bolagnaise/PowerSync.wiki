@@ -468,6 +468,12 @@ Amber battery entities report SOC, power, capacity, connectivity, activity, cont
 
 ## Local Powerwall dispatch status
 
+For optimiser-planned export at or below 20% usable SOC, Battery Mode reports
+`control_path: powerwall_native_tariff` and
+`control_route_reason: low_usable_soc_export`. This tariff route can be active
+while the saved preference remains Local V1R. Its `accepted` status records a
+command acknowledgement; Battery Power and Grid Power establish actual output.
+
 During local Force Charge/Discharge, Battery Mode attributes include `control_path: powerwall_local_dispatch`, `command_status`, `hardware_expires_at` and `physical_effect: unverified`. The hardware expiry describes the last acknowledged short lease, while the normal force timer describes the requested window. `pending` has no acknowledgement yet; `accepted` is a command acknowledgement; `restore_pending` means release has not been confirmed. Compare measured Battery Power and Grid Power to establish actual output. An accepted command alone is not physical confirmation.
 
 For paired Powerwall dispatch, Battery Mode also reports `requested_power_w`, acknowledged `battery_power_w` and observed `gateway_charge_limit_w` / `gateway_discharge_limit_w` when available. These describe the request and command acknowledgement. Measured Battery Power and Grid Power remain the physical evidence.
