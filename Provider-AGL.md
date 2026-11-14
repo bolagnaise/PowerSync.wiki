@@ -10,7 +10,9 @@ Configure **17:00–21:00 feed-in tariff** and **Off-peak feed-in tariff** from 
 
 Daily/monthly supply fields belong to this provider model. For a Cost Neutral target, review **Smart Optimization > Core goals > Daily supply charge** separately. AGL VPP events are a different feature; choosing AGL pricing does not enroll PowerSync as a VPP controller.
 
-Updating and restarting automatically repairs an unchanged older automatic preset and preserves its prices and evening export reward. Manual selection and edited tariffs retain their saved definitions.
+The evening export reward retains your configured import prices. A peak import period continues through the reward window even when the tariff also has an all-day off-peak fallback.
+
+Updating and restarting automatically repairs unchanged generated reward schedules using their saved import tariff and reward settings, along with unchanged older automatic calendars. Hand-edited schedules are preserved; review and save those through the tariff editor if their reward periods overlap incorrectly.
 
 For a fresh setup, including reinstalling the integration, the tariff chosen
 during setup replaces any tariff retained from an earlier installation.
