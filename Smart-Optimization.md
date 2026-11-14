@@ -455,9 +455,9 @@ Strict structured-output support is still required. Changing only the OpenRouter
 model preserves the saved API key; switching providers requires that provider's key.
 
 <p align="center">
-  <img src="images/app-optimization.png" alt="Smart Optimization summary — current & next action" width="200"/>
-  <img src="images/app-action-plan.png" alt="24-hour action plan" width="200"/>
-  <img src="images/app-price-chart.png" alt="TOU schedule and 48-period price forecast" width="200"/>
+  <img src="images/app-optimization.png" alt="Optimizer — status and today's forecast" width="200"/>
+  <img src="images/app-action-plan.png" alt="Optimizer plan — inspecting a planned interval" width="200"/>
+  <img src="images/app-price-chart.png" alt="Optimizer plan — prices, battery level and actions, 12 hours measured and 24 hours planned" width="200"/>
 </p>
 
 ---
