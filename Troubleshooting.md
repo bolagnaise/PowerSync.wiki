@@ -681,6 +681,7 @@ PowerSync does not use GoodWe Off-grid mode as an automatic curtailment fallback
 | Issue | Solution |
 |-------|----------|
 | Charger not responding | Verify the OCPP HA integration is connected and the charger is online |
+| Native EV battery level is unknown on a single AC charger | Configure the EV battery-level sensor in PowerSync. Version 2.12.1702 fixes discovery when the HACS OCPP session-current-limit entity was mistaken for another charger. Global EV sensor fallback remains disabled when multiple chargers make the vehicle binding ambiguous |
 | Start charging fails | Check charger state — some chargers require a specific connection state before starting |
 | Repeated start/stop failures | A circuit breaker activates after 3 consecutive failures with a 5-minute cooldown |
 
