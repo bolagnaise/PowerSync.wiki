@@ -461,3 +461,7 @@ Set `enabled` to true or false; repeating an action keeps that desired state. Ex
 To preserve a battery margin during a Scheduled Charging window, disable Scheduled when the battery reaches your threshold, and check the threshold at window start and after HA restarts too. Re-enable for the next day's window with the same SOC check. Allow a margin for telemetry/evaluation delays. Disabling Scheduled leaves Solar Surplus and Price Level eligible; it is not a blanket charger stop.
 
 Settings apply through the normal EV evaluation cycle; Solar Surplus also uses its existing disable cleanup. Successful action completion proves saved eligibility, not a physical charging stop. Monitoring Mode and existing ownership and provider safeguards still apply.
+
+## EV SoC sensors with OCPP
+
+A single OCPP charger can reuse **EV battery SoC sensor** and **Fallback EV battery SoC sensor** from EV Charging options with **Generic charger enabled** off. Both sensors must describe the same car. Native OCPP SoC takes priority; unavailable or invalid readings fall back to those sensors. The EV display, Smart Schedule and target-SoC checks share the resolved value. Smart Schedule waits for a usable SoC and requests a stop if its session loses that reading. Multiple OCPP chargers are not assigned the global sensor pair automatically. See [EV SoC setup and limitations](https://github.com/bolagnaise/PowerSync/blob/main/docs/ev-charging.md#ev-soc-sensors-with-ocpp).
