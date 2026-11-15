@@ -465,3 +465,7 @@ Settings apply through the normal EV evaluation cycle; Solar Surplus also uses i
 ## EV SoC sensors with OCPP
 
 A single OCPP charger can reuse **EV battery SoC sensor** and **Fallback EV battery SoC sensor** from EV Charging options with **Enable generic charger** off. Both sensors must describe the same car. Native OCPP SoC takes priority; unavailable or invalid readings fall back to those sensors. The EV display, Smart Schedule and target-SoC checks share the resolved value. Smart Schedule waits for a usable SoC and requests a stop if its session loses that reading. Multiple OCPP chargers are not assigned the global sensor pair automatically. See [EV SoC setup and limitations](https://github.com/bolagnaise/PowerSync/blob/main/docs/ev-charging.md#ev-soc-sensors-with-ocpp).
+# Generic chargers with on/off control
+
+For price-level battery-target control, a generic charger without an amps entity supports on/off operation. PowerSync pauses charging when the available budget cannot support its configured full charge rate; a switch cannot apply a reduced positive amp setting. Check the grid-import limit and battery-charge reservation when investigating a pause. Variable-rate control requires a supported amps entity; do not assign a kW entity to the amps field.
+
