@@ -824,3 +824,20 @@ Update through HACS and restart Home Assistant. A failed native configuration re
 
 Manual Hold SoC takes priority over optimizer actions, including EV battery-preservation requests. Optimizer cleanup must leave an active manual hold and its expiry timer intact. The EV Battery Hold setting can remain enabled while a manual hold is active; toggling the EV setting does not cancel the manual hold.
 
+## Support diagnostic feeds
+
+The PowerSync dashboard's **Support** card selects all six diagnostic feeds by
+default: versions and safe settings, energy readings and timestamps, optimizer
+plan and constraints, recorded control observations, structured diagnostic events,
+and selected diagnostic history. Review **Choose what to share** before getting
+a pairing code; you can deselect feeds. Access still requires approval of the
+named investigator and displayed scope in Home Assistant. HA Recorder history
+is a separate choice, and the default session does not share past history.
+
+For Tesla Fleet command refusals, recorded control observations and structured
+diagnostic events include the preparation result, source-binding check, vehicle
+state and charge-data timestamps before and after the existing refresh. These
+records are collected while an approved session includes either feed or local
+recording is enabled. They do not wake the car or issue commands, and a successful
+preparation check does not prove charging started. Use normal charging activity;
+there is no need to force additional failures just to produce diagnostics.
