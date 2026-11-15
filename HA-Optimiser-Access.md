@@ -38,3 +38,32 @@ The tables use the current form labels and help text. They list the conditional 
 | Field | Meaning / input | Fallback / limits |
 | --- | --- | --- |
 | Action | Select an action and choose Submit. Resume optimisation is only needed when requested above. Reset pairing disconnects this HA server. | Fallback refresh |
+
+## Refer friends
+
+
+Open **HA optimiser access** in the integration options to see your account's
+referral code and link. Administrators can also use the **Refer friends** card
+on the PowerSync dashboard. The same code is available in **Referrals** on your
+PowerSync account, including from Cloud settings.
+
+Your friend can choose Home Assistant or Cloud and must add the code before
+their first subscription payment. Only you earn a free month, after that payment
+succeeds. Trial periods and free invoices do not earn rewards. If you already
+subscribe through Stripe, your next full monthly renewal is free automatically.
+If you subscribe to both products when your friend pays, both receive a free
+renewal, including the current Cloud plan.
+
+Free accounts can earn and bank rewards. Activate a banked reward for one
+product from the referral page by verifying a card and agreeing to automatic
+renewal. No initial payment is required; normal monthly billing starts after
+the free month unless you cancel. GitHub sponsorship alone does not redeem
+Stripe rewards.
+
+You can earn up to 12 rewards each UTC calendar year across both products.
+Unused rewards do not expire and cover successive renewals. Self-referrals,
+detected shared payment identities and repeated paying accounts do not qualify.
+A refunded or disputed referral payment can reverse unused rewards. New trials
+require card verification and are limited per account and detected payment
+identity for each product. Referral information being unavailable does not
+change your existing optimiser access.

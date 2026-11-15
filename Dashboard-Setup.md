@@ -248,3 +248,15 @@ The iOS and Android apps show the same weather details for Home Assistant connec
 The average is net electricity cost divided by the energy used at home. Net cost includes the configured supply charge and subtracts export earnings and applicable credits. It is not the tariff paid for grid imports or the acquisition cost of energy stored in the battery.
 
 Solar and free-window battery charging can therefore coexist with a positive household average. The stored-battery acquisition guard uses its separate tracked energy inventory.
+
+## Refer friends
+
+HA administrators can use the **Refer friends** dashboard card to copy their
+paired account's referral code or link, check the annual reward count, refresh
+its status, or open the account's referral page. Pair through **HA optimiser
+access** first if a code is unavailable. Cached information is labelled when
+it cannot refresh; this does not change optimiser access.
+
+See [Referral rewards](HA-Optimiser-Access#refer-friends) for first-payment,
+free-month activation and billing rules. Update through HACS, restart Home
+Assistant and refresh the dashboard to load the new card.

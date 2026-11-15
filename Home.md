@@ -21,6 +21,7 @@ The [battery directory](Battery-System-Setup) covers Tesla, Sigenergy, Sungrow, 
 
 ## Features
 
+- [Referral rewards](HA-Optimiser-Access#refer-friends)
 - [Smart Optimization overview](Smart-Optimization) and [settings](Optimization-Settings)
 - [EV charging](EV-Smart-Charging) and [EV load management](EV-Load-Management)
 - [Weather and solar forecasts](Weather-and-Solar-Forecasts)
