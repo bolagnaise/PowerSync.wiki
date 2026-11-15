@@ -85,6 +85,13 @@ PowerSync saves the original soft limit before changing it and restores that exa
 
 The native path takes precedence over the option below when available. If no native number is exposed, PowerSync keeps using its existing Modbus mode. If a native control becomes unavailable during a session, PowerSync retains its restore obligation rather than switching controls.
 
+With simple mode, PowerSync releases an active limit when fresh telemetry shows
+the battery discharging below the configured Restore SOC Threshold, no grid
+export, and a nonnegative import price. This lets solar charge the battery when
+the Fronius and battery zero-export controllers would otherwise leave solar
+suppressed. Negative import prices and actual uneconomic export still take
+priority. Missing telemetry leaves the existing limit in place.
+
 ### Fronius-Specific Option: Load-Following Mode
 
 | Setting | Default | Description |
