@@ -531,3 +531,7 @@ The configured power meter and connector-status sensor must describe the physica
 ## Measured charging sources
 
 During uninterrupted measured charging, PowerSync reconciles stepped battery SOC readings against the cumulative measured charge. This prevents normal SOC update timing from gradually replacing known charging sources with unknown energy and changing the stored-energy cost used by optimization. Previously accumulated unknown energy is retained; telemetry gaps, discharge, capacity changes and restarts start a new measurement period.
+
+## EV battery preservation during battery charging
+
+EV home battery preservation blocks battery discharge while still allowing the optimizer to charge the battery. On GoodWe, a charging interval can use `charge_pv`; when that interval ends and EV preservation remains active, PowerSync reapplies `conserve`. Site import limits can reduce or pause EV charging even when the electricity price qualifies.
