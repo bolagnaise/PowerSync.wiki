@@ -202,6 +202,12 @@ The Solar Forecast sensor includes `solar_nowcast_enabled` and
 reduction. Older mobile apps preserve the setting when saving other weather
 preferences; use Home Assistant to change it until the separate mobile app update is available.
 
+## Plan updates
+
+From v2.12.1710, the dashboard keeps the last completed plan while a new calculation is running. Reserve adjustments and other planning stages finish before the replacement plan appears. A planned export still depends on execution safety checks; it is not proof of an accepted command or measured grid export.
+
+For Tesla Powerwall, changing the control method first restores the previous session. Once cleanup succeeds, its optimizer commitment and current-control status are cleared before replanning. If restoration cannot be confirmed, PowerSync retains the pending session and refuses the method change.
+
 ## Action Model
 
 | Action | What It Does | When It's Used |
