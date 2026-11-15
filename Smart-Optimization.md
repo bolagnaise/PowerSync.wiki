@@ -331,6 +331,14 @@ Tariff discharge still requires confirmed Grid Charging Off for every configured
 | Zero Setup | Built-in planning engine; battery routes and forecasts can require companion integrations |
 | Off-Grid Curtailment | Automatically islands the Powerwall during negative export prices (opt-in, Tesla only) |
 
+## Historical EV demand
+
+**Use historical EV data** is an optional setting under **Battery & Forecast Inputs**, off by default. While a car is away, PowerSync learns its weekday return time and remaining driving consumption from recorded vehicle battery and home-presence observations. For example, it can plan for charging after a 4 p.m. return and charge the home battery during a cheaper 10 a.m.–2 p.m. window when that is economical. Cheaper eligible charging later can still be preferable.
+
+Actual home presence and battery data replace the estimate on return. Historical estimates never authorise EV commands. Existing charging targets, deadlines, solar-only rules, price limits, site limits and home-battery preservation still apply. An authoritative external EV forecast takes precedence, including a valid forecast of zero demand.
+
+Learning needs at least two comparable weekday trips with usable battery and home-presence observations. PowerSync backfills available Recorder history and retains bounded local observations for up to 56 days of learning. A charging-power curve, an unplugged charger or a disconnected BLE bridge alone cannot establish when a car returns. Missing or insufficient evidence uses the existing forecast and reports a learning or unavailable state; it is not treated as zero demand. Household Away Mode suppresses routine predictions. A missed predicted return expires rather than moving forward every five minutes.
+
 ## Load Forecasting
 
 Battery-only sites can tick **No solar installed** in [Weather & solar forecast](Weather-and-Solar-Forecasts#sites-without-solar). PowerSync then plans with zero solar without requiring a forecast provider.
