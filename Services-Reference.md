@@ -493,20 +493,20 @@ These Home Assistant actions preserve other charging settings and apply through 
 
 ## Tesla battery output and native site limits
 
-These separate controls require a paired Tesla gateway and compatible signed-control firmware. Read current status before submitting a revision-bound request. Specify `entry_id` whenever more than one PowerSync entry exists.
+From v2.12.1713, paired V1R gateways provide these controls under **Controls → Advanced options** in the HA dashboard. Cloud and mobile use **Controls → More controls**. Select **Read control state** to refresh availability.
 
-| Service | Purpose | Required inputs |
+| Service | Purpose | Inputs |
 |---|---|---|
-| `power_sync.dispatch_battery_power` | Request a fixed battery output for a timed window | `power_w`, `duration_seconds`, `request_id`, `expected_control_revision` |
-| `power_sync.stop_battery_dispatch` | Stop the specific operation returned by the start request | `operation_id`, `request_id` |
-| `power_sync.set_native_site_limits` | Set persistent limits or manage their approval/recovery state | Operation-specific inputs below |
+| `power_sync.dispatch_battery_power` | Timed fixed output, Idle, or charge/discharge to a percentage | `power_w`, `duration_seconds`, `request_id`, `expected_control_revision`; optional `target_soc` and `takeover` |
+| `power_sync.stop_battery_dispatch` | Stop the returned owned operation | `operation_id`, `request_id` |
+| `power_sync.set_native_site_limits` | Persistent import/export limits and recovery | Nonnegative `import_limit_w` and/or `export_limit_w`, `request_id`, `expected_config_revision` |
 
-Battery output uses integer watts: positive discharges, negative charges. Zero hold is unavailable. Duration is an upper bound; infeasible requests are refused and infeasible renewals stop. Very short windows can be refused because a signed request must expire safely inside its window. `takeover: true` replaces another battery target only; stop legacy Force controls separately first. A successful command receipt does not verify physical tracking.
+Battery watts are signed: positive discharges, negative charges, and exactly zero holds idle. Optional `target_soc` is a whole percentage from 1 to 100 with nonzero power. PowerSync checks fresh SOC before initial and renewed commands and stops on reaching the target or maximum duration. The range is ±10,000 W and 60–86,400 seconds. Reserve, charging permission and site limits still apply. Legacy Force zero/omitted power retains its existing Max meaning.
 
-For native limits, supply nonnegative integer `import_limit_w` and/or `export_limit_w`, a unique `request_id`, and current `expected_config_revision` and `expected_approval_revision`. Omitted directions remain unchanged, and zero is an explicit limit. A native setting persists beyond Stop and restart. PowerSync preserves unrelated gateway settings and requires independent readback; an uncertain write blocks further acquisition until reconciliation.
+Site limits require no approval-document form or saved attestation. Omitted directions stay unchanged; zero is a hard limit. Limits persist after Stop and restart. PowerSync preserves other gateway settings and requires independent readback. `operation: restore` takes the latest owned `snapshot_id` and current configuration revision; restoration is refused if ownership changed. `operation: reconcile` checks uncertain writes. After re-pairing, an administrator can confirm a fresh baseline with `operation: rebaseline` and `confirm_pairing_change: true`. A supplied legacy `expected_approval_revision` must still match, but ordinary edits do not require it.
 
-`operation: approve` requires a Home Assistant administrator, approved maxima, `confirm_installation_limits: true`, a `document_reference`, an `approval_date` and the current approval revision. This records software authority and sends no hardware setting. Raising limits requires current approval; a saved baseline alone grants no permission. `operation: restore` needs an owned `snapshot_id` and current revisions and must remain within current approval. No unlimited/reset behavior is assumed.
+The **Backup preparation** section uses the existing guarded native Max Backup lifecycle. It keeps the house connected to the grid, respects charging permission and native caps, and offers **End this backup window** and **Check backup status**. Checking a healthy owned window leaves it running; a replacement created elsewhere is left untouched.
 
-Use `operation: reconcile` after an uncertain write; it reads the gateway after the acceptance window and requires two matching configurations. After replacing or re-pairing a gateway, an administrator can use `operation: rebaseline` with `confirm_pairing_change: true` and current configuration/approval revisions to archive old authority and record fresh limits without applying a setting. Approval must then be established again.
+Authenticated status endpoints are `/api/power_sync/powerwall/battery_dispatch`, `/api/power_sync/powerwall/native_site_limits` and `/api/power_sync/powerwall/backup_preparation`. Supply `entry_id` for multiple entries. Backup preparation accepts authenticated POST requests with `request_id` and `duration_minutes`, or `operation: cancel` plus the owned `operation_id`, or `operation: reconcile`. New automation modes require contract version 2; older clients retain legacy actions without overwriting new fields.
 
-Authenticated status is available from `/api/power_sync/powerwall/battery_dispatch` and `/api/power_sync/powerwall/native_site_limits`, with `entry_id` as a query parameter. The dashboard reads these automatically. See [Smart Optimization](Smart-Optimization) for planner, managed EV and external-controller boundaries.
+See [Advanced Powerwall Controls](Advanced-Powerwall-Controls) and [Smart Optimization](Smart-Optimization). Command acknowledgement, readback and measured physical effect remain separate evidence.
