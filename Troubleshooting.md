@@ -75,6 +75,7 @@ HACS and restart Home Assistant to remove listeners left by an older version.
 
 | Issue | Solution |
 |-------|----------|
+| Home Assistant reports startup waiting on PowerSync network export checks | Fixed in v2.12.1708. Update through HACS and restart Home Assistant. Slow optimization runs continue in the background while export safety checks remain in place |
 | No sensors appearing | Check that the integration is enabled in Settings > Devices & Services |
 | PowerSync fails to load after v2.12.1524 with `KeyError: 'power_sync'` or an entry-ID `KeyError` during settings startup | Update to v2.12.1525 or later through HACS and restart Home Assistant. This fixes the startup order and retains saved Powerwall settings recovery state. Re-pairing and deleting the integration are not needed for this error. |
 | Invalid API token | Verify tokens at Amber and Tesla provider (PowerSync/Teslemetry/Fleet) |
