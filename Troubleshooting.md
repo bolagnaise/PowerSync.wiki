@@ -819,3 +819,7 @@ complete cleanup. Update and restart Home Assistant before retrying **Tariff**.
 The native gateway configuration omits the charge-from-grid disallow flag when it is false. From **v2.12.1553**, PowerSync correctly reads that native default across firmware versions for manual V1R, native Max, scheduled charging and restoration. The firmware restriction introduced in v2.12.1552 has been removed.
 
 Update through HACS and restart Home Assistant. A failed native configuration read or explicit invalid permission value is still reported as unknown. Check battery power/SOC to confirm the result of charging and restoration.
+## Manual Hold SoC and EV battery preservation
+
+Manual Hold SoC takes priority over optimizer actions, including EV battery-preservation requests. Optimizer cleanup must leave an active manual hold and its expiry timer intact. The EV Battery Hold setting can remain enabled while a manual hold is active; toggling the EV setting does not cancel the manual hold.
+
