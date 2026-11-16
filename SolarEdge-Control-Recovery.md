@@ -40,3 +40,11 @@ It sends inverter writes in one case: restoring the saved baseline of a dispatch
 A successful reconciliation clears the retained transaction and allows the next command to capture its baseline. Review the control-health attributes before resuming automatic dispatch. Reconciliation does not restore an earlier force command or timer.
 
 Storage readback cannot validate an uncertain active-power curtailment write. The reconciliation service leaves that block in place; recovery requires separate validation of the active-power controls.
+
+## Confirming solar restoration
+
+From v2.12.1722, restoring SolarEdge active-power curtailment requires a fresh readback of the 100% limit. A successful write acknowledgement alone no longer clears PowerSync's existing curtailment state. PowerSync briefly checks for delayed application without repeating the write during that check.
+
+For a separately configured SolarEdge AC inverter, an unconfirmed restore retains an existing curtailment state for the normal restore checks. For SolarEdge battery control, an uncertain transaction retains its saved obligation and can require supervised recovery as described above. This change does not clear an existing reconciliation block.
+
+A confirmed 100% limit establishes that the output cap was released. It does not prove solar generation: night, insufficient sunlight, inverter protection or another controller can still affect output.
