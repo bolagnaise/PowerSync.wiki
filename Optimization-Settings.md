@@ -137,6 +137,12 @@ with the configured floor, evaluated price, permission and reason. The separate
 `profit_max_solar_export` attributes explain solar eligibility and hold state.
 A passing price check alone does not mean a command was sent or accepted.
 
+For FoxESS, a solar export hold temporarily sets the maximum charge current to
+zero and verifies the reading. A verified hold remains eligible when later polls
+observe that zero. The `hold.plan.targets` value is the saved limit to restore
+when the hold ends, not the limit requested during the hold. Battery power may
+still show the previous sample until the next provider update.
+
 From v2.12.1523, PowerSync compares a Profit Max solar-export plan with the same
 plan allowing solar charging, while preserving reserves, limits, schedules and
 provider restrictions. It removes discretionary solar-export holds when storing
