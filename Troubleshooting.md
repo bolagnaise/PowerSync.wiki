@@ -826,6 +826,12 @@ Manual Hold SoC takes priority over optimizer actions, including EV battery-pres
 
 ## Support diagnostic feeds
 
+From v2.12.1725, if support initialization times out during a busy Home Assistant
+startup, PowerSync retries once after HA finishes starting. A temporary session
+still needs approval again after a restart. If the Support card keeps returning
+`404: Not Found`, attach the PowerSync support startup warning from the HA log to
+your existing ticket; repeated pairing attempts do not repair a missing endpoint.
+
 The PowerSync dashboard's **Support** card selects all six diagnostic feeds by
 default: versions and safe settings, energy readings and timestamps, optimizer
 plan and constraints, recorded control observations, structured diagnostic events,
