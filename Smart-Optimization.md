@@ -91,9 +91,15 @@ The optimizer displays the active fallback and its reason. If Open-Meteo is miss
 
 ## Battery efficiency learning at full charge
 
-From v2.12.1751, **Learn battery efficiency** can use a cycle that reaches 100% and then settles near its starting charge level. PowerSync measures AC battery energy through the full charge during normal operation. Learning needs at least five valid cycles across three local days and 1.5 equivalent full cycles.
+Round-trip efficiency is the energy returned by the battery divided by the energy used to charge it. At 80%, each 10 kWh charged returns about 8 kWh. PowerSync compares a cycle that returns to its starting charge level so the estimate excludes energy still stored in the battery.
 
-In Home Assistant, open **Developer Tools → States** and select the Battery Power Forecast sensor. Its `efficiency_learning` attribute shows the valid cycle count, confidence, measured estimate and applied value.
+From v2.12.1752, **Learn battery efficiency** can follow a cycle through 100% or 0% and finish measuring it while the battery is still charging or discharging. The cycle starts and ends away from those limits. Learning uses paired battery power and charge level from normal operation. Missing, stale, or contradictory readings invalidate the unfinished cycle.
+
+The Smart Optimization plan shows the measured estimate, the evidence behind it, and the efficiency used by the current plan. Learning needs at least five valid cycles across three local days and 1.5 equivalent full cycles. Until then, planning uses 84.64%. With enough evidence, the planning value moves gradually. The arbitrage calculation uses the lower of that value and 84.64%.
+
+PowerSync retains accepted cycles for 30 days. A Home Assistant restart discards an unfinished cycle. Turning learning off restores the default planning value.
+
+In Home Assistant, open **Developer Tools → States** and select the Battery Power Forecast sensor. Its `efficiency_learning` attribute shows the valid cycle count, confidence, measured estimate, applied value, and the reason for the most recent rejection.
 
 ## Saving accounting and learning history
 
