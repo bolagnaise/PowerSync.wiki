@@ -222,6 +222,10 @@ Created automatically for systems that report individual solar string data.
 |--------|-----------|------|-------------|
 | PV DC Power | `sensor.power_sync_pv_dc_power` | kW | DC-coupled solar array power |
 | PV AC Power | `sensor.power_sync_pv_ac_power` | kW | AC-coupled solar inverter power |
+| Grid Status | `sensor.power_sync_grid_status` | — | `Active` when on-grid; `Inactive` when off-grid, either automatically or manually |
+| Sigenergy Off-Grid | `binary_sensor.power_sync_sigenergy_islanded` | — | On when the plant reports off-grid; off when it reports on-grid |
+
+Grid status is read through PowerSync's existing Modbus TCP connection at plant address 247. The Grid Status attributes include `on_off_grid_status` (0: on-grid, 1: automatic off-grid, 2: manual off-grid) and `grid_sensor_connected`, which reports gateway/meter connectivity separately. A disconnected meter or zero grid power does not by itself mean the plant is off-grid. Failed reads and unsupported status values show unknown rather than retaining the previous grid state.
 
 ### FoxESS
 
