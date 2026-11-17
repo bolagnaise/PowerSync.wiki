@@ -332,6 +332,11 @@ and make no provider refresh, wake or charging request. Stale, incomplete or
 non-advancing reports keep the hold; sufficiently fresh stopped/zero reports
 allow the existing recovery checks to release it.
 
+`native_route_diagnostics` reports producer-binding and ownership-session matches
+separately. A new PowerSync-owned plan can carry the same verified native
+connection out of a completed session's old lease automatically. Actual
+provider/entity changes, unresolved commands and finite cleanup remain blocked.
+
 Native Fleet/Teslemetry/Tessie current and limit requests retain their actual
 HA service value and unit before dispatch. Historical missing values stay missing.
 

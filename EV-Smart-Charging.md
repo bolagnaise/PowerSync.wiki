@@ -75,6 +75,12 @@ Solar Surplus now reaches that recovery path even when an uncertain Start left
 a nonzero possible current and vehicle telemetry is unavailable. That possible
 load stays reserved for electrical safety and does not count as available solar.
 
+A new PowerSync-owned plan can also reuse the same verified native connection
+when a completed session's old ownership lease was blocking it. The handoff
+preserves history and does not issue a charging command; normal fresh-data,
+ownership and electrical checks still govern the new plan. Actual connection
+changes and unfinished cleanup remain protected.
+
 Scheduled Charging reconciles each eligible Tesla separately, including cars
 already charging under Solar Surplus. It can take over Solar Surplus through
 the existing ownership policy, but preserves Manual, external and Smart
@@ -477,4 +483,3 @@ A single OCPP charger can reuse **EV battery SoC sensor** and **Fallback EV batt
 # Generic chargers with on/off control
 
 For price-level battery-target control, a generic charger without an amps entity supports on/off operation. PowerSync pauses charging when the available budget cannot support its configured full charge rate; a switch cannot apply a reduced positive amp setting. Check the grid-import limit and battery-charge reservation when investigating a pause. Variable-rate control requires a supported amps entity; do not assign a kW entity to the amps field.
-
