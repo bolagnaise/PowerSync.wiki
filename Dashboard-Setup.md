@@ -130,6 +130,8 @@ For the energy-flow scene, optional weather and PV string entities are auto-dete
 
 The generated energy-flow picture shows up to two distinct vehicles that are home and plugged in, including cars waiting to charge. Each car keeps its own name, battery level and measured power; selecting a different car in the charging controls does not change which cars appear in the picture. Unknown power appears as `--`. Custom standalone energy-flow cards can continue using their configured EV entities. After updating PowerSync and restarting Home Assistant, refresh the browser to load the updated picture.
 
+For a standalone Zaptec charger, the picture can show the battery percentage from a connected BYD discovered through the BYD Home Assistant integration. Automatic matching requires one BYD and no competing EV loadpoint; shared charger profiles use their explicitly selected vehicle. Unavailable battery readings or ambiguous vehicle associations remain `--%`. This display uses existing Home Assistant readings and does not change charging control.
+
 ### Mobile Energy Summary
 
 The mobile dashboard's Day, Week, Month, and Year tabs use the integration's calendar-history energy rows. For non-Tesla systems with a dynamic tariff, longer-period import cost and export earnings are estimates based on those period energy totals and the current half-hour tariff schedule; they are not historical invoice totals.
