@@ -198,6 +198,16 @@ Profit Max does not override demand charge protection, grid charging disabled se
 
 On systems with a reversible, readable charge-only control, Profit Max can defer solar charging during a high feed-in-price interval and export that solar directly when a cheaper, reachable replenishment interval exists later in the 48-hour plan. This is built into Profit Max rather than exposed as another switch or target SOC.
 
+Forecast solar above a known site export limit can replenish the battery without
+forgoing feed-in income, because that portion would otherwise be curtailed.
+Profit Max can use this finite portion to fund an earlier solar-export hold,
+even when the later feed-in rate is higher. Solar within the export limit keeps
+its normal feed-in opportunity cost. This uses the forecast PowerSync receives;
+it cannot recover solar potential already clipped out of that forecast or model
+a separate hybrid inverter AC conversion limit. Export holds still block all
+battery charging, including DC solar above that conversion limit.
+
+
 The supported control paths are Sigenergy Modbus, Sungrow SH Modbus (including dual-inverter systems), FoxESS Modbus/entity/cloud variants with authoritative charge-limit readback, SolaX Modbus entities, Fronius Reserva/GEN24 Block Charging, and Neovolt No Battery Charge. Availability is checked for the actual configured variant before planning and again before hardware control. A supported family therefore remains on normal control when a required entity, device, current normal value, export limit, or verification readback is unavailable.
 
 PowerSync persists the exact adapter version, every target, and each target's current normal value before changing hardware. It reports Solar Export only after every target verifies the charge block. Any preparation, write, verification, or restoration failure attempts normal restoration on every target and falls back to ordinary self-consumption. From v2.12.1461, if that fallback also fails, PowerSync retains the previous execution status so a later cycle retries the restoration instead of treating it as complete. Execution status records the command result; fresh inverter telemetry is still needed to confirm physical operation. Incomplete cleanup remains persisted for retry and prevents another hold.
