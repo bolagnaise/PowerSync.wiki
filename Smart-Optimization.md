@@ -257,6 +257,15 @@ an avoidable discharge-and-recharge cycle. A later solar-only charge does not
 trigger this rule, and configurations that disable idle still use
 **SELF_CONSUMPTION** as requested.
 
+IDLE can also save battery energy for household use at a later, higher import
+price. When the plan has identified that later use, PowerSync preserves the hold
+even when the charge level is close to the optimiser reserve. You do not need to
+lower the reserve to retain this hold. Disable Idle, demand-window protection
+and Monitoring Mode still take precedence. On Tesla, Tariff control uses a
+temporary backup-reserve hold, while eligible Local V1R control requests zero
+battery power. A self-consumption slot allows the battery to supply the house
+if actual demand exceeds solar, even when the forecast shows no discharge.
+
 ### Charge By Time fallback plans
 
 When PowerSync uses a fallback plan, Charge By Time includes unused forecast
