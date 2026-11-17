@@ -325,6 +325,13 @@ identities, generation/revision and available request metadata. It performs no
 provider refresh, wake, control, history migration or hold removal, and does not
 end a manual-control session. Unloaded history is reported as unavailable.
 
+Status also includes `automatic_native_recovery`: the last passive attempt,
+its result and the next retry time. Background recovery checks continue after
+restart without an active charging session. They use existing native telemetry
+and make no provider refresh, wake or charging request. Stale, incomplete or
+non-advancing reports keep the hold; sufficiently fresh stopped/zero reports
+allow the existing recovery checks to release it.
+
 Native Fleet/Teslemetry/Tessie current and limit requests retain their actual
 HA service value and unit before dispatch. Historical missing values stay missing.
 

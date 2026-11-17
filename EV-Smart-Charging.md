@@ -66,6 +66,15 @@ shown as active only after its start command has successfully acquired that
 ownership; another mode's blocked start or stop decision does not replace the
 active owner or send a duplicate charger command.
 
+Native Tesla recovery holds are checked automatically after restart, including
+when no charging session is active. Background checks use existing complete,
+advancing stopped/zero-current/zero-power telemetry and never add cloud polling
+or wake the car. Slow, stale or incomplete telemetry keeps recovery pending;
+an eligible active plan can still use its existing bounded provider refresh.
+Solar Surplus now reaches that recovery path even when an uncertain Start left
+a nonzero possible current and vehicle telemetry is unavailable. That possible
+load stays reserved for electrical safety and does not count as available solar.
+
 Scheduled Charging reconciles each eligible Tesla separately, including cars
 already charging under Solar Surplus. It can take over Solar Surplus through
 the existing ownership policy, but preserves Manual, external and Smart
