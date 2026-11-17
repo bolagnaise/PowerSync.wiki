@@ -826,6 +826,12 @@ Manual Hold SoC takes priority over optimizer actions, including EV battery-pres
 
 ## Support diagnostic feeds
 
+From v2.12.1726, a temporary ongoing-support connection failure waits for the
+previous connection to end before reconnecting. PowerSync also verifies saved
+connection state before allowing diagnostic reads. If support confirms an
+authorization is already inactive, review the fresh invitation in Home Assistant;
+the update preserves the approval requirement.
+
 From v2.12.1725, if support initialization times out during a busy Home Assistant
 startup, PowerSync retries once after HA finishes starting. A temporary session
 still needs approval again after a restart. If the Support card keeps returning
