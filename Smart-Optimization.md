@@ -242,6 +242,8 @@ For Tesla Powerwall, changing the control method first restores the previous ses
 | **SELF_CONSUMPTION** | Battery operates naturally | Solar hours, moderate prices |
 | **OFF_GRID** | Physically disconnect from grid (Tesla only) | Negative export prices — avoids paying to export |
 
+The dashboard plan's **Current control** follows the live command in **Battery controls**, including its source, remaining time, and pending acknowledgement or restoration. It can change between optimiser calculations. A discharge request is not proof of export; check measured battery and grid power for the physical result.
+
 The charging plan's grid import and export include solar, battery charging and
 discharging, household use, and planned EV charging. When the battery serves the
 home while exporting, household use is counted once: for example, 6 kW of
