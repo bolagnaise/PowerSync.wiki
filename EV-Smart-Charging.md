@@ -102,6 +102,8 @@ For Generic chargers, Price-Level releases its home-battery preservation request
 
 Recent PowerSync commands and fresh restart recovery state take priority over delayed telemetry. A stop acknowledgement is not proof that charging physically stopped; check fresh charger power/status when confirming the result.
 
+For Tesla vehicles connected through Home Assistant's Tessie integration, charging recovery can request a fresh reading from the same vehicle when cached data cannot confirm its state. This read does not wake the car or clear unresolved command history. Charging still requires fresh vehicle confirmation and the existing ownership checks.
+
 ### Retained Tesla EV headroom
 
 An uncertain charging command can retain EV headroom and block Powerwall grid
