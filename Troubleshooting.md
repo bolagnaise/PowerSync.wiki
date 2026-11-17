@@ -826,6 +826,14 @@ Manual Hold SoC takes priority over optimizer actions, including EV battery-pres
 
 ## Support diagnostic feeds
 
+If **Review invitation** fails during ongoing support setup, the Support card
+explains recognized problems such as an expired invitation, a different setup
+identity, an invalid authority key or pending revocation. Keep the current setup
+identity and follow the displayed next step. For a different-identity message,
+share the identity already displayed under **Ongoing support setup** in your
+private ticket so support can replace the invitation. Review alone grants no
+access; the permissions still need your separate approval in Home Assistant.
+
 From v2.12.1726, a temporary ongoing-support connection failure waits for the
 previous connection to end before reconnecting. PowerSync also verifies saved
 connection state before allowing diagnostic reads. If support confirms an
