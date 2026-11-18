@@ -16,6 +16,8 @@ Select the cumulative import/export energy sensors requested by the form. Use si
 
 Ordinary base FiT remains separate from a capped premium top-up. Household use consumes site import allowances too. Do not replace the ordinary tariff with a permanently free rate after selecting an allowance model.
 
+The **Tariff today** card shows the configured free-import and premium-export hours even when PowerSync uses the ordinary rates. If the card says the allowance could not be verified, open **Developer Tools > States** and check the **CovaU Plan** sensor's **settlement_reason** and **quotas** attributes. If the allowance is used up, it applies again on the next tariff day once PowerSync has a valid meter baseline.
+
 ## Verify and update
 
 Confirm the chosen plan/distributor/effective terms, local windows, current tariff price and allowance status. Update the exact snapshot when the account terms change. A saved snapshot does not establish a settled retailer bill or physical dispatch; review [Smart Optimization](Smart-Optimization) and the battery route separately.
