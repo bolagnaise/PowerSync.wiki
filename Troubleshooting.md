@@ -752,6 +752,12 @@ logger:
 
 This enables detailed logging for all PowerSync components including optimization, battery control, and price coordination.
 
+On v2.12.1741 or later, a scheduled Tesla retry can log `Tesla Start withheld`
+with the reason it stopped before sending Start. If the scheduled retry fails
+during normal use, share a short PowerSync debug excerpt around that time,
+including the withheld line if present, the failed retry line, the time and
+timezone, and your PowerSync version. Leave the charging setup as it is.
+
 ## Optimiser access and recovery
 
 Use integration options → **Optimiser access** → **Refresh access** to verify account status. Licence permission can last up to seven days offline, capped by its source deadline; failed verification cannot extend a trial or expired permission. The phone's Cloud login does not grant HA access.
