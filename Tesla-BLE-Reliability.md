@@ -8,6 +8,8 @@ A paired value must agree with the displayed measurement before its timestamp ca
 
 After a single BLE write, PowerSync allows a finite 35-second confirmation budget and at most three exact-bridge read requests. It preserves ownership and request deadlines. Start requires fresh charging state and actual current or native power. A timeout remains uncertainty rather than a proven failure or permission to repeat the positive write.
 
+From v2.12.1736, PowerSync can show EV charging power during a recovery hold when the connected bridge supplies fresh, matching native charging and power samples. Home Load excludes that measured EV draw. A held command still requires recovery before PowerSync can issue new charging commands.
+
 Use [Inspect BLE recovery status](Services-Reference#inspect-ble-recovery-status)
 for read-only capabilities and current blockers. The Stop-only compatibility
 action remains available. From v2.12.1654, PowerSync adds
