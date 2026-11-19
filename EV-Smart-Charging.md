@@ -230,6 +230,8 @@ Sleeping or offline Fleet vehicles no longer keep an includes-EV Home Load unava
 
 With Solar Surplus enabled, PowerSync uses Tesla charging state and measured charging power to distinguish an active charge from a stopped session. When reliable telemetry reports stopped at 0 W, stale commanded current is removed from the surplus calculation and PowerSync can restart charging after the configured sustained-surplus delay. If either signal is unavailable, the previous commanded-load fallback remains in place rather than assuming the vehicle has stopped.
 
+Starting in PowerSync 2.12.1754, a drop below the minimum charging surplus clears the Start delay countdown. The full delay begins again when enough surplus returns.
+
 A manual Stop pauses automatic restarts for the selected Tesla for 15 minutes. PowerSync saves that pause before sending Stop so it can recover the pause after a Home Assistant restart. You can still start charging manually during the pause.
 
 After Solar Surplus requests a stop, the loadpoint shows a pending, unsuccessful
