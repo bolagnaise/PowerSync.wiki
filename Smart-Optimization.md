@@ -89,6 +89,12 @@ When Solcast reports that its daily API quota is exhausted, PowerSync uses a usa
 
 The optimizer displays the active fallback and its reason. If Open-Meteo is missing or has no forecast covering the planning window, PowerSync keeps usable Solcast cache and shows that the fallback is unavailable. If neither provider has usable data, the existing missing-forecast warning applies. The LP solar forecast sensor's `forecast_status` attribute also reports the preferred provider, active provider, fallback reason, and quota status.
 
+## Battery efficiency learning at full charge
+
+From v2.12.1751, **Learn battery efficiency** can use a cycle that reaches 100% and then settles near its starting charge level. PowerSync measures AC battery energy through the full charge during normal operation. Learning needs at least five valid cycles across three local days and 1.5 equivalent full cycles.
+
+In Home Assistant, open **Developer Tools → States** and select the Battery Power Forecast sensor. Its `efficiency_learning` attribute shows the valid cycle count, confidence, measured estimate and applied value.
+
 ## Saving accounting and learning history
 
 PowerSync saves battery energy origin, daily costs, solar forecast learning, and
