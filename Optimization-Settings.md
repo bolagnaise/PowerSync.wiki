@@ -151,6 +151,11 @@ solar arrives after an earlier valuable battery-use period. Profitable direct
 solar export remains available; use **Charge By Time** when you need a particular
 battery level by a deadline.
 
+From v2.12.1753, with the configured optimizer reserve, PowerSync can also
+release the current solar-export hold when both plans reach the Charge By Time
+target at the same modeled value and available solar can raise the battery
+level now.
+
 ### How Profit Max values stored energy
 
 By default, the LP optimizer is conservative with stored battery energy. It still exports when the tariff makes export worthwhile, but it also values the battery charge left at the end of the planning horizon. That end-of-horizon value is the optimizer's "insurance" against bad solar forecasts, higher-than-expected overnight prices, or home load arriving after the visible export window.
