@@ -798,6 +798,8 @@ From v2.12.1501 the full-SOC check also covers paired native tariff charging, in
 
 `Gateway returned no DeviceControllerQuery data` is a separate missing-telemetry failure before dispatch. If the Device, Firmware and Network diagnostics also have no usable response, check the configured gateway address against its current router lease. These messages alone do not prove a rejected pairing key or that re-pairing will repair it.
 
+If a renewal reports `Local dispatch telemetry aged out before command`, PowerSync stopped renewing because the sample exceeded its five-second freshness limit. From v2.12.1748, follow [Troubleshooting renewal timing](https://github.com/bolagnaise/PowerSync/blob/main/docs/powerwall-local-dispatch.md#troubleshooting-renewal-timing) to capture one timing line during normal use.
+
 
 ## Powerwall cannot switch from Local V1R back to Tariff
 
