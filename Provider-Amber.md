@@ -55,6 +55,10 @@ The alert does not change your forecast mode or charging permissions. **High** a
 
 For overnight battery holds, see [Disable Idle](Smart-Optimization#disable-idle) and [Confidence Decay](Smart-Optimization#confidence-decay-dynamic-pricing-only).
 
+### Price Spike Alerts
+
+From v2.12.1750, high import and export price notifications label the rate as a forecast and show the forecast price for the time displayed. The live rate may differ. These alerts are informational and do not start or stop battery control.
+
 ### Amber Usage Tracking
 
 PowerSync can also track actual metered Amber usage costs when usage tracking is enabled. This creates sensors for yesterday's billed cost, yesterday's estimated battery savings, month-to-date billed cost, and month-to-date battery savings. These values come from Amber usage data rather than the live price forecast, so they are useful for reconciling the daily cost estimate against your bill.
