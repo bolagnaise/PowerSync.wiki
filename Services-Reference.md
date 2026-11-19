@@ -86,7 +86,9 @@ Both services accept whole-minute `duration` values from 1 to 1440, or `until: "
 
 ### Paired Powerwall local dispatch
 
-From v2.12.1719, fixed battery control accepts signed solar standby consumption and includes it in site import/export calculations on every renewal. Stale local telemetry still stops dispatch; this change does not remove that protection.
+From v2.12.1719, fixed battery control includes solar standby consumption in site import and export calculations on every renewal.
+
+From v2.12.1749, if a slow read leaves local telemetry too old to renew dispatch, PowerSync reads the gateway once more within the original control window. Dispatch stops if fresh telemetry is still unavailable.
 
 Explicit positive numeric `force_charge` and `force_discharge` requests use timed LAN control on paired Powerwalls with a gateway address. Max and optimiser requests follow the Preferred battery control selector described below. Charge power is battery input; discharge power is a grid-export target that accounts for live home load and solar. Configured rate, reserve, charge ceiling, site import/export and network-envelope limits apply. The usual monitoring/external-control and demand-protection gates remain in force.
 
