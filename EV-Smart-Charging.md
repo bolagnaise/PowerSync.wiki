@@ -528,3 +528,5 @@ A single OCPP charger can reuse **EV battery SoC sensor** and **Fallback EV batt
 # Generic chargers with on/off control
 
 For price-level battery-target control, a generic charger without an amps entity supports on/off operation. PowerSync pauses charging when the available budget cannot support its configured full charge rate; a switch cannot apply a reduced positive amp setting. Check the grid-import limit and battery-charge reservation when investigating a pause. Variable-rate control requires a supported amps entity; do not assign a kW entity to the amps field.
+
+From v2.12.1766, Dynamic EV applies changes to Smart Optimization's **Maximum grid import** during an active session. Clearing the optimizer limit still leaves other applicable site and charger limits in effect.
