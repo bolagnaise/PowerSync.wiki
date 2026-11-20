@@ -2,50 +2,48 @@
 
 # PowerSync Wiki
 
-This wiki covers the **PowerSync Home Assistant integration**. PowerSync Mobile connects to it as a client; the hosted PowerSync Cloud product has separate accounts and setup.
+Set up and run PowerSync on your Home Assistant server. For the hosted product and its account setup, use the [PowerSync Cloud guide](https://powersync.cc/guide/).
 
 ## Getting Started
 
-1. [Install PowerSync and complete initial setup](Installation).
-2. [Choose the battery and connection method](Battery-System-Setup).
-3. [Select an electricity provider](Electricity-Providers) and [enter tariff periods](Tariffs-and-Time-Periods) when required.
-4. [Configure Smart Optimization](Optimization-Settings), [check access](HA-Optimiser-Access) and verify fresh inputs before enabling dispatch.
+1. Check your battery connection and electricity plan before setup. [Battery directory](Battery-System-Setup) · [Electricity providers](Electricity-Providers)
+2. Install through HACS and verify the site readings in Home Assistant. [Installation](Installation)
+3. Review the settings and a fresh plan before letting PowerSync dispatch your battery. [HA optimiser access](HA-Optimiser-Access) · [Optimization settings](Optimization-Settings)
 
 ## Configure an existing installation
 
-The [Configuration index](Configuration) follows the actual HA menu, including conditional entries and Advanced settings. It is the starting point for finding any setting.
+Use the [configuration index](Configuration) to find your battery, pricing, optimizer, EV and Advanced settings.
 
 ## Supported Battery Systems
 
-The [battery directory](Battery-System-Setup) covers Tesla, Sigenergy, Sungrow, FoxESS, GoodWe, AlphaESS, ESY Sunhome, Solax, SAJ, Fronius, Neovolt, SolarEdge, Anker Solix and custom/external controllers. Capabilities depend on the selected connection route, not just the brand. Read [Connection methods and sensors](Connection-Methods).
+Check the [battery directory](Battery-System-Setup) for your model and the [connection-method guide](Connection-Methods) to see what PowerSync can monitor or control with each route.
 
 ## Features
 
-- [Referral rewards](HA-Optimiser-Access#refer-friends)
-- [Smart Optimization overview](Smart-Optimization) and [settings](Optimization-Settings)
-- [EV charging](EV-Smart-Charging) and [EV load management](EV-Load-Management)
-- [Weather and solar forecasts](Weather-and-Solar-Forecasts)
-- [Curtailment](Curtailment) and [separate AC inverter control](AC-Inverter-Curtailment)
-- [Advanced settings](Advanced-Features), including [network envelope monitoring](Network-Export-Limits)
-- [Controls and automations](Controls-and-Automations)
-- [Ongoing MCP diagnostics and private testing](Ongoing-HA-Diagnostics)
-
-## Reference
-
-[Sensors](Sensors) · [Services](Services-Reference) · [Dashboard](Dashboard-Setup) · [Troubleshooting](Troubleshooting) · [Current limitations](Known-Limitations) · [Technical optimizer reference](Optimization-Technical-Reference)
+| I want to | Guide |
+| --- | --- |
+| Plan when the battery charges and exports | [Smart Optimization](Smart-Optimization) |
+| Schedule EV charging or stay within site limits | [EV charging](EV-Smart-Charging) · [EV load management](EV-Load-Management) |
+| Set up solar generation and weather forecasts | [Weather and solar forecasts](Weather-and-Solar-Forecasts) |
+| Limit solar output or control a separate inverter | [Curtailment](Curtailment) · [AC inverter curtailment](AC-Inverter-Curtailment) |
+| Monitor my network export envelope | [Network export limits](Network-Export-Limits) |
 
 ## Automation & Controls
 
-Use the [control-surface guide](Controls-and-Automations) to distinguish HA configuration, entities/services and PowerSync automation actions. A plan, accepted command, device readback and measured physical result are different evidence levels.
+Find the right control for manual operation, Home Assistant automations or PowerSync conditions and actions. [Controls and automations](Controls-and-Automations)
+
+## Reference
+
+[Dashboard](Dashboard-Setup) · [Sensors](Sensors) · [Services](Services-Reference) · [Technical optimizer reference](Optimization-Technical-Reference)
 
 ## Mobile App
 
-See [PowerSync Mobile](Mobile-App) for connection and verified navigation. [iOS TestFlight](https://testflight.apple.com/join/FhnUtSFy) · [Android Google Play](https://play.google.com/store/apps/details?id=com.powersync.mobile). Demo mode uses simulated data.
-
-## License
-
-[PolyForm Noncommercial 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0). Commercial use requires permission; contact [dev@powersync.cc](mailto:dev@powersync.cc).
+Connect the iOS or Android app to your Home Assistant server to view live data and use supported controls. [PowerSync Mobile](Mobile-App)
 
 ## Support
 
-[PowerSync Discord](https://discord.gg/eaWDWxEWE3). For a report, include the loaded version, exact plan/connection route, event time with timezone and the relevant timestamped evidence. Keep credentials private.
+Start with the [troubleshooting guide](Troubleshooting) or check [configuration limitations](Known-Limitations). In a [PowerSync Discord](https://discord.gg/eaWDWxEWE3) ticket, include your loaded PowerSync version, battery connection, tariff, event time and timezone. Share relevant diagnostics privately and keep credentials out of logs and messages. [Ongoing HA diagnostics](Ongoing-HA-Diagnostics)
+
+## License
+
+Commercial use requires permission. [PolyForm Noncommercial 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0) · [Contact PowerSync](mailto:dev@powersync.cc)

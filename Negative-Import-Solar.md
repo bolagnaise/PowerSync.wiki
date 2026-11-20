@@ -1,7 +1,6 @@
 # Stop solar during negative import prices
 
-Available from PowerSync v2.12.1418 for Home Assistant. The policy is
-**off by default**. It stops PV generation when the customer's current retail
+The policy is off by default. It stops PV generation when the customer's current retail
 import price is below zero, allowing existing household loads and permitted
 battery charging to use paid grid imports. Zero export is a different operation:
 it can leave solar supplying the house and battery.
@@ -46,7 +45,7 @@ With no production entities selected, the following native controls are used:
 | FoxESS, Huawei, GoodWe, GoodWe entity bridge, SolaX, AlphaESS | Explicit PV production entities | Their existing PowerSync curtailment adapters control export/dispatch, not an established independent PV-only stop. They are not silently promoted to production controls. |
 | Other brands | Explicit PV production entities | Requires a documented PV-only control exposed by the installed integration. A device without such a surface cannot be stopped by software through this feature. |
 
-Reading back a zero limit confirms a setting, not a physical effect. The new
+Reading back a zero limit confirms a setting, not a physical effect. The
 **Solar Production Control** sensor reports **Stop Pending** until a fresh
 controlled-PV power observation demonstrates a transition from producing over
 100 W to at most 100 W. Without a suitable power sensor, or when solar was already
@@ -55,13 +54,9 @@ acknowledgement, device readback and physical convergence are separate attribute
 `restore_required` identifies an outstanding ownership record;
 `restore_pending` identifies recovery currently awaiting completion.
 
-From v2.12.1426, native Enphase control accepts mode-specific settings: static
+Native Enphase control accepts mode-specific settings: static
 Gateway mode need not return a relay table, and relay mode need not return a
-static watt limit. PowerSync preserves the mode during stop and restore and can
-recover restore records saved by earlier releases. Missing active-mode settings
-still block commands. This compatibility correction does not establish that a
-particular gateway firmware, grid profile or microinverter combination physically
-enforces the limit; fresh controlled-PV readings remain necessary.
+static watt limit. PowerSync preserves the mode on stop and restore. Missing settings for the active mode block control. Verify the response with fresh measurements from the controlled source.
 
 ## Price validity and recovery
 
@@ -103,43 +98,15 @@ the Powerwall; optimizer off-grid projections exclude negative import slots.
 
 ## Optimizer and evidence
 
-Enable **These controls cover all solar generation** only when every PV source is
-covered. After current device controls have been confirmed, the optimizer can
-project zero PV during negative import slots. Mixed or unconfirmed sites retain
-their forecast. Raw solar forecasts are preserved, and deliberate production
-suppression is excluded from forecast learning and cloud nowcasting.
-
-The capability matrix was checked against the adapter implementations at
-`0863c7d2e85ca46d8ff1272cc246685c28321cca` (published v2.12.1417), then covered
-by focused control, recovery and routing regressions. These are source and
-simulated-control checks; they do not establish physical inverter behavior.
-
-Primary references:
-
-- [Enphase Envoy integration](https://www.home-assistant.io/integrations/enphase_envoy): production controls and battery limitations.
-- [Enphase solar troubleshooting guide](https://enphase.com/sites/default/files/2025-08/Enphase-solar-troubleshooting-guide-ING-00061-2.0-EN-INT-2025-08-14.pdf): production disabling also stops Enphase battery charging/discharging. The native implementation uses explicit DPEL production limiting instead of the whole-system production-disable control.
-- [Fronius GEN24 Modbus instructions](https://manuals.fronius.com/html/4204102649/en-US.html): active-power limits affect inverter output; battery topology matters.
-- [SolaX remote settings](https://www.solaxpower.com/uploads/file/a1-ess-g2-remote-setting-user-manual-en.pdf): export power is a grid-export constraint.
-- [Zeversolar ZeverManager manual](https://www.zeversolar.com/fileadmin/user_upload/pdf/usermanuals_en/zevermanager_user_manual_en.pdf): active-power percentage limitation.
-- The pinned repository adapters and the focused regressions are the protocol implementation evidence; no new undocumented register addresses are introduced.
-
-No customer inverter commands, Home Assistant installation, physical import
-increase or paid-import earnings were verified during implementation.
+Enable **These controls cover all solar generation** only when they cover every PV source. After PowerSync confirms those device controls, the optimizer can plan zero PV during negative import slots. Mixed or unconfirmed sites retain their forecast. PowerSync excludes deliberate production stops from forecast learning.
 
 ## Verification boundary
 
-| Rung | Implemented evidence | Live proof |
-| --- | --- | --- |
-| Eligibility | Current retail interval, strict negative boundary, grid status, monitoring and capability regressions | Simulated |
-| Planned action | Capability-scoped solar projection; negative import slots excluded from islanding | Simulated |
-| Effective action | Manual/external ownership, shared control lock, expiry and unload/restart tests | Simulated |
-| Command boundary | Native DPEL, Modbus and HTTP transports; explicitly selected HA production services | Fake transports only |
-| Acknowledgement | Rejection, missing ACK, readback mismatch and retry cases | Simulated |
-| Hardware readback | Exact prior/commanded register, DPEL or entity snapshots; partial-write recovery | Simulated |
-| Physical effect | Fresh controlled-PV transition required; night/pre-command/missing observations remain unknown | Not measured on hardware |
-| Status | Production sensor, existing AC status sensor and API keep unconfirmed stops pending | Simulated |
+Check the retail import interval and grid-connected state, then review **Solar Production Control** for command, readback and measured outcome. A fresh, measured drop from more than 100 W to at most 100 W on the controlled source can confirm the stop. When solar was already low or the reading is unavailable, check the device and wait for a usable power sample. Confirm restored settings and power after prices recover.
 
-The first unproven live rung is an actual inverter command. Zero grid export,
-zero PV at night, an accepted request and a real production stop are competing
-explanations for superficially similar readings; the implementation keeps them
-separate. Implementation and verification issued no live device controls.
+Vendor references support the inverter-specific setup above.
+
+- [Enphase solar troubleshooting](https://enphase.com/sites/default/files/2025-08/Enphase-solar-troubleshooting-guide-ING-00061-2.0-EN-INT-2025-08-14.pdf)
+- [Fronius Modbus instructions](https://manuals.fronius.com/html/4204102649/en-US.html)
+- [SolaX remote settings](https://www.solaxpower.com/uploads/file/a1-ess-g2-remote-setting-user-manual-en.pdf)
+- [Zeversolar ZeverManager manual](https://www.zeversolar.com/fileadmin/user_upload/pdf/usermanuals_en/zevermanager_user_manual_en.pdf)

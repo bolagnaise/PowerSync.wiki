@@ -1,22 +1,23 @@
 # Configuration
 
-Open **Settings > Devices & Services > PowerSync > Configure** in Home Assistant. This page follows the v2.12.1411 menu. The choices shown depend on your battery, connection method and electricity provider. For a new installation, start with [Installation](Installation).
+Open **Settings > Devices & services > PowerSync > Configure**. Home Assistant shows connection and provider actions that apply to your setup. For a new installation, start with [Installation](Installation).
 
-| Menu entry, in order | What to configure |
+| Menu entry | What to configure |
 | --- | --- |
-| [Display currency](General-Settings) | Currency labels used by clients; no conversion of tariff prices |
-| [Electricity pricing & provider](Electricity-Providers) | Provider, account/site, rates and plan-specific settings |
-| [Change battery / control method](Connection-Methods#changing-battery-or-connection) | Select a different battery system |
-| [Battery connection method & sensors](Connection-Methods) | Direct, companion-integration or monitoring route; source and sensor selection |
-| [Provider portal login](Provider-GloBird#provider-portal-login) | GloBird only: connect/refresh account and billing data |
-| Selected battery connection | API, host, serial or companion settings; use the [battery directory](Battery-System-Setup) |
-| [Smart Optimization](Optimization-Settings) | Planning mode, goals, reserves, inputs, limits, dispatch and AI explanation |
-| [HA optimiser access](HA-Optimiser-Access) | Pair this HA server, refresh access or resume when requested |
-| [EV charging](EV-Smart-Charging) | Vehicle/charger control connections |
-| [EV load management](EV-Load-Management) | Phase-current inputs and per-phase limits |
-| [Advanced settings](Advanced-Features) | Specialist features listed below |
+| [Display currency](General-Settings) | Currency labels in connected clients |
+| [Electricity pricing & provider](Electricity-Providers) | Provider, account, rates and plan |
+| [Change battery / control method](Connection-Methods#changing-battery-or-connection) | Battery brand or control backend |
+| [Battery connection method & sensors](Connection-Methods) | Direct, companion-integration or monitoring route and source entities |
+| [Provider portal login](Provider-GloBird#provider-portal-login) | GloBird portal and billing data |
+| [Amber Smart Shift connection and control owner](#amber-smart-shift-connection-and-control-owner) | Native Amber account, site and control permissions |
+| Selected battery connection | Device, API or companion settings in the [battery directory](Battery-System-Setup) |
+| [Smart Optimization](Optimization-Settings) | Mode, goals, reserves, inputs, limits and dispatch |
+| [HA optimiser access](HA-Optimiser-Access) | Pair this server, refresh access or resume when requested |
+| [EV charging](EV-Smart-Charging) | Vehicles, chargers and charging modes |
+| [EV load management](EV-Load-Management) | Site and per-phase current limits |
+| [Advanced settings](#advanced-settings) | Specialist and optional features |
 
-The selected battery entry is **Tesla API connection**, **Sigenergy connection**, **Sungrow Modbus connection**, **FoxESS connection**, **GoodWe connection**, **AlphaESS connection**, **ESY Sunhome connection**, **SAJ H2 connection**, **Fronius GEN24 storage connection**, **Neovolt connection**, **Anker Solix connection**, **Custom external controller** or **Solax connection**. The SolarEdge entry is missing an English menu label in this version; see [Known limitations](Known-Limitations).
+The selected battery entry is **Tesla API connection**, **Sigenergy connection**, **Sungrow Modbus connection**, **FoxESS connection**, **GoodWe connection**, **AlphaESS connection**, **ESY Sunhome connection**, **Solax connection**, **SAJ H2 connection**, **Fronius GEN24 storage connection**, **Neovolt connection**, **Anker Solix connection** or **Custom external controller**. For SolarEdge, see the [menu label limitation](Known-Limitations).
 
 ## Advanced settings
 
@@ -24,24 +25,22 @@ The selected battery entry is **Tesla API connection**, **Sigenergy connection**
 | --- | --- |
 | Network export limits / Flexible Exports | [Network envelope monitoring](Network-Export-Limits) |
 | AC inverter curtailment | [Separate AC inverter](AC-Inverter-Curtailment) |
-| Curtailment settings | [Independent curtailment permissions and thresholds](Curtailment) |
-| Additional solar accounting | [Include a separate array missing from Solar](Additional-Solar-Accounting) |
-| Demand charge tracking | [Peak/billing settings](Demand-Charges) |
+| Curtailment settings | [Solar curtailment permissions and thresholds](Curtailment) |
+| Additional solar accounting | [Include a separate array](Additional-Solar-Accounting) |
+| Demand charge tracking | [Peak demand and billing](Demand-Charges) |
 | Weather & solar forecast | [Forecast sources](Weather-and-Solar-Forecasts) |
-| PowerSync auto-update | [Scheduled HACS updates and restart](Updates-and-Maintenance) |
-| PowerSync Cloud energy-flow reporter | [Optional reporter](Cloud-Energy-Flow-Reporter) |
-| Sungrow history relink | [History preview and migration](Sungrow-History-Relink), shown only for Sungrow |
+| PowerSync auto-update | [Schedule HACS updates and restart](Updates-and-Maintenance) |
+| PowerSync Cloud energy-flow reporter | [Report readings to Cloud](Cloud-Energy-Flow-Reporter) |
+| Sungrow history relink | [Review and migrate Sungrow history](Sungrow-History-Relink) |
 
-**Back to PowerSync settings** returns to the main menu. Ordinary provider edits usually save their section and finish; you do not need to traverse every specialist page.
+Use **Back to PowerSync settings** to return to the main menu.
 
 ## Before changing settings
 
-Connection saves normally reload the integration. Optimizer tunables can apply in place, while structural changes or a failed live update can require a reload. Existing values generally open from saved options, with legacy configuration and detected values as fallbacks. A successful save does not establish hardware behaviour.
+Most options save when you submit their section. Saving a connection normally reloads the integration. Many optimizer settings apply immediately. Structural changes or a failed live apply can trigger a reload.
 
-Changing battery brand saves the new selection before its connection form is completed. Closing the flow does not guarantee rollback, and returning to the previous brand may require re-entering connection settings. Review [current limitations](Known-Limitations) before changing brands or saving a setup that uses grid-charge blackout windows.
-
-These are HA configuration instructions. HA entities, HA services, [PowerSync automations](Controls-and-Automations) and the [mobile app](Mobile-App) are separate control surfaces.
+Before switching battery brands or saving an installation with existing grid-charge blackout windows, review [configuration limitations](Known-Limitations). After saving a control setting, verify device readback and measured power.
 
 ## Amber Smart Shift connection and control owner
 
-Configure native Amber battery login, the control owner, and permission to enable Smart Shift in the [Amber Smart Shift guide](Amber-Smart-Shift).
+This entry appears for the Amber Smart Shift battery route. Use it to select the account and site, choose the control owner and set the permission to enable Smart Shift. [Amber Smart Shift](Amber-Smart-Shift)

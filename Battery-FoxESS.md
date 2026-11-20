@@ -1,8 +1,6 @@
 # FoxESS
 
-[Battery connections](Battery-System-Setup) · [Connection methods and sensors](Connection-Methods) · [Configuration index](Configuration)
-
-Choose the battery during initial setup. Later, use **Settings > Devices & Services > PowerSync > Configure > Battery connection method & sensors** to choose its telemetry/control route. Edit connection details under **Configure > FoxESS connection**.
+Choose your route in [Battery connection method & sensors](Connection-Methods). Edit connection details under **Configure > FoxESS connection**.
 
 ## Connection choices
 
@@ -13,11 +11,7 @@ Choose the battery during initial setup. Later, use **Settings > Devices & Servi
 | FoxESS Cloud API | Cloud telemetry/control where the provider supports it; polling and API availability affect response. |
 | FoxESS Modbus Home Assistant integration | Uses the selected companion integration. Required control entities must be present and writable; telemetry alone is insufficient. |
 
-Select one route for PowerSync. A second integration using the same device connection can cause conflicts; the companion-integration route is appropriate when that integration should own communications. See [source discovery and switching](Connection-Methods).
-
-Supports **H1, H3, H3-Pro, H3 Smart, and KH** model families. All control is done locally — no cloud API required for battery control.
-
-OEM rebrands using identical hardware are also supported — the model family is detected automatically during setup.
+Choose TCP or serial for direct Modbus, the Home Assistant bridge when it owns Modbus, or the FoxESS Cloud API for its supported online controls. The model family is detected during supported local setup, including OEM rebrands with the same hardware.
 
 ### Supported Models
 
@@ -29,11 +23,9 @@ OEM rebrands using identical hardware are also supported — the model family is
 | **H3 Smart** | Three Phase (Native WiFi) | — |
 | **KH** | Single Phase Hybrid | — |
 
-> **Rebrands:** If your inverter is an OEM rebrand (e.g., Kuara, Sonnenkraft, 1KOMMA5), just connect it like any other FoxESS unit. PowerSync identifies the model family automatically — no special configuration needed.
-
 ### Connection Options
 
-**Modbus TCP (Recommended for H3 Smart)**
+**Modbus TCP (H3 Smart)**
 - Port: **502** (default)
 - Slave ID: **247** (default)
 - For H3 Smart: Connect directly to the inverter's IP address — no external adapter needed
@@ -59,15 +51,13 @@ The H3 Smart has a built-in WiFi connection. No external adapter is needed.
 
 ### FoxESS Cloud (Optional)
 
-A FoxESS Cloud **API key** allows PowerSync to sync electricity prices as time-based schedules on your inverter (up to 8 periods per day). This is **not required** for battery control.
+To use the Cloud API route or optional tariff sync, supply a FoxESS Cloud API key and device serial number. Tariff sync can upload up to eight periods per day. An active Smart Optimization setup skips native schedule sync to avoid conflicting control.
 
 **Getting your API key:**
 1. Log in to [foxesscloud.com](https://www.foxesscloud.com)
 2. Go to **User Profile > API Management**
 3. Generate a new API key
 4. Enter the API key and your device serial number during PowerSync setup
-
-> **Note:** When Smart Optimization is enabled, cloud schedule sync is automatically skipped — the optimizer controls the inverter directly, and uploading schedules to the cloud would conflict.
 
 ### Work Modes
 
@@ -78,25 +68,17 @@ A FoxESS Cloud **API key** allows PowerSync to sync electricity prices as time-b
 | Backup | Reserves battery for backup power |
 | Peak Shaving | Reduces grid import during peak periods (H3-Pro/Smart only) |
 
-### Force Charge/Discharge (v2.5.0+)
+<a id="force-chargedischarge-v250"></a>
 
-Precise power control for charging or discharging the battery on demand. The power level is read from the inverter's own configured maximum — not a fixed cap.
+### Force charge and discharge
 
-| Feature | Description |
-|---------|-------------|
-| **Force Charge** | Charges battery from grid at a configurable power level |
-| **Force Discharge** | Discharges battery to grid |
-| **Max power** | Read automatically from the inverter |
-
----
+On a supported direct connection, PowerSync uses the inverter’s configured maximum to bound manual and optimizer power targets. Check the reported work mode and power before relying on a new setting.
 
 ## Check the result
 
-After saving connection changes, allow the integration reload to complete. Check fresh battery SOC, grid/solar/battery power and home-load readings for the selected site. Compare signs and totals with the vendor/upstream readings. Planning sensors can update on a monitoring route; that does not establish dispatch capability. Verify any permitted control separately using readback and measured power.
+Check the detected model and fresh SOC, battery and grid readings. On a writable route, compare a supervised request with the inverter mode, battery power and site flow. See [connection verification](Connection-Methods#verify-the-connection).
 
 ## Field reference
-
-The tables use the current form labels and help text. They list the conditional field union: a field can be hidden for a different battery, provider, route or available integration. The instructions above explain those conditions. Existing saved/discovered values take precedence over fresh fallbacks. Rate units follow the provider; check the displayed currency/energy unit.
 
 ### FoxESS connection type — initial setup
 

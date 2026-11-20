@@ -1,110 +1,68 @@
 # Demand charge tracking
 
-Open **Configure > Advanced settings > Demand charge tracking**. Use the demand-charge terms on the site's actual tariff. Demand charges are separate from the daily supply charge and ordinary import rates.
+Open **Configure > Advanced settings > Demand charge tracking**. Match the rate, peak hours, applicable days, billing cycle and tariff direction to your written plan.
 
-Configure whether tracking is enabled, the rate, peak start/end times, applicable days, billing-cycle reset day and which load the charge applies to. **Apply artificial price during peak** changes a planning signal; **Allow grid charging during demand windows** controls whether those periods can include grid battery charging. Neither field rewrites the retailer's underlying rate.
+<a id="demand-charge-management"></a>
 
-Saved older day/reset formats are normalized when the form is saved. Use the current displayed values rather than copying internal identifiers from an older configuration. Check peak boundaries in Home Assistant's local timezone and verify the billing cycle against the account.
+## Setup
 
-Review tracked demand and actual site readings through the relevant peak window. A forecast or artificial planning price is not a settled demand bill. For fixed supply charges used by Cost Neutral, use **Smart Optimization > Core goals > Daily supply charge**.
+1. Turn on **Enable demand charge tracking**.
+2. Enter **Demand charge rate**, peak times, applicable days and the **Billing cycle reset day**. Use Home Assistant’s local time and the exact boundaries on your bill.
+3. Choose the tariff direction in **Apply demand charge to**. PowerSync’s **Peak Demand This Cycle** sensor tracks imported power.
+4. Use **Allow grid charging during demand windows** to decide whether PowerSync can schedule and request grid battery charging during the peak.
 
+For a Cost Neutral supply charge, use **Configure > Smart Optimization > Core goals > Daily supply charge**.
 
-## Demand Charge Management
+## How the LP Optimizer Avoids Peak Demand
 
-Some electricity plans (particularly network tariffs and commercial plans) bill for your **peak demand** — the highest grid import recorded during any 30-minute window in a billing period, multiplied by a $/kW rate. PowerSync tracks your peak, forecasts the cost, and actively programs the LP optimizer to avoid making it worse.
+<a id="1--import-price-penalty"></a>
 
-### Setup
+### Import Price Penalty
 
-**Configure → Pricing → Demand Charge**
+The planner adds an internal import penalty during the demand window. For example, a $10/kW demand rate adds $1/kWh to the affected planning slots. Retail prices and billing remain based on the provider tariff.
 
-| Setting | Description | Default |
-|---------|-------------|---------|
-| **Enable demand charge tracking** | Master toggle — enables tracking, sensors, and LP penalty | Off |
-| **Demand charge rate ($/kW)** | Your network's rate for peak demand | $10/kW |
-| **Peak window start** | Start of daily demand measurement window (HH:MM) | 14:00 |
-| **Peak window end** | End of daily demand measurement window (HH:MM) | 20:00 |
-| **Demand charge days** | Which days the window applies — All Days / Weekdays Only / Weekends Only | All Days |
-| **Billing cycle reset day** | Day of month when peak demand resets (1–31) | 1 |
-| **Apply demand charge to** | Whether demand charges apply to imports, exports, or both | Buy Only |
-| **Allow grid charging during demand windows** | When **off**, the battery will not charge from the grid while the peak window is active — even if prices are cheap | Off |
-| **Apply artificial price during peak (Tesla only)** | Adds a $2/kWh uplift to TOU import prices during the window, reinforcing that Tesla firmware also avoids importing | Off |
+<a id="2--idle-override"></a>
 
-Fixed supply charges are not demand charges. Configure **Daily Supply Charge** under **Configure > Smart Optimization > Core Goals**, directly below **Cost Neutral**. Provider-specific legacy fields, such as AGL's monthly supply charge, remain available in that provider's pricing settings for compatibility.
+### Idle Override
 
----
+During the window, the optimizer can replace **Idle** with **Self-consumption** so the battery can serve household load if it has enough energy and power available.
 
-### How the LP Optimizer Avoids Peak Demand
+<a id="3--pre-peak-charge-completion"></a>
 
-When demand tracking is enabled, the optimizer runs several layers of protection:
+### Pre-Peak Charge Completion
 
-#### 1 — Import Price Penalty
+Before the peak, PowerSync can shorten a charge action to finish one minute before the configured start.
 
-Before each LP solve, PowerSync injects a price penalty into every 5-minute interval inside the demand window:
+<a id="4--grid-charging-block"></a>
 
-```
-penalty ($/kWh) = demand_rate / 10
-```
+### Grid Charging Block
 
-Example: $10/kW rate → $1.00/kWh added to every import slot in the window. The optimizer treats these slots as expensive and strongly prefers discharging or self-consumption over grid imports during the peak period.
+With **Allow grid charging during demand windows** off, PowerSync excludes grid battery charging from plans inside the window and declines its force-charge requests. On an eligible Tesla Powerwall, it starts applying grid-charge protection one minute early. The measured peak window still follows the configured start and end exactly. Confirm the actual grid flow and device state because household demand, an external controller or a device response can still produce imports.
 
-#### 2 — IDLE Override
+<a id="5--tesla-tou-uplift-optional"></a>
 
-If the LP suggests holding the battery idle during a demand window (which would leave the house load on the grid), the executor overrides the action to **self_consumption**. The battery discharges to serve home load, keeping grid import near zero.
+### Tesla TOU Uplift
 
-#### 3 — Pre-Peak Charge Completion
+When **Apply artificial price during peak** is enabled on a supported Tesla tariff-sync path, PowerSync adds $2/kWh to affected import periods in the uploaded tariff as a signal to Tesla’s scheduler.
 
-The optimizer adjusts charge windows to finish **1 minute before the demand window starts**. This ensures the battery enters the peak window at its target SOC, ready to discharge rather than still pulling from the grid.
+## Sensors
 
-#### 4 — Grid Charging Block
+| Sensor | Unit | What it tracks |
+| --- | --- | --- |
+| `sensor.power_sync_in_demand_charge_period` | — | Whether the local time is in the configured window |
+| `sensor.power_sync_peak_demand_this_cycle` | kW | Highest sampled grid import in the configured window during the current billing cycle |
+| `sensor.power_sync_demand_charge_cost` | Currency | Estimated peak demand multiplied by the configured rate |
+| `sensor.power_sync_daily_supply_charge_cost` | Currency | Accumulated fixed daily supply charge for the month |
+| `sensor.power_sync_monthly_supply_charge` | Currency | Configured fixed monthly supply charge |
+| `sensor.power_sync_total_monthly_cost` | Currency | Estimated demand and fixed supply charges |
 
-**Allow grid charging during demand windows → OFF** is the physical enforcement layer. Regardless of what the LP calculates, while the demand window is active:
+<a id="recommended-configuration"></a>
 
-- The battery **cannot charge from the grid**
-- Force charge commands issued during the window are rejected with a warning
-- This is a hard block — it applies even if prices are temporarily low inside the window
+## Check your estimate
 
-For Tesla Powerwall, PowerSync pre-arms this grid-charging block **1 minute before** the configured start so API confirmation time cannot carry charging into the billed period. Demand sensors, peak tracking, and cost calculations still use the exact configured start and end times, so configure the utility window without adding manual padding.
-
-Turn this **on** only if you want the LP to be able to opportunistically charge during cheap slots inside the peak window (accepting some demand charge risk for a price arbitrage gain).
-
-#### 5 — Tesla TOU Uplift (optional)
-
-For Tesla Powerwall users, **Apply artificial price during peak** pushes a $2/kWh rate into the TOU schedule uploaded to the Powerwall. This makes Tesla firmware independently refuse to charge from the grid during the window — a belt-and-suspenders approach on top of the LP penalty.
-
----
-
-### Sensors
-
-| Sensor | Unit | Description |
-|--------|------|-------------|
-| `sensor.power_sync_in_demand_charge_period` | — | `True` when the current time is inside the configured demand window |
-| `sensor.power_sync_peak_demand_this_cycle` | kW | Highest grid import recorded so far this billing cycle |
-| `sensor.power_sync_demand_charge_cost` | $ | Estimated demand charge for the cycle (`peak_kW × rate`) |
-| `sensor.power_sync_daily_supply_charge_cost` | $ | Daily supply charges accumulated so far this month |
-| `sensor.power_sync_monthly_supply_charge` | $ | Fixed monthly supply charge configured for the plan |
-| `sensor.power_sync_total_monthly_cost` | $ | Demand charge + supply-charge estimate for the current cycle |
-
-The `peak_demand_this_cycle` sensor only tracks **grid imports** (exports don't count unless Apply to includes "Sell Only" or "Both").
-
-The supply-charge sensors use the shared saved supply-charge values; they do not make those charges part of peak-demand calculation. The daily value can also be used by Cost Neutral when calculating the amount of export credit needed to offset today's costs.
-
----
-
-### Recommended Configuration
-
-For a typical 14:00–20:00 demand window on a plan like Ausgrid Peak Smart:
-
-1. Set **Rate** to match your network's $/kW charge (check your bill — usually listed under "Network capacity charge" or similar)
-2. Set the **window** to match your plan's peak period exactly
-3. Leave **Allow grid charging during demand windows** → **Off**
-4. If you have a Tesla Powerwall, enable **Apply artificial price during peak** as an additional safeguard
-5. Set **Apply demand charge to: Buy Only** unless your plan also charges for peak exports
-
-The dashboard Demand Charge card shows your current peak and estimated cost in real time.
+Compare the Demand Charge card and peak sensor with the retailer’s measurements. PowerSync uses its highest sampled import. Your retailer may calculate demand from longer meter intervals. If the peak is unavailable after restart, check the integration’s restoration warning before using the estimate.
 
 ## Field reference
-
-The tables use the current form labels and help text. They list the conditional field union: a field can be hidden for a different battery, provider, route or available integration. The instructions above explain those conditions. Existing saved/discovered values take precedence over fresh fallbacks. Rate units follow the provider; check the displayed currency/energy unit.
 
 ### Demand charge tracking — existing installation
 
@@ -115,7 +73,7 @@ The tables use the current form labels and help text. They list the conditional 
 | Peak start time (HH:MM) | Start time of the demand charge measurement period (24-hour format). | Saved/detected value or the form’s shown fallback |
 | Peak end time (HH:MM) | End time of the demand charge measurement period (24-hour format). | Saved/detected value or the form’s shown fallback |
 | Demand charge days | Which days demand charges apply (weekdays, all days, etc.). | Saved/detected value or the form’s shown fallback |
-| Billing cycle reset day | Day of month when the billing cycle resets (1-28). | 1–31; step 1 |
+| Billing cycle reset day | Day of month when the billing cycle resets. | Whole day, 1–31 |
 | Apply demand charge to | Whether demand charges apply to grid imports, exports, or both. | Saved/detected value or the form’s shown fallback |
 | Apply artificial price during peak | Add an artificial price component during demand peak periods to discourage grid draw. | Saved/detected value or the form’s shown fallback |
 | Allow grid charging during demand windows | Allow battery grid charging during demand peak periods. Disable to protect against demand charge spikes. | Saved/detected value or the form’s shown fallback |

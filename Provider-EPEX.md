@@ -1,13 +1,6 @@
 # EPEX Day-Ahead (Europe)
 
-[All providers](Electricity-Providers) · [Tariff periods](Tariffs-and-Time-Periods) · [Configuration index](Configuration)
-
-Choose this provider during initial setup, or open **Settings > Devices & Services > PowerSync > Configure > Electricity pricing & provider** to change its settings. Use the written plan for your site and account; examples are not a substitute for your contract.
-
-Day-ahead electricity pricing for European markets. Belgium uses native
-15-minute market intervals; the other supported regions use hourly intervals.
-Uses the free [EPEX Predictor API](https://epexpredictor.batzill.com) which
-sources data from ENTSO-E and Energy-charts.info. No API key or account required.
+Select **EPEX Day-Ahead (EU)** for rates from [EPEX Predictor](https://epexpredictor.batzill.com). It uses ENTSO-E and Energy-charts.info data and needs no account or API key.
 
 ### Supported Bidding Zones
 
@@ -26,18 +19,7 @@ sources data from ENTSO-E and Energy-charts.info. No API key or account required
 
 ### Configuration
 
-1. Select **EPEX Day-Ahead (EU)** as your electricity provider
-2. Choose your **bidding zone** (e.g. BE for Belgium, DE for Germany)
-3. Enter your **surcharge** — fixed network fees, levies, and other per-kWh charges (ct/kWh)
-4. Enter your **tax percentage** — VAT applied on top of the total price (e.g. 21 for Belgium, 19 for Germany)
-5. Optionally set a **fixed export rate** — your feed-in tariff in ct/kWh. Leave it at 0 when unconfigured; exports then default to 0 ct/kWh unless an export price entity supplies values.
-
-| Option | Description | Default |
-|--------|-------------|---------|
-| **Bidding Zone** | Your EPEX electricity market region | DE |
-| **Surcharge** | Fixed additional charges per kWh (network fees, levies, etc.) | 0 ct/kWh |
-| **Tax %** | VAT percentage applied to the total price | 0% |
-| **Fixed Export Rate** | Feed-in tariff in ct/kWh (0 = unconfigured; exports default to 0 ct/kWh unless an export price entity supplies values) | 0 ct/kWh |
+Set **Bidding Zone**, per-kWh **Surcharge** and **Tax %** using your contract. Enter a **Fixed Export Rate** if you have a fixed feed-in tariff. An unconfigured export rate defaults to 0 ct/kWh unless an export-price entity supplies a value.
 
 ### How It Works
 
@@ -45,25 +27,20 @@ sources data from ENTSO-E and Energy-charts.info. No API key or account required
 - Surcharges and tax are included in the returned prices — no manual calculation needed
 - Belgium's 15-minute intervals and other regions' hourly intervals retain
   their published boundaries and are expanded to 5-minute optimizer slots
-- All features work seamlessly: Smart Optimization, TOU sync, curtailment at negative prices, export boost, chip mode
+- The resulting prices feed Smart Optimization and eligible tariff sync and curtailment routes.
 
 ### Notes
 
 - Day-ahead prices are typically published around 12:00-13:00 CET for the following day
 - The API includes both published and predicted prices — predictions update as new data becomes available
-- If you have a fixed feed-in tariff from your energy supplier, enter it as the **Fixed Export Rate** so the optimizer accurately values exports
 - All prices are in **euro cents per kWh** (ct/kWh)
 - This provider does not include AEMO spike detection (that is an Australian NEM feature)
 
----
-
 ## Verify and save
 
-Check the current import/export price and tariff schedule for the selected site and local time. On a menu-entered edit, saving provider settings can finish the flow directly; specialist settings remain under **Advanced settings**. Token/account success, an imported schedule and a hardware command are different outcomes. If rates or the site are wrong, reopen pricing rather than changing battery connection settings.
+Check the bidding zone, import charges and feed-in source. Compare a published interval with the effective price after surcharge and tax. See [verify the price source](Electricity-Providers#verify-the-price-source).
 
 ## Field reference
-
-The tables use the current form labels and help text. They list the conditional field union: a field can be hidden for a different battery, provider, route or available integration. The instructions above explain those conditions. Existing saved/discovered values take precedence over fresh fallbacks. Rate units follow the provider; check the displayed currency/energy unit.
 
 ### EPEX day-ahead pricing — initial setup
 

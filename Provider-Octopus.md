@@ -1,10 +1,6 @@
 # Octopus Energy (UK)
 
-[All providers](Electricity-Providers) · [Tariff periods](Tariffs-and-Time-Periods) · [Configuration index](Configuration)
-
-Choose this provider during initial setup, or open **Settings > Devices & Services > PowerSync > Configure > Electricity pricing & provider** to change its settings. Use the written plan for your site and account; examples are not a substitute for your contract.
-
-Use published Octopus electricity schedules and BottlecapDave's account-specific rate adjustments in PowerSync.
+Choose **Octopus Energy (UK)** for published tariffs or for the account-specific rates from [HomeAssistant-OctopusEnergy](https://github.com/BottlecapDave/HomeAssistant-OctopusEnergy).
 
 ### Supported Products
 
@@ -17,15 +13,9 @@ Use published Octopus electricity schedules and BottlecapDave's account-specific
 | **Intelligent Octopus Flux** | Smart battery optimized tariff |
 | **Octopus Tracker** | Daily wholesale price tracking |
 
-### Features
-- Half-hourly pricing
-- Automatic tariff refresh for PowerSync display and optimization. Tesla sites can upload the TOU schedule to the Powerwall; Modbus systems use the tariff data inside PowerSync
-- Regional pricing via GSP (Grid Supply Point) selection
-- Negative price handling
-- Export rates: use the selected actual export meter when available; unknown export prices do not create assumed revenue
-- **BottlecapDave integration bridge (v2.4.1+):** When [HomeAssistant-OctopusEnergy](https://github.com/BottlecapDave/HomeAssistant-OctopusEnergy) is installed, PowerSync reads rates directly from it — avoiding double API calls and getting your actual export tariff automatically
-- **Power Down / Saving Sessions auto-join:** Uses BottlecapDave's current or legacy join action when enabled. The retired direct Saving Sessions API is not used to claim a successful join.
-- Saving Session sensors expose whether an event is active, the next known session, and the converted reward rate.
+<a id="features"></a>
+
+PowerSync refreshes tariffs for pricing and planning. Eligible Tesla sites can upload the resulting schedule to the Powerwall. Modbus battery controls use the rates in PowerSync.
 
 ### Live rates and source selection
 
@@ -39,7 +29,7 @@ A planned Intelligent dispatch does not prove the vehicle is charging. Rate adju
 
 ### Power Down and Power Up
 
-The current Power Down join action is supported alongside legacy Saving Sessions. Legacy entity references resolve to the same account's Power Down entity when available. Auto-join is opt-in and remains pending until joined state is reported. Missing reward amounts do not create an assumed payment.
+The current Power Down join action is supported alongside legacy Saving Sessions. Legacy entity references resolve to the same account’s Power Down entity when available. Auto-join remains pending until the upstream entity reports a join. An unknown reward amount stays unknown.
 
 Power Up/Free Electricity events are visible as account evidence. Baseline-dependent credits do not replace the retail import price with zero. The REST fallback supplies published base tariffs; it cannot discover personal Intelligent charging adjustments.
 
@@ -58,7 +48,7 @@ Saving Sessions can be configured after the main Octopus tariff under **Configur
 | Direct API | Octopus API key and account number | Retains supported direct event discovery; use BottlecapDave for current Power Down participation |
 | Entity source | BottlecapDave/HomeAssistant-OctopusEnergy saving-session entity | Use this when that integration already tracks your sessions |
 
-When enabled, PowerSync creates Saving Session sensors and treats joined saving-session windows as allowed export opportunities for Smart Optimization. Auto-join is optional. Reward rates are converted from Octopoints using the configured Octopoints-per-penny value.
+When enabled, PowerSync creates Saving Session sensors and treats joined saving-session windows as allowed export opportunities for Smart Optimization. Reward rates are converted from Octopoints using the configured Octopoints-per-penny value.
 
 ### GSP Regions
 
@@ -81,11 +71,9 @@ When enabled, PowerSync creates Saving Session sensors and treats joined saving-
 
 ## Verify and save
 
-Check the current import/export price and tariff schedule for the selected site and local time. On a menu-entered edit, saving provider settings can finish the flow directly; specialist settings remain under **Advanced settings**. Token/account success, an imported schedule and a hardware command are different outcomes. If rates or the site are wrong, reopen pricing rather than changing battery connection settings.
+Confirm the import and export meter bindings and effective rates in **Octopus source status**. See [verify the price source](Electricity-Providers#verify-the-price-source).
 
 ## Field reference
-
-The tables use the current form labels and help text. They list the conditional field union: a field can be hidden for a different battery, provider, route or available integration. The instructions above explain those conditions. Existing saved/discovered values take precedence over fresh fallbacks. Rate units follow the provider; check the displayed currency/energy unit.
 
 ### Octopus Energy tariff — initial setup
 

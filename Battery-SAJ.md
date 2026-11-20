@@ -1,8 +1,6 @@
 # SAJ H2 / HS2
 
-[Battery connections](Battery-System-Setup) · [Connection methods and sensors](Connection-Methods) · [Configuration index](Configuration)
-
-Choose the battery during initial setup. Later, use **Settings > Devices & Services > PowerSync > Configure > Battery connection method & sensors** to choose its telemetry/control route. Edit connection details under **Configure > SAJ H2 connection**.
+Choose your route in [Battery connection method & sensors](Connection-Methods). Edit connection details under **Configure > SAJ H2 connection**.
 
 ## Connection choices
 
@@ -10,27 +8,17 @@ Choose the battery during initial setup. Later, use **Settings > Devices & Servi
 | --- | --- |
 | SAJ H2 Modbus integration | Uses the selected companion integration. Required control entities must be present and writable; telemetry alone is insufficient. |
 
-Select one route for PowerSync. A second integration using the same device connection can cause conflicts; the companion-integration route is appropriate when that integration should own communications. See [source discovery and switching](Connection-Methods).
-
-Full support for SAJ H2 and HS2 hybrid inverter-battery systems. PowerSync connects via the [SAJ H2 Modbus](https://github.com/stanus74/home-assistant-saj-h2-modbus) integration as a companion — that integration handles the Modbus connection, and PowerSync bridges through it for real-time telemetry and battery control.
+The [SAJ H2 Modbus integration](https://github.com/stanus74/home-assistant-saj-h2-modbus) owns the connection to the inverter. PowerSync uses the selected entry’s telemetry and control entities.
 
 ### Prerequisites
 
-- The **SAJ H2 Modbus integration** installed in Home Assistant via HACS (search "SAJ H2"). This integration creates the HA entities PowerSync reads and writes.
-- Your SAJ H2/HS2 inverter paired and online in the SAJ H2 Modbus integration before adding PowerSync.
-
-> **No extra credentials needed in PowerSync.** All Modbus authentication is handled by the SAJ H2 Modbus integration. PowerSync reads and controls its entities.
+Pair the inverter in SAJ H2 Modbus and confirm that its entities are online.
 
 ### Supported Models
 
-SAJ H2 and HS2 series hybrid inverters are supported. Both single-phase and three-phase variants work, subject to the entities the upstream SAJ H2 Modbus integration provides.
+H2 and HS2 single-phase and three-phase models can use this route when the upstream integration exposes the required entities.
 
-### Features
-
-- **Smart Optimization** — PowerSync's built-in LP optimizer runs full charge/discharge scheduling based on price forecasts, solar generation, and home load.
-- **Force Charge / Discharge** — Charges from grid or discharges to grid on demand. Power level is set proportionally using the inverter's own rated maximum.
-- **AEMO Spike Export** — Uses the shared [spike-response settings](Provider-AEMO-VPP) when enabled and permitted on this writable route. PowerSync requests discharge and attempts owned-state recovery; configuration or a notification is not physical export proof.
-- **Live Telemetry** — Solar, grid, battery, and load power; battery state of charge; battery temperature; daily energy totals.
+<a id="features"></a>
 
 ### SAJ H2 Setup
 
@@ -42,7 +30,7 @@ SAJ H2 and HS2 series hybrid inverters are supported. Both single-phase and thre
 
 ### Battery Capacity
 
-Setting the correct battery capacity helps the LP optimizer make accurate scheduling decisions. Find the rated capacity in your inverter's datasheet or the SAJ app. If you're unsure, leave the default (10 kWh) — the optimizer will still work, just with a less precise model.
+Use the usable battery capacity from the system documentation or SAJ app. PowerSync uses it to convert SOC to energy for planning.
 
 ### How Control Works
 
@@ -59,28 +47,21 @@ TOU slot power inputs use ordinary percentages (0–100). They must not be multi
 
 ### SAJ Modbus 3.1.3 power-setting sensors
 
-PowerSync v2.12.1667 supports the new unitless power-setting sensors (`500` = 50%) and the older percentage sensors. PowerSync's own limits require no manual scaling change. Personal automations or dashboards that read the eight changed upstream sensors directly still need their thresholds adjusted. See [power-setting formats and update steps](SAJ#power-setting-sensors-in-saj-modbus-313).
+PowerSync reads both raw and percentage power-setting formats. If an automation reads the upstream sensors directly, see [SAJ Modbus power-setting formats](SAJ#power-setting-sensors-in-saj-modbus-313) before updating it.
 
 ### Known Limitations
 
-- No W-level power setpoints in absolute terms — power is set as a fraction of inverter-rated maximum.
 - No backup reserve control (`set_backup_reserve` is a no-op).
 - No DC solar curtailment support.
 - Requires the SAJ H2 Modbus integration to be installed, running, and connected to the inverter. If the Modbus connection drops, entities become unavailable and PowerSync falls back to last-known data.
 
-### Status
-
-SAJ H2 support is available in the current release. Report issues on [Discord](https://discord.gg/eaWDWxEWE3).
-
----
+<a id="status"></a>
 
 ## Check the result
 
-After saving connection changes, allow the integration reload to complete. Check fresh battery SOC, grid/solar/battery power and home-load readings for the selected site. Compare signs and totals with the vendor/upstream readings. Planning sensors can update on a monitoring route; that does not establish dispatch capability. Verify any permitted control separately using readback and measured power.
+Ensure the expected SAJ entities are available, then check the inverter mode and battery power during a supervised action. See [connection verification](Connection-Methods#verify-the-connection).
 
 ## Field reference
-
-The tables use the current form labels and help text. They list the conditional field union: a field can be hidden for a different battery, provider, route or available integration. The instructions above explain those conditions. Existing saved/discovered values take precedence over fresh fallbacks. Rate units follow the provider; check the displayed currency/energy unit.
 
 ### SAJ H2 connection — initial setup
 

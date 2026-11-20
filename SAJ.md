@@ -19,11 +19,7 @@ Current-limit sensors are not interpreted as power percentages; if no usable
 power-setting sensor is available, PowerSync retains its configured rated-power
 fallback.
 
-Update PowerSync through HACS and restart Home Assistant for this compatibility
-fix. No manual multiplication is needed for PowerSync's own limits. Any personal
-automations, templates or dashboards that compare the eight upstream sensors
-directly still need their thresholds multiplied by ten, as described in the
-[upstream changelog](https://github.com/stanus74/home-assistant-saj-h2-modbus/blob/main/CHANGELOG.md).
+PowerSync detects the scale automatically. When moving a personal automation, template or dashboard from an older upstream percentage entity to a raw entity, multiply its threshold by ten. See the [SAJ Modbus changelog](https://github.com/stanus74/home-assistant-saj-h2-modbus/blob/main/CHANGELOG.md).
 The upstream integration may also show a one-time statistics repair notice under
 Developer Tools → Statistics.
 

@@ -1,8 +1,6 @@
 # Solax Hybrid (Battery System)
 
-[Battery connections](Battery-System-Setup) · [Connection methods and sensors](Connection-Methods) · [Configuration index](Configuration)
-
-Choose the battery during initial setup. Later, use **Settings > Devices & Services > PowerSync > Configure > Battery connection method & sensors** to choose its telemetry/control route. Edit connection details under **Configure > Solax connection**.
+Choose your route in [Battery connection method & sensors](Connection-Methods). Edit connection details under **Configure > Solax connection**.
 
 ## Connection choices
 
@@ -10,13 +8,11 @@ Choose the battery during initial setup. Later, use **Settings > Devices & Servi
 | --- | --- |
 | SolaX Modbus integration | Uses the selected companion integration. Required control entities must be present and writable; telemetry alone is insufficient. |
 
-Select one route for PowerSync. A second integration using the same device connection can cause conflicts; the companion-integration route is appropriate when that integration should own communications. See [source discovery and switching](Connection-Methods).
-
-Full battery system support for Solax Hybrid inverters. PowerSync connects via the [wills106/homeassistant-solax-modbus](https://github.com/wills106/homeassistant-solax-modbus) integration as a companion — that integration handles all direct Modbus communication, and PowerSync bridges through its HA entities for real-time telemetry and battery control. No direct Modbus connection is opened by PowerSync, so your existing solax_modbus setup keeps running untouched.
+Use the [SolaX Modbus integration](https://github.com/wills106/homeassistant-solax-modbus) as the device connection. PowerSync uses its Home Assistant entities for live readings and supported control.
 
 ### Supported Models
 
-All models supported by the wills106 solax_modbus integration are supported:
+These battery families can use the route when they expose the required manual control entities.
 
 | Family | Type |
 |--------|------|
@@ -30,7 +26,7 @@ All models supported by the wills106 solax_modbus integration are supported:
 
 ### Prerequisites
 
-- The **[Solax Modbus integration](https://github.com/wills106/homeassistant-solax-modbus)** installed in Home Assistant via HACS. This integration manages the Modbus connection and creates the HA entities PowerSync reads.
+- Install **SolaX Modbus** through HACS before configuring PowerSync.
 - Your Solax inverter paired and online in the solax_modbus integration before adding PowerSync.
 
 > **No extra credentials needed in PowerSync.** All authentication and Modbus communication is handled by the solax_modbus integration. PowerSync reads and writes its entities.
@@ -79,19 +75,13 @@ PowerSync reads and writes the following solax_modbus entities (shown with defau
 
 Go to **Settings > Devices & Services > PowerSync > Configure > Solax connection** to update the entity prefix, battery voltage, capacity, or current limits.
 
-### Status
-
-Solax Hybrid battery system support was introduced in PowerSync 2.12.113. Report issues on [Discord](https://discord.gg/eaWDWxEWE3).
-
----
+<a id="status"></a>
 
 ## Check the result
 
-After saving connection changes, allow the integration reload to complete. Check fresh battery SOC, grid/solar/battery power and home-load readings for the selected site. Compare signs and totals with the vendor/upstream readings. Planning sensors can update on a monitoring route; that does not establish dispatch capability. Verify any permitted control separately using readback and measured power.
+Check that the selected SolaX entry exposes the manual control entities listed above, then compare its mode and measured battery/site power during a supervised action. See [connection verification](Connection-Methods#verify-the-connection).
 
 ## Field reference
-
-The tables use the current form labels and help text. They list the conditional field union: a field can be hidden for a different battery, provider, route or available integration. The instructions above explain those conditions. Existing saved/discovered values take precedence over fresh fallbacks. Rate units follow the provider; check the displayed currency/energy unit.
 
 ### Solax Hybrid connection — initial setup
 

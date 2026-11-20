@@ -1,6 +1,6 @@
 # Advanced Powerwall controls
 
-Paired Tesla V1R gateways offer **Fixed power**, **Idle**, **Charge to %** and **Discharge to %** directly on the main **Controls** screen in Home Assistant, Cloud and mobile. Persistent site limits and backup preparation are under **More controls**. Tesla-managed / Max actions retain their separate meaning. Availability depends on the gateway, firmware and pairing; a control is not offered as writable when its prerequisites are unavailable.
+For an eligible paired Tesla V1R gateway, open **Controls** in Home Assistant or the connected PowerSync Mobile app. Persistent site limits and backup preparation are under **More controls**. Tesla-managed / Max actions retain their separate meaning. Availability depends on the gateway, firmware and pairing; a control is not offered as writable when its prerequisites are unavailable.
 
 ## Manual controls and Monitoring Mode
 
@@ -43,7 +43,7 @@ PowerSync reads the current gateway settings, preserves other fields, applies th
 
 ### Loading and a disabled Apply button
 
-Mobile and Cloud load each advanced status independently and show loading or read errors. Background status updates keep typed values and confirmations in place. **Apply site limits** requires at least one valid whole-watt value and a current writable gateway configuration. A failed read, pairing change, active control owner or unresolved write can prevent a new change. The form explains the block; use **Refresh control state** after resolving it. Monitoring Mode alone is not a block for a manual edit.
+The PowerSync control surfaces display a separate loading or read error for each advanced status. Background status updates keep typed values and confirmations in place. **Apply site limits** requires at least one valid whole-watt value and a current writable gateway configuration. A failed read, pairing change, active control owner or unresolved write can prevent a new change. The form explains the block; use **Refresh control state** after resolving it. Monitoring Mode alone is not a block for a manual edit.
 
 ## Automations
 
@@ -57,20 +57,11 @@ Backup preparation schedules a native timed window to charge fully and retain en
 
 End this backup window ends only the window owned by PowerSync. A replacement created elsewhere is left untouched. Check backup status reconciles an interrupted request using native readback; checking a healthy window leaves it running. Recovery never restarts or extends a backup window. The native window has its own fixed end time.
 
-## Other V1R capabilities reviewed
+<a id="other-v1r-capabilities-reviewed"></a>
 
-| Capability | PowerSync use |
-| --- | --- |
-| Real-power dispatch, zero and resume | Advanced battery modes and V1R optimiser execution; implemented through owned short leases. |
-| Import/export configuration | Persistent Site limits, consumed by optimiser and EV admission. |
-| Native backup schedule/cancel/status | Backup preparation and existing HA Max Backup lifecycle. |
-| Island/reconnect | Existing advanced off-grid and reconnect controls; backup ownership fences new islanding while allowing reconnection cleanup. |
-| Calibration delay/status | Existing advanced calibration controls; retained separately from energy scheduling. |
-| Solar curtailment and operating configuration | Existing provider-specific controls and optimiser paths; no new raw configuration editor. |
-| Device/site information, network and connection status | Existing status and diagnostic surfaces. Useful for capability and freshness checks. |
-| Device programs and OCPP configuration | Potential future charger/device scheduling work. Schema presence alone does not establish ownership, installed-device support or a verified owner-level contract. |
-| Meter/phase detection, enumeration, provisioning, certificate setup and firmware triggers | Installer and maintenance functions, with no demonstrated benefit to ordinary energy scheduling. Evaluated, but not exposed as generic owner controls. |
-| Inverter/protection/fan/vehicle-absence self-tests, reset, lockout clearing, constraint overrides and battery-disable controls | Commissioning or service operations. They require a dedicated documented workflow and verification, rather than being treated as optimiser actions. |
-| Historical energy import | A database migration feature of the reference integration, rather than a V1R command; existing PowerSync history remains separate. |
+## Related Powerwall controls
 
-Sources: [Teslemetry's force-control announcement](https://teslemetry.com/blog/powerwall-force-charge-and-discharge), [reference integration actions](https://github.com/cnapagoda/ha-powerwall-tedapi/blob/main/docs/actions.md), [pypowerwall](https://github.com/jasonacox/pypowerwall), and the vendored Tesla energy-device schemas in `powerwall_local/energy_device/proto/`. A declared protocol capability, accepted command, matching readback and measured physical effect are distinct forms of evidence. This change has automated source and protocol verification; it does not establish operation on every firmware or installation.
+- [Pair the gateway and configure local dispatch](Battery-Tesla-Powerwall#powerwall-local-control-pairing).
+- [Choose a Home Assistant battery action](Services-Reference#preferred-battery-control).
+- [Check battery output and native limits in service calls](Services-Reference#tesla-battery-output-and-native-site-limits).
+- [Find hosted Powerwall controls](https://powersync.cc/guide/).

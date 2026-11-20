@@ -1,25 +1,25 @@
 # PowerSync Cloud energy-flow reporter
 
-Open **Configure > Advanced settings > PowerSync Cloud energy-flow reporter**. This optional HA feature pushes selected live site readings to the separate PowerSync Cloud service so it can support charge-on-solar decisions without a Tesla energy site.
+This optional feature sends selected site readings from Home Assistant to PowerSync Cloud about every 30 seconds. It can supply readings for Cloud charge-on-solar decisions at sites without a Tesla energy site. [PowerSync Cloud guide](https://powersync.cc/guide/)
 
-Enable **Report energy flow to PowerSync Cloud**, then choose grid, solar, battery power, battery SOC and home-load entities. Grid power must be positive for import and negative for export; use **Invert grid sign** only when the chosen source uses the opposite convention. Battery power is positive for discharge and negative for charge. Select the actual site sensors, not forecast or cumulative energy entities.
+## Enable reporting
 
-The Cloud account must have the flow-reporter beta flag. Pushes are skipped until that account capability is granted; a saved HA toggle does not prove account readiness or successful delivery. HA integration setup, Cloud sign-in and the two products' subscriptions remain separate.
+Your Cloud account needs access to the opt-in reporter beta. Home Assistant also needs an active Tesla sign-in through the PowerSync provider for the reporter to authenticate. Connecting a different Tesla provider or saving the reporting toggle alone leaves those requirements unmet.
 
-After saving, confirm fresh readings and sign conventions locally, then the reporter/account status. This page describes the HA reporter, not a Cloud account setup or battery-control guide. Reporting a power value does not issue a battery command.
+Open **Configure > Advanced settings > PowerSync Cloud energy-flow reporter**. Enable **Report energy flow to PowerSync Cloud** and select the grid sensor. Add any optional live sensors you want to share. After saving, check Home Assistant's readings and sign conventions. If delivery fails, check the PowerSync log for unavailable readings, sign-in or account eligibility. Disable the reporting toggle to stop sharing.
 
 ## Field reference
 
-The tables use the current form labels and help text. They list the conditional field union: a field can be hidden for a different battery, provider, route or available integration. The instructions above explain those conditions. Existing saved/discovered values take precedence over fresh fallbacks. Rate units follow the provider; check the displayed currency/energy unit.
-
 ### PowerSync Cloud energy-flow reporter — existing installation
 
-| Field | Meaning / input | Fallback / limits |
-| --- | --- | --- |
-| Report energy flow to PowerSync Cloud | When enabled, PowerSync pushes a flow update to PowerSync Cloud roughly every 30 seconds. | Saved/detected value or the form’s shown fallback |
-| Grid power sensor | Required to enable reporting. Positive = importing from the grid, negative = exporting. | Saved/detected value or the form’s shown fallback |
-| Solar power sensor | Optional. Solar production power. | Saved/detected value or the form’s shown fallback |
-| Battery power sensor | Optional. Positive = discharging, negative = charging. | Saved/detected value or the form’s shown fallback |
-| Battery level (SoC) sensor | Optional. Battery level as a percentage (0-100%). | Saved/detected value or the form’s shown fallback |
-| Home load sensor | Optional. Home consumption power. | Saved/detected value or the form’s shown fallback |
-| Invert grid sign | Enable if your grid power sensor reads positive on export instead of import. | Saved/detected value or the form’s shown fallback |
+| Field | What to select |
+| --- | --- |
+| **Report energy flow to PowerSync Cloud** | Sends the configured live readings when enabled. |
+| **Grid power sensor** | Required. Select site power with positive import and negative export. |
+| **Solar power sensor** | Optional live solar generation. |
+| **Battery power sensor** | Optional live battery power with positive discharge and negative charge. |
+| **Battery level (SoC) sensor** | Optional battery percentage from 0 to 100. |
+| **Home load sensor** | Optional live household consumption. |
+| **Invert grid sign** | Enable when the selected grid sensor reports positive export and negative import. |
+
+Choose live power readings for power fields. Forecast and cumulative-energy sensors use different values.

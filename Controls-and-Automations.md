@@ -1,79 +1,52 @@
 # Controls and automations
 
-PowerSync configuration, entity controls, HA services and mobile automations are different surfaces. Use [Configuration](Configuration) for setup fields, [Services Reference](Services-Reference) for supported YAML/service calls and [Mobile App](Mobile-App) for client navigation.
+Use the PowerSync dashboard or Home Assistant actions for manual control. Use [Configuration](Configuration) to set ownership, pricing and other persistent options. The [Services Reference](Services-Reference) lists action names, parameters and result fields.
 
 ## Manual controls
 
-Force charge/discharge, restore normal, Hold SOC and hardware reserve require a supported writable battery route. Duration selectors and a power target influence supported manual actions; they are not tariff periods. A zero force-power target requests the supported inverter/BMS maximum rather than a guaranteed zero-power command.
+Force charge/discharge, Restore normal, Hold SOC and hardware reserve require a writable [battery connection](Connection-Methods). Set the duration and target power before starting a supported force action. A force target of zero requests the inverter or BMS maximum. For deliberate zero battery output on a paired Powerwall, see [Fixed power and Idle](Services-Reference#tesla-battery-output-and-native-site-limits).
 
-An active manual force action can take ownership away from an optimizer action. Monitoring-only connections cannot become writable through a service call. Ordinary Monitoring mode blocks automatic battery dispatch, but user/manual-source service calls can be permitted on a control-capable route. A monitoring-only profile is a separate restriction. Explicitly permitted curtailment and recovery of owned state also have separate rules; Monitoring mode is not a universal hardware-isolation guarantee. Restoring normal should release state PowerSync owns without claiming to override an external controller.
+A manual action can take ownership from the optimizer. Monitoring Mode blocks automatic battery dispatch and still allows eligible manual actions on a writable route. Supported curtailment can run when separately authorized. Restoration can also command the device to release settings PowerSync owns. Select a monitoring-only connection profile when the battery connection itself should be read-only.
 
 ## Plan, command and result
 
-First check that the feature is eligible, has current inputs and owns control. A schedule/chart is a plan; the effective action can differ because of manual controls, mode, reserves or site restrictions. Successful command acceptance is not the same as independent device readback. Measured battery/grid/solar power establishes the physical result in that time window.
-
-Preserve these distinctions when troubleshooting. In particular, self-consumption means household use can continue from the battery; it is not a synonym for forced discharge/export. See [Troubleshooting](Troubleshooting) for timestamped evidence.
+Check the current action and its owner, then compare its command and device readback with measured battery, grid or solar power for the same interval. A plan describes expected operation. An accepted command records the provider response. Power readings show what happened at the site. See [Troubleshooting](Troubleshooting) for the readings and timestamps to collect.
 
 ## HA automations and PowerSync automations
 
-HA YAML automations can call the services listed in [Services Reference](Services-Reference) and operate the supported entities. PowerSync's mobile Automations screen has its own conditions/actions; an app action name is not automatically a Developer Tools service.
-
-Measured-energy triggers such as **Import kWh** are distinct from a tariff allowance. Their time window/threshold and action ownership must be configured intentionally. Forecast-only EV demand changes planning without starting/stopping a charger. An external controller retains responsibility when PowerSync is configured only to monitor/publish a plan.
+Build HA automations with the actions and entities listed in the [Services Reference](Services-Reference). The PowerSync mobile app has its own [automation builder](Mobile-App). In either interface, choose the measurement and time window for an energy trigger such as **Import kWh**. Set retailer allowances in [tariff configuration](Tariffs-and-Time-Periods).
 
 ## After a restart or control change
 
-Check pending recovery, fresh telemetry, current ownership and access before re-enabling dispatch. Changing a battery/profile or losing optimizer access can require restoration. Enabling access, toggling the optimizer and clearing Monitoring mode are separate actions; do not infer all three from one successful sign-in.
+Confirm restoration has finished, telemetry is fresh and the expected controller owns the device. After an access interruption, follow [HA optimiser recovery](HA-Optimiser-Access#optimiser-access-and-recovery) before enabling automatic dispatch.
 
+<a id="powerwall-off-grid-control-v2120"></a>
 
-## Powerwall Off-Grid Control (v2.12.0+)
+## Powerwall Off-Grid Control
 
-Direct off-grid and reconnect control for Tesla Powerwall from the PowerSync mobile app and automations. Supports both Powerwall 2 and Powerwall 3 — PW3 islanding is the first known third-party implementation.
+Use off-grid actions only on a supported Powerwall with local gateway access. Verify Backup Reserve and available battery energy before disconnecting from the grid.
 
 ### Setup
 
-**Powerwall 3:**
-1. **Pair your Powerwall** — go to Settings > Battery Setup > Local Control > Pair Gateway and complete the [pairing process](Battery-System-Setup#powerwall-local-control-pairing)
-2. **Off-grid controls** appear in Settings > Battery Setup > Local Control
-
-**Powerwall 2:**
-1. **Enter gateway IP** in Settings > Battery Setup > Gateway Connection
-2. **Off-grid controls** appear automatically — no pairing needed
-
-Both versions support the `powerwall_go_off_grid` and `powerwall_reconnect_grid` automation actions.
+Powerwall 3 requires [gateway pairing](Battery-System-Setup#powerwall-local-control-pairing) and a supported PowerSync or Fleet access token. Powerwall 2 uses the local gateway address and customer password. The mobile controls are under **Settings > Battery Setup > Local Control**.
 
 ### Off-Grid Curtailment
 
-When enabled, PowerSync can automatically take your Powerwall off-grid during negative price periods to avoid paying to export. This uses the same physical off-grid command as the Tesla app.
-
-Enable in Settings > Battery Setup > Local Control > Off-Grid Curtailment.
-
-Safety gates:
-- **Minimum SOC floor** — won't go off-grid below this battery level (default 20%)
-- **Daily duration cap** — limits total off-grid time per day (default 6 hours)
-- Automatic reconnection when prices recover
+For automatic islanding during eligible export-price windows, configure [Powerwall off-grid curtailment](Curtailment#off-grid-curtailment-in-the-optimizer).
 
 ### HA Services
 
-| Service | Description |
-|---------|-------------|
-| `power_sync.powerwall_go_off_grid` | Physically disconnect from grid |
-| `power_sync.powerwall_reconnect_grid` | Reconnect to grid |
+The HA actions require a paired gateway. Use `power_sync.powerwall_go_off_grid` and `power_sync.powerwall_reconnect_grid`. Confirm the measured grid state before relying on either result.
 
 ### Requirements
 
-- Tesla Powerwall 2 or 3
-- **PW3**: Completed gateway pairing + PowerSync proxy token or Fleet API token
-- **PW2**: Gateway IP and customer password (no pairing needed)
-- Gateway reachable on your local network
-
----
-
+Check gateway reachability and the conditions for your Powerwall model in [Setup](#setup).
 
 ## Away Mode
 
 Away Mode protects the load forecast from holiday or low-occupancy periods. Without it, an extended trip can fill the recorder history with very low consumption, causing the optimizer to underestimate normal evening and overnight load when you return.
 
-Away Mode solves this in two stages:
+Switch on **Away Mode** before leaving. Turn it off when you return.
 
 **Stage 1 — Enable before you leave**
 While the switch is on, PowerSync records the departure time. As the house sits empty, recent low-load history can still bias the optimizer toward exports rather than reserving battery for non-existent home load.

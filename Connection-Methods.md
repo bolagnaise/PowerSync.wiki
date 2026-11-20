@@ -1,6 +1,6 @@
 # Connection methods and sensors
 
-Select your battery during initial setup, then choose the connection route. Existing installations use **Configure > Battery connection method & sensors**. The [battery references](Battery-System-Setup) list the choices for each supported system.
+During setup, select the [battery system](Battery-System-Setup) and then its connection method. To change the route later, open **Settings > Devices & Services > PowerSync > Configure > Battery connection method & sensors**. A connection method determines which device or integration supplies readings and which controls it can perform.
 
 | Route | What PowerSync uses | What to check first |
 | --- | --- | --- |
@@ -12,7 +12,7 @@ Select your battery during initial setup, then choose the connection route. Exis
 
 ## Choosing the source
 
-**Connection method** lists only the selected battery's registered routes. **Home Assistant integration** selects a source when companion entries are available. A single suitable entry can be selected automatically; with multiple sites/inverters, choose the intended entry explicitly. A selected integration takes precedence over an alternative discovery anchor where the route supports both.
+**Connection method** lists only the selected battery's registered routes. **Home Assistant integration** selects a source when companion entries are available. A single suitable entry can be selected automatically; with multiple sites/inverters, choose the intended entry explicitly. A selected integration takes precedence over a discovery anchor where both are supported. For Modbus devices that allow a single client, choose the companion route when another integration already owns the connection.
 
 Sungrow YAML-based installations can use **Sungrow anchor sensor** to constrain discovery to the existing Modbus namespace when there is no config entry to select. Leave an optional anchor unset rather than choosing an unrelated sensor. Missing required telemetry, a wrong integration domain or ambiguous sources must be resolved before continuing. An enabled but currently unavailable entity can be discovered; discovery alone does not establish a healthy live reading.
 
@@ -22,19 +22,21 @@ Sungrow YAML-based installations can use **Sungrow anchor sensor** to constrain 
 
 PowerSync's normalized grid power is positive for import and negative for export. Battery power is positive for discharge and negative for charge. The supported integration profiles normalize known upstream conventions; do not invert a source again merely because its original sensor uses another sign. Custom telemetry must follow the requested conventions. Power sensors use W or kW; cumulative energy uses Wh/kWh and is not interchangeable with live power.
 
-Compare fresh readings at the same time and for the same site. A believable SOC plus an unavailable grid sensor is not enough for reliable import/export planning.
-
 ## Changing battery or connection
 
 **Change battery / control method** selects a different battery brand. Selecting the current brand returns to the menu; use its separate connection page to edit credentials or endpoints. Selecting a new brand persists that choice and removes other-brand connection keys before its connection page is completed. Have the new details ready; cancelling is not an atomic preview or guaranteed undo.
 
 Changing a connection profile can first restore control state owned by the old route. If that cleanup fails, PowerSync aborts the profile change rather than persisting the new route. Successful connection/profile saves reload the integration. Review telemetry again after reload before relying on dispatch.
 
-Existing installations without a valid explicit profile resolve through their saved legacy connection type. An invalid or cross-brand profile does not grant another system's controls. Monitoring-only route selection, the optimizer's Monitoring mode and independent curtailment permission are related but distinct; see [Curtailment](Curtailment) and [Controls](Controls-and-Automations).
+Existing installations without a valid explicit profile resolve through their saved legacy connection type. An invalid or cross-brand profile does not grant another system's controls.
+
+## Verify the connection
+
+1. Save your changes and wait for the integration to reload.
+2. Compare fresh SOC, grid, battery, solar and home-load readings with the upstream integration or vendor for the same site and time.
+3. For a permitted and supervised control, check the returned status, device readback and measured power. A monitoring route can produce valid telemetry and a plan without sending battery commands. See [Controls and automations](Controls-and-Automations).
 
 ## Field reference
-
-The tables use the current form labels and help text. They list the conditional field union: a field can be hidden for a different battery, provider, route or available integration. The instructions above explain those conditions. Existing saved/discovered values take precedence over fresh fallbacks. Rate units follow the provider; check the displayed currency/energy unit.
 
 ### Battery connection method & sensors — initial setup
 
@@ -56,7 +58,8 @@ The tables use the current form labels and help text. They list the conditional 
 | Sungrow anchor sensor | For YAML-based Sungrow setups without a config entry, select a sensor belonging to the intended inverter. PowerSync will restrict discovery to its stable namespace. | Saved/detected value or the form’s shown fallback |
 | Whole-site solar power sensor (all PV) | Optional. A sensor reporting TOTAL solar production for the whole property: the GoodWe inverter's own PV plus any AC-coupled array such as Enphase microinverters. Leave empty if the GoodWe PV strings are all your solar. If this sensor becomes unavailable, PowerSync ignores solar samples instead of using a partial reading. | Saved/detected value or the form’s shown fallback |
 
+<a id="monitoring-is-not-hardware-isolation"></a>
 
-## Monitoring is not hardware isolation
+## Control permissions in Monitoring Mode
 
-A monitoring-only connection profile is distinct from switching ordinary Monitoring mode on for a control-capable route. The custom route does not dispatch the battery, but a separately configured automatic curtailment route may still operate when its explicit monitoring-mode permission is enabled. User/manual-source calls can also be permitted on control-capable routes; a monitoring-only profile remains restricted. Owned-control cleanup is a source-level result, not independent confirmation of physical restoration.
+Monitoring-only connection profiles restrict battery hardware writes. On a writable profile, optimizer **Monitoring Mode** blocks automatic dispatch and can still allow manual actions. A separate automatic [curtailment route](Curtailment) can operate in monitoring mode when you grant its explicit permission. Check measured power after any owned-control cleanup.

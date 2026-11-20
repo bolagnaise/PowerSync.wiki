@@ -1,17 +1,10 @@
 # Curtailment
 
-Open **Configure > Advanced settings > Curtailment settings**. Configure a separate AC inverter under **Advanced settings > AC inverter curtailment**. Battery export control, direct DC control and AC inverter control are independent paths; one toggle does not grant every path.
+Use **Configure > Advanced settings > Curtailment settings** to limit uneconomic export. Select the control path your installation supports in the field reference below. You can enable supported battery export control, DC solar control, or a separately configured [AC inverter](AC-Inverter-Curtailment).
 
-| Permission or setting | Effect and limitation |
-| --- | --- |
-| Enable battery export curtailment | Permits the supported battery/export-control route to reduce uneconomic export; mechanism varies by battery/provider |
-| Enable DC solar curtailment | Explicit brand-specific opt-in where supported; requires suitable write access and firmware |
-| Enable separate AC-coupled inverter shutdown | Enables the configured separate inverter path; see [AC inverter curtailment](AC-Inverter-Curtailment) |
-| Curtail below export earnings | Economic entry threshold in the displayed rate unit; hysteresis separates entry from release |
-| Allow curtailment control in Monitoring Mode | Explicit exception for permitted curtailment, not permission for ordinary battery dispatch |
-| Enable Powerwall off-grid fallback | Optional Tesla-specific fallback with different electrical behaviour; see the battery and manual-control references |
+The default threshold starts curtailment below zero export earnings. Configure **Curtail below export earnings** to change the threshold for your plan. The release threshold includes a deadband to stop rapid toggling. The control can wait when the home battery can absorb solar, when telemetry is stale, or while another controller owns the device.
 
-At the default zero threshold, genuinely negative export is uneconomic; release uses a deadband to avoid rapid toggling. A custom threshold changes the entry boundary. PowerSync can skip or delay curtailment when the battery can absorb solar or when ownership, telemetry, connection or permission guards block control. A zero-export request does not guarantee zero instantaneous grid flow.
+Use the [solar production stop policy](Negative-Import-Solar) for negative retail import prices. That policy uses PV-production controls and a separately verified buy-price interval.
 
 ## Monitoring and recovery
 
@@ -23,12 +16,13 @@ Monitoring-only battery connections do not become full-control routes because a 
 
 Compare real export price, active permission/path, logs, inverter readback and measured grid/solar/battery power in one time window. A status such as Active or a successful write is weaker evidence than independent readback and physical telemetry. Consult the [battery references](Battery-System-Setup) for each control mechanism.
 
+<a id="off-grid-curtailment-in-the-optimizer-v2120"></a>
 
-## Off-Grid Curtailment in the Optimizer (v2.12.0+)
+## Off-Grid Curtailment in the Optimizer
 
-When enabled in Battery Setup > Local Control, the optimizer can physically disconnect the Powerwall from the grid during low-value export periods. This is a stronger curtailment method — the grid connection physically opens, guaranteeing zero export.
+When enabled in Battery Setup > Local Control, the optimizer can physically disconnect the Powerwall from the grid during low-value export periods. A verified open grid connection prevents export. Check the gateway grid status after requesting islanding or reconnection.
 
-The optimizer identifies eligible periods where export value is below 1 c/kWh and projected SOC is near full, then groups them into runs of at least 15 minutes to avoid rapid reconnection cycling. A reconnect window is automatically inserted before any upcoming charge period.
+The optimizer identifies idle or self-consumption periods where export value is below 1 c/kWh, the retail import rate is nonnegative, and projected SOC is at least 98%, then groups them into runs of at least 15 minutes to avoid rapid reconnection cycling. A reconnect window is automatically inserted before any upcoming charge period.
 
 **Requirements:**
 - Tesla Powerwall with completed gateway pairing
@@ -37,18 +31,17 @@ The optimizer identifies eligible periods where export value is below 1 c/kWh an
 
 **Safety gates:**
 - SOC floor (default 40%) — won't go off-grid below this battery level
-- Near-full battery gate — optimizer overlay only schedules off-grid curtailment when projected SOC is at least 98%
 - Daily duration cap (default 6 hours)
 
 When the optimizer is enabled, the independent curtailment loop is bypassed to prevent conflicts. If the optimizer is disabled, the independent curtailment loop still works.
 
-Solar continues producing while off-grid — it charges the battery and powers the home. The battery is the sole backup when solar is insufficient, which is why the SOC floor is important.
+When solar is available off grid, it can serve the home and charge the battery. The battery supplies the shortfall. Check expected load and available reserve before enabling automatic islanding.
 
 ---
 
 ## Field reference
 
-The tables use the current form labels and help text. They list the conditional field union: a field can be hidden for a different battery, provider, route or available integration. The instructions above explain those conditions. Existing saved/discovered values take precedence over fresh fallbacks. Rate units follow the provider; check the displayed currency/energy unit.
+Available permissions depend on the selected battery and connection.
 
 ### Curtailment settings — existing installation
 

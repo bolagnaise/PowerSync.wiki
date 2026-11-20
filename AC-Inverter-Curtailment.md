@@ -2,27 +2,20 @@
 
 [Configuration index](Configuration) · [Battery connections](Battery-System-Setup)
 
-PowerSync can directly control a separate AC-coupled solar inverter to stop grid export during negative price periods — regardless of which battery system you have. This is useful when your solar inverter is a different brand from your battery, or when your battery system doesn't have its own export control.
+Use this guide to configure a solar inverter separate from the battery. First choose the [curtailment permissions and export threshold](Curtailment). Then select your inverter below and verify its connection and control path.
 
 ## How It Works
 
-PowerSync curtails AC-coupled solar when exporting would lose money or when negative import pricing makes grid import preferable. In practice this means curtailment can trigger when import price is below 0 c/kWh, or when the site is exporting and export earnings fall below the configured threshold (below 0 c/kWh by default). Export at exactly 0 c/kWh does not meet the default export-earnings trigger. When prices recover, the inverter is restored to full output.
+During an eligible export-price window, PowerSync applies the supported inverter output or export limit. Most supported paths can follow live house demand. This keeps solar available to the home while reducing export. PowerSync refreshes those limits about every 30 seconds as demand changes. When house load is unavailable, the fallback is zero export.
 
-Battery export curtailment and Sigenergy DC solar curtailment have separate opt-ins. Sigenergy DC curtailment requires Modbus write access. In Monitoring Mode, also enable **Allow curtailment control in Monitoring Mode** for automatic curtail and restore commands; ordinary automatic battery dispatch remains blocked. Manual/user-source calls on control-capable routes and owned-state recovery have separate rules; see [Curtailment](Curtailment).
-
-**Load-Following Mode:** Most supported brands can track your real-time home load. Instead of shutting the inverter down to zero, the output limit is set to match your current consumption — solar keeps powering the house and charging the battery, only the grid export is blocked. A fast 30-second update timer re-applies the limit as your load changes throughout the day. If home load data is unavailable, the inverter falls back to zero export.
-
-Some hardware paths are zero-export only: Sigenergy and AlphaESS rely on their inverter export-limit registers, and Enphase grid-profile fallback can only switch to a configured zero-export profile. Fronius GEN24 prefers an available native Export soft limit control from the Fronius Modbus companion integration. Otherwise, Fronius uses the inverter's preconfigured export limit unless Load-Following Mode is enabled in PowerSync.
-
-**Restore SOC Threshold:** If curtailment is active but your battery level drops below this value (default 98%), the inverter is restored to full output so the battery can charge. Raise this if you want curtailment to hold longer; lower it if you want the battery to have more room before restoration kicks in.
+Measured solar and grid power show how the inverter responded. Check [negative-import solar production control](Negative-Import-Solar) if the goal is to stop specified PV sources during a negative retail buy price.
 
 ## Setup
 
-1. Go to **Settings > Devices & Services > PowerSync > Configure**
-2. Select **Solar Curtailment** and enable AC inverter curtailment, or select **AC Inverter** if you are editing an existing inverter connection
-3. Choose your inverter brand
-4. Enter the brand-specific connection details (see below)
-5. Set the **Restore SOC Threshold** (default 98%)
+1. Open **Settings > Devices & Services > PowerSync > Configure > Advanced settings > AC inverter curtailment**.
+2. Choose the inverter brand and enter the connection fields described below.
+3. Set **Restore SOC threshold (%)** to the level at which the supported path can release curtailment to resume battery charging. The default is 98%.
+4. Open **Curtailment settings** and enable **Enable separate AC-coupled inverter shutdown** when the separate connection is ready.
 
 ---
 
@@ -77,7 +70,7 @@ SG2.5RS, SG3.0RS, SG3.6RS, SG4.0RS, SG5.0RS, SG6.0RS, SG7.0RS, SG8.0RS, SG10RS, 
 
 ### GEN24 native Export soft limit
 
-From v2.12.1424, PowerSync prefers the Fronius Modbus companion integration’s **Export soft limit** number when it belongs to the configured solar inverter. With a Fronius Smart Meter, setting this site limit to 0 W lets the inverter follow household demand internally. This addresses setups where an AC output-limit setting is accepted but export continues.
+PowerSync prefers the Fronius Modbus companion integration’s **Export soft limit** number when it belongs to the configured solar inverter. With a Fronius Smart Meter, setting this site limit to 0 W lets the inverter follow household demand internally. This addresses setups where an AC output-limit setting is accepted but export continues.
 
 The companion integration must already expose an available Export soft limit number in watts, using local technician Web API access. PowerSync matches the configured solar host to one companion entry and its registered control; it does not obtain credentials itself. The existing Modbus connection is still used to clear PowerSync’s AC output cap.
 
@@ -350,7 +343,7 @@ H1, H3, H3-Pro, H3-Smart, KH
 
 ## Field reference
 
-The tables use the current form labels and help text. They list the conditional field union: a field can be hidden for a different battery, provider, route or available integration. The instructions above explain those conditions. Existing saved/discovered values take precedence over fresh fallbacks. Rate units follow the provider; check the displayed currency/energy unit.
+The selected inverter and control path determine which fields appear.
 
 ### AC-coupled inverter brand — existing installation
 

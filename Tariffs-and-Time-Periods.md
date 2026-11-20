@@ -1,6 +1,6 @@
 # Tariffs and time periods
 
-Use the prices and times in your current written plan. A tariff describes what electricity costs or earns; it is not a set of force-charge/discharge timers. [Smart Optimization](Smart-Optimization) uses those prices with forecasts and limits. A native battery scheduler can use an uploaded/stored tariff only where the [connection/provider route](Connection-Methods) supports it.
+Enter the prices and times in your written plan. [Smart Optimization](Smart-Optimization) uses these prices with forecasts and limits to decide when to act. An eligible [battery connection](Connection-Methods) can use a stored or uploaded tariff for native scheduling.
 
 ## Open the editor
 
@@ -53,11 +53,9 @@ After saving, check current import/export prices, the tariff schedule, applicabl
 
 For Cost Neutral, **Daily supply charge** is under **Configure > Smart Optimization > Core goals**. It is a fixed amount per day, separate from energy rates. Provider-specific supply fields can also remain for their accounting models; read that provider's reference rather than entering the same charge repeatedly without checking the effect.
 
-A free price period does not imply unlimited free energy or quota tracking. GloBird ZEROHERO/ZeroCharge, CovaU and account-specific Flow Power export tiers have separate settlement rules; use their provider references. GloBird's daily-average ZeroCharge value forms a monthly pool, while other plans can have daily allowances. The ordinary HA custom-tariff wizard does not expose a **Daily Import Allowance** toggle. Client/API quota settings and measured-energy automations are separate surfaces.
+A plain zero-rate period applies throughout the window. For a capped allowance, use the rules in [GloBird ZEROHERO/ZeroCharge](Provider-GloBird#globird-zerohero--super-export), [CovaU SolarMax](Provider-CovaU#measured-allowances) or [Flow Power export tiers](Provider-Flow-Power#account-specific-export-tiers). The Home Assistant custom-tariff editor has no **Daily Import Allowance** field.
 
 ## Field reference
-
-The tables use the current form labels and help text. They list the conditional field union: a field can be hidden for a different battery, provider, route or available integration. The instructions above explain those conditions. Existing saved/discovered values take precedence over fresh fallbacks. Rate units follow the provider; check the displayed currency/energy unit.
 
 ### Custom tariff setup — initial setup
 

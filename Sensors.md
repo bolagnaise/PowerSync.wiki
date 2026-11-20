@@ -8,11 +8,13 @@ PowerSync automatically creates sensor entities for energy monitoring. The senso
 
 ## Core Sensors
 
-All battery systems get these real-time power sensors:
+Use these readings to check the site power balance. Compare measurements for the same timestamp and confirm the signs and units.
+
+The configured connection provides these core sensors where it has a usable reading.
 
 | Sensor | Entity ID | Unit | Description |
 |--------|-----------|------|-------------|
-| Solar Power | `sensor.power_sync_solar_power` | kW | Total solar generation, including a separately configured Sungrow AC inverter |
+| Solar Power | `sensor.power_sync_solar_power` | kW | Total solar generation from the configured primary source and any supported [additional solar](Additional-Solar-Accounting) |
 | Grid Power | `sensor.power_sync_grid_power` | kW | Grid import (+) / export (-) |
 | Grid Status | `sensor.power_sync_grid_status` | — | Grid import/export/off-grid state where available; unknown or unavailable when the battery backend does not report a terminal grid state |
 | Battery Power | `sensor.power_sync_battery_power` | kW | Charge (+) / discharge (-) |
@@ -28,7 +30,7 @@ Live energy sensors become unavailable when their source telemetry is not ready 
 
 For Tesla sites with a paired local Powerwall gateway, fresh local energy readings can keep live-flow sensors available during cloud network failures or temporary Fleet-token refresh failures. The gateway must be reachable, its snapshot must be no older than 30 seconds, and all four power meters must be valid. Missing readings remain unavailable; this does not add offline scheduling or restore internet-dependent prices, forecasts, or controls. Revoked cloud credentials still require reauthentication.
 
-From v2.12.1459, SolarEdge grid power uses the native meter when it has a numeric reading. Separate import/export helper sensors are a fallback when that meter is missing or unavailable, so an unchanged zero helper cannot hide otherwise fresh native flows. The selected sources still need to report within two minutes.
+SolarEdge grid power uses the native meter when it has a numeric reading. Separate import/export helper sensors are a fallback when that meter is missing or unavailable, so an unchanged zero helper cannot hide otherwise fresh native flows. The selected sources still need to report within two minutes.
 
 ---
 
@@ -183,17 +185,19 @@ For Amber users with usage tracking enabled, PowerSync also creates metered bill
 | Month To Date Billed Cost | `sensor.power_sync_amber_usage_month_cost` | currency | Actual metered month-to-date cost |
 | Month To Date Battery Savings | `sensor.power_sync_amber_usage_month_savings` | currency | Estimated month-to-date battery savings |
 
-From v2.12.1432, Amber metered totals, including **Amber Metered Today** in the mobile app, use the saved **Daily supply charge** from **Configure > Smart Optimization**, even when Cost Neutral is off. Enter major currency units per day, for example `1.08` for AUD 1.08/day; an explicit `0` means no daily supply charge.
+Amber metered totals, including **Amber Metered Today** in the mobile app, use the saved **Daily supply charge** from **Configure > Smart Optimization**, even when Cost Neutral is off. Enter major currency units per day, for example `1.08` for AUD 1.08/day; an explicit `0` means no daily supply charge.
 
 Saving a new daily rate updates subsequent summaries without a Home Assistant restart or another Amber usage fetch. The current rate applies to all days included in a summary or date range; historical tariff changes are not tracked. If no valid daily rate is saved, PowerSync retains the monthly allowance divided by the number of days in each month, defaulting to $25/month when no monthly value is configured. Import costs, export earnings and battery savings calculations are unchanged. Partial-day and missing-data rules still apply.
 
-From v2.12.1453, usage is grouped by Amber's billing date in NEM time, including the final interval whose end timestamp falls on the following day. Yesterday's final zero interval therefore cannot create a false billable zero for today. Today Metered Cost has no value until today's metered rows are available; a genuinely measured zero remains valid. `last_fetch` and `fresh` describe the API fetch, not real-time meter coverage.
+Usage is grouped by Amber's billing date in NEM time, including the final interval whose end timestamp falls on the following day. Yesterday's final zero interval therefore cannot create a false billable zero for today. Today Metered Cost has no value until today's metered rows are available; a genuinely measured zero remains valid. `last_fetch` and `fresh` describe the API fetch, not real-time meter coverage.
 
-After updating and reloading PowerSync, previous usage aggregates are rebuilt from Amber; saved savings baselines are retained. Metered sensors can temporarily have no value while the backfill is pending. Amber usage data can arrive later than live power readings; these sensors do not estimate missing usage from battery or grid telemetry.
+Metered sensors can be unavailable while the Amber usage backfill is pending. Saved savings baselines are retained. Amber usage data can arrive later than live power readings; these sensors do not estimate missing usage from battery or grid telemetry.
 
 ---
 
-## EV Sensors (v2.6.5+)
+<a id="ev-sensors-v265"></a>
+
+## EV Sensors
 
 Deleting a vehicle charging profile clears its saved Smart Schedule and cached SOC, including the settings used after a restart. A schedule left by an earlier deletion can be removed by retrying deletion for that vehicle.
 
@@ -214,7 +218,9 @@ When Tesla Fleet and an explicitly paired BLE bridge both report the same car, P
 
 ---
 
-## PV Array Sensors (v2.6.5+)
+<a id="pv-array-sensors-v265"></a>
+
+## PV Array Sensors
 
 Created automatically for systems that report individual solar string data.
 
@@ -300,7 +306,7 @@ Tesla Powerwall users may receive additional cloud energy-history sensors and lo
 The **Grid Charging** switch reports Tesla's permission to charge the battery
 from the grid. It is separate from Smart Optimization's **Allow grid charging**
 setting and does not show whether charging is happening now. Fresh paired local
-readback takes precedence over cloud data. From v2.12.1485, a failed cloud refresh
+readback takes precedence over cloud data. A failed cloud refresh
 shows Unknown when no fresh local permission is available, and cloud reads retry
 after a five-minute cooldown instead of requiring a restart. Use Grid Power and
 Battery Power to check actual import and charging.
@@ -333,7 +339,7 @@ Powerwall grid status, System Island State, the Off-Grid binary sensor, and the 
 | v1r Network | `sensor.power_sync_pw_v1r_network` | Active gateway network route |
 | v1r Internet | `sensor.power_sync_pw_v1r_internet` | Gateway internet reachability |
 
-From v2.12.1499, the v1r diagnostic sensors retain `last_attempt_ts`, any
+The v1r diagnostic sensors retain `last_attempt_ts`, any
 `last_success_ts`, and endpoint or refresh `error` details in **Developer Tools →
 States** even when their state is `unavailable`. These read-only diagnostics
 retry every five minutes while live gateway telemetry is failing. A successful
@@ -380,7 +386,7 @@ active first reading after Home Assistant starts does alert. Missing or invalid
 status does not clear it; an explicit inactive reading dismisses the Home
 Assistant notification and rearms the next activation. PowerSync does not change
 Storm Watch or battery settings. Check Battery Power and Grid Power for physical
-behaviour. Update through HACS and restart Home Assistant to apply this feature.
+behaviour.
 
 The local gateway also reports normal status records. `SystemConnectedToGrid`,
 `FWUpdateSucceeded`, `GridCodesWrite`, `PodCommissionTime`, `BatteryCalibration`
@@ -414,6 +420,8 @@ Generic command-only routes, including Sungrow, explicitly report
 
 ## Optimizer Sensors
 
+Check the current action for command state and the forecasts for expected load or generation. Compare measured [core sensors](#core-sensors) to verify what happened.
+
 When [Smart Optimization](Smart-Optimization) is enabled, these sensors are created for **all battery systems**:
 
 | Sensor | Entity ID | Description |
@@ -430,7 +438,7 @@ For Anker Solix cloud-bridge systems without writable control entities, the opti
 
 ### Forecast Sensors
 
-From v2.12.1586, the **Solar and load forecast** chart also shows available solar and load inputs when Smart Optimization uses its fallback planner. These remain forecasts, not measured generation or confirmed curtailment; missing or mismatched forecast inputs are not displayed.
+The **Solar and load forecast** chart shows available solar and load inputs when Smart Optimization uses its fallback planner. These remain forecasts, not measured generation or confirmed curtailment; missing or mismatched forecast inputs are not displayed.
 
 When the LP optimizer is running, PowerSync also creates forecast sensors:
 

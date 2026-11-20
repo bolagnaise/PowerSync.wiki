@@ -1,27 +1,40 @@
 # PowerSync Wiki
 
 - [Start here](Home)
-- [Installation](Installation)
+- [Install PowerSync](Installation)
 - [Configuration index](Configuration)
-- [Battery connections](Battery-System-Setup)
-- [Connection methods & sensors](Connection-Methods)
+
+**Connect your system**
+
+- [Battery directory](Battery-System-Setup)
+- [Connection methods and sensors](Connection-Methods)
 - [Electricity providers](Electricity-Providers)
-- [Tariffs & time periods](Tariffs-and-Time-Periods)
+- [Tariffs and time periods](Tariffs-and-Time-Periods)
+- [Amber Smart Shift](Amber-Smart-Shift)
+
+**Manage energy**
+
 - [Smart Optimization](Smart-Optimization)
 - [Optimization settings](Optimization-Settings)
 - [HA optimiser access](HA-Optimiser-Access)
-- [Ongoing HA diagnostics](Ongoing-HA-Diagnostics)
 - [EV charging](EV-Smart-Charging)
 - [EV load management](EV-Load-Management)
 - [Advanced settings](Advanced-Features)
-- [Controls & automations](Controls-and-Automations)
+- [Controls and automations](Controls-and-Automations)
+
+**Readings and controls**
+
+- [Dashboard](Dashboard-Setup)
 - [Mobile app](Mobile-App)
 - [Sensors](Sensors)
 - [SolarEdge AC telemetry](SolarEdge-AC-Telemetry)
+- [Additional solar accounting](Additional-Solar-Accounting)
 - [Services](Services-Reference)
-- [Dashboard](Dashboard-Setup)
-- [Troubleshooting](Troubleshooting)
-- [Current limitations](Known-Limitations)
 
-- [Amber Smart Shift battery control](Amber-Smart-Shift)
-- [Additional Solar Accounting](Additional-Solar-Accounting)
+**Help**
+
+- [Troubleshooting](Troubleshooting)
+- [Configuration limitations](Known-Limitations)
+- [Ongoing HA diagnostics](Ongoing-HA-Diagnostics)
+- [Updates and maintenance](Updates-and-Maintenance)
+- [PowerSync Cloud guide](https://powersync.cc/guide/)

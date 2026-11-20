@@ -1,8 +1,6 @@
 # AlphaESS
 
-[Battery connections](Battery-System-Setup) · [Connection methods and sensors](Connection-Methods) · [Configuration index](Configuration)
-
-Choose the battery during initial setup. Later, use **Settings > Devices & Services > PowerSync > Configure > Battery connection method & sensors** to choose its telemetry/control route. Edit connection details under **Configure > AlphaESS connection**.
+Choose your route in [Battery connection method & sensors](Connection-Methods). Edit connection details under **Configure > AlphaESS connection**.
 
 ## Connection choices
 
@@ -11,11 +9,6 @@ Choose the battery during initial setup. Later, use **Settings > Devices & Servi
 | PowerSync Modbus with optional cloud data | Direct device connection. Operations depend on the supported model, firmware and enabled write permissions. |
 | AlphaESS Cloud API — monitoring only | Monitoring and planning only; this route does not enable battery dispatch. |
 | AlphaESS Home Assistant integration — monitoring only | Monitoring and planning only; this route does not enable battery dispatch. |
-
-Select one route for PowerSync. A second integration using the same device connection can cause conflicts; the companion-integration route is appropriate when that integration should own communications. See [source discovery and switching](Connection-Methods).
-
-
-PowerSync supports AlphaESS SMILE and Storion hybrid inverter-battery systems via Modbus TCP. An optional Cloud API can supplement telemetry when Modbus is temporarily unreachable.
 
 ## Supported models
 
@@ -70,19 +63,15 @@ During initial setup, select **AlphaESS** as your battery system and enter:
 | Export limit (kW) | Safety cap on grid export | Unlimited |
 | Enable DC curtailment | Turn on zero-export curtailment | Off |
 
-**Slave ID:** The AlphaESS factory default is **85 (0x55)**. This is different from most other inverters (which default to 1). Only change it if you have altered the inverter's Modbus configuration.
-
-**Export limit:** Optional hard cap in kW. PowerSync will never request more than this amount of export regardless of price. Leave blank for no cap.
+Use slave ID **85 (0x55)** unless you changed the inverter’s setting. An export limit caps PowerSync’s request. Leave it blank to omit that software cap.
 
 ### 2. DC curtailment toggle
 
-The **Enable DC curtailment** toggle activates zero-export curtailment. When enabled, PowerSync monitors feed-in prices and writes 0% to the AlphaESS export-limit register (0x0800) when export earnings fall below the configured curtailment threshold (negative earnings by default). It requests restoration when prices recover. Check readback and measured power; the request is not a zero-export guarantee.
-
-**This toggle has no effect unless Modbus curtailment is enabled in the inverter firmware first** (see [Prerequisites](#prerequisites)).
+Enable **DC curtailment** after turning on Modbus export control in the inverter firmware. PowerSync uses the configured export-price threshold to decide when to curtail.
 
 ### 3. Cloud API (optional)
 
-The AlphaESS Cloud API provides a secondary telemetry source used as a fallback when Modbus is temporarily unreachable. It does not provide any additional control capability — all force charge, force discharge, and curtailment commands go via Modbus.
+The optional Cloud API supplies backup telemetry when Modbus is temporarily unreachable. Battery commands use the Modbus connection.
 
 To use it:
 1. Log in at [open.alphaess.com](https://open.alphaess.com)
@@ -107,8 +96,6 @@ When curtailment is lifted, PowerSync restores 0x0800 to the previously stored v
 ### Limitations
 
 - Curtailment is DC-coupled PV behind the AlphaESS MPPT. PowerSync has no direct PV power setpoint — it relies on the AlphaESS firmware to enforce the export limit. If the firmware ignores the register, PV output is unaffected.
-- Some firmware versions acknowledge the Modbus write but do not enforce the value. If you write 0% and export continues unchanged, the most likely cause is that Modbus curtailment is not enabled in the firmware settings.
-- Mode 7 (Maximise Consumption) is documented to physically disable PV output on some hardware, but it also forces grid charging and is not currently used by PowerSync as it changes battery behavior in ways that conflict with LP optimizer decisions.
 
 ---
 
@@ -137,7 +124,7 @@ The inverter auto-stops when the dispatch timer elapses, so a lost connection wi
 1. **Check firmware setting first** — Modbus curtailment must be enabled in the AlphaESS app under Settings → Grid → Export Limit. This is the most common cause.
 2. Check the PowerSync logs for `AlphaESS export limit set to 0%` — if this does not appear, the write is not being attempted
 3. Check for `AlphaESS curtail: releasing active dispatch` in logs — if dispatch release is failing, the export register may not be evaluated
-4. Read back register 0x0800 using a Modbus tool to confirm the write sticks
+4. Check the active limit through the existing Modbus connection. Avoid opening a second client while PowerSync is connected.
 5. If the register sticks at 0% but export continues, the inverter firmware is not enforcing it — contact AlphaESS support about enabling Modbus export control for your firmware version
 
 ### Battery not responding to force charge / force discharge
@@ -146,14 +133,11 @@ The inverter auto-stops when the dispatch timer elapses, so a lost connection wi
 - Check logs for `AlphaESS dispatch CHARGE/DISCHARGE` — confirms the full dispatch block was written
 - Verify the inverter is not in a fault or protection state (check the AlphaESS app)
 
-
 ## Check the result
 
-After saving connection changes, allow the integration reload to complete. Check fresh battery SOC, grid/solar/battery power and home-load readings for the selected site. Compare signs and totals with the vendor/upstream readings. Planning sensors can update on a monitoring route; that does not establish dispatch capability. Verify any permitted control separately using readback and measured power.
+Check that Modbus reports battery SOC and site power. If the export limit reads back 0% but measured export continues, follow [the firmware checks above](#curtailment-enabled-but-export-continues). See [connection verification](Connection-Methods#verify-the-connection).
 
 ## Field reference
-
-The tables use the current form labels and help text. They list the conditional field union: a field can be hidden for a different battery, provider, route or available integration. The instructions above explain those conditions. Existing saved/discovered values take precedence over fresh fallbacks. Rate units follow the provider; check the displayed currency/energy unit.
 
 ### AlphaESS connection type — initial setup
 

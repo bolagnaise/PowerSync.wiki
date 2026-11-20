@@ -1,6 +1,6 @@
 # AGL Battery Rewards
 
-Open **Configure > Electricity pricing & provider** and select **AGL Battery Rewards**. Check the address-specific Energy Price Fact Sheet; the supported seasonal template is not a universal AGL tariff.
+Open **Configure > Electricity pricing & provider** and select **AGL Battery Rewards**. Use the address-specific Energy Price Fact Sheet to choose a template or enter the tariff manually.
 
 ## Import tariff setup
 
@@ -12,18 +12,15 @@ Daily/monthly supply fields belong to this provider model. For a Cost Neutral ta
 
 The evening export reward retains your configured import prices. A peak import period continues through the reward window even when the tariff also has an all-day off-peak fallback.
 
-Updating and restarting automatically repairs unchanged generated reward schedules using their saved import tariff and reward settings, along with unchanged older automatic calendars. Hand-edited schedules are preserved; review and save those through the tariff editor if their reward periods overlap incorrectly.
+Generated schedules can be rebuilt from the saved import tariff and reward terms. To fix an overlap in a hand-edited schedule, open the tariff editor, correct the periods and save.
 
-For a fresh setup, including reinstalling the integration, the tariff chosen
-during setup replaces any tariff retained from an earlier installation.
+A fresh setup uses the tariff selected during setup, including after reinstalling.
 
 ## Verify
 
 Check weekday/weekend and summer/winter import prices plus the evening export boundary against the account's fact sheet. Save provider settings and inspect the tariff schedule/current prices. Provider pricing is separate from [AEMO spike detection](Provider-AEMO-VPP) and battery connection permissions.
 
 ## Field reference
-
-The tables use the current form labels and help text. They list the conditional field union: a field can be hidden for a different battery, provider, route or available integration. The instructions above explain those conditions. Existing saved/discovered values take precedence over fresh fallbacks. Rate units follow the provider; check the displayed currency/energy unit.
 
 ### AGL Battery Rewards — initial setup
 

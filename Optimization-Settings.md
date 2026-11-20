@@ -2,7 +2,7 @@
 
 Open **Configure > Smart Optimization**. Existing-install settings are grouped below. Initial setup uses a flatter form and includes the optimization-mode choice before connection-method selection. Saved/detected values can replace fresh-install defaults; check UI units and the actual battery specification before editing.
 
-**v2.12.1411 limitation:** the later HA form does not render **Grid charge blackout windows**, although its save ownership still includes that setting. An ordinary grouped-form save can clear existing blackout windows entered through another client. If you rely on those windows, avoid saving this HA form until the preservation issue is fixed. This does not make the initial setup field or a client/API setting the same UI surface. See [Known limitations](Known-Limitations).
+**Grid charge blackout windows** appears during initial setup. The grouped HA form can clear windows entered through another client because it saves the setting without showing the field. If you rely on those windows, use the original client to edit them and avoid saving the grouped form. See [Known limitations](Known-Limitations).
 
 ## Core goals
 
@@ -12,7 +12,7 @@ The form's **Live status** message distinguishes the saved switch position from 
 
 **Enable Profit Max** makes the optimizer more willing to use stored energy for profitable exports. **Enable Cost Neutral** aims to offset the day's projected supply/import costs before preserving discretionary battery energy. Choose one goal. In this HA form, Cost Neutral takes precedence if both are enabled. To switch to Profit Max, explicitly turn Cost Neutral off and Profit Max on before saving. Natural solar export is separate from discretionary battery export.
 
-**Daily supply charge** contributes to the Cost Neutral target and, from v2.12.1432, Amber metered totals even when Cost Neutral is off. See [Amber usage sensors](Sensors#amber-usage-sensors) for daily-rate precedence and the legacy monthly fallback. **Enable Charge By Time**, **Charge By Time target time** and **Charge By Time target SOC** set an explicit charging deadline. The fresh fallback is 17:15 and 100%; use the target that suits your site. Charge By Time is separate from Profit Max and remains subject to charging/site restrictions and available energy.
+**Daily supply charge** contributes to the Cost Neutral target and Amber metered totals even when Cost Neutral is off. See [Amber usage sensors](Sensors#amber-usage-sensors) for daily-rate precedence and the legacy monthly fallback. **Enable Charge By Time**, **Charge By Time target time** and **Charge By Time target SOC** set an explicit charging deadline. The fresh fallback is 17:15 and 100%; use the target that suits your site. Charge By Time is separate from Profit Max and remains subject to charging/site restrictions and available energy.
 
 ## Reserve controls
 
@@ -26,7 +26,7 @@ Set usable **Battery capacity**, **Maximum charge power** and **Maximum discharg
 
 **Maximum charge power** caps the battery's total charging power from solar and grid together. For a 7.9 kW inverter, a plan using 1.8 kW of solar can request at most about 6.1 kW of grid-supported battery charging; home load is accounted for separately. The grid import cap limits whole-site imports and does not add solar above the battery charge limit.
 
-**Historical load sensor** supplies recorder-backed household history. **PowerSync EV charger plans** adds managed charging demand; **Planned EV load forecast sensor** adds forecast-only demand without controlling a charger. Do not add the same EV energy twice when the household history already includes it. **Learn battery efficiency** uses completed cycles; it does not bypass economic or safety constraints. **Amber Forecast Confidence** appears for Amber only and changes planning valuation, not real tariff prices.
+**Historical load sensor** supplies recorder-backed household history. **PowerSync EV charger plans** adds managed charging demand; **Planned EV load forecast sensor** uses an authoritative [external EV forecast](EV-Smart-Charging#forecast-only-ev-load) for battery planning. Do not add the same EV energy twice when the household history already includes it. **Learn battery efficiency** uses completed cycles; it does not bypass economic or safety constraints. **Amber Forecast Confidence** appears for Amber only and changes planning valuation, not real tariff prices.
 
 **Backup / V2X energy allowance**, its maximum power and start/end window describe a planning-only external contribution. Zero energy disables it. It does not command a V2X device, guarantee that energy will be available or expose household loads to automatic backup control.
 
@@ -34,7 +34,7 @@ Set usable **Battery capacity**, **Maximum charge power** and **Maximum discharg
 
 With **Allow grid charging** off, measured solar-origin energy can continue supplying an active priority export window when the optimiser refreshes its plan. The allowance conservatively accounts for household demand and conversion losses. Measured battery exports spend it before the next refresh; paid or unknown stored energy does not gain this exception. Reserves and site limits still apply. Manual overrides, Cost Neutral and EV source planning keep their existing policies.
 
-**Allow grid charging** permits discretionary grid battery charging; solar charging remains possible when off. **Maximum grid charge price** restricts real-price grid battery charging; zero disables the price cap. In v2.12.1411, the HA conversion helper handles the low-positive range above 0 through 1 c/kWh inconsistently with the displayed unit. Do not rely on that range until the conversion is verified/fixed; see [Known limitations](Known-Limitations). **Grid charge SOC cap** limits grid charging, while solar surplus can still charge above it. The current later HA form's blackout-window limitation is described above.
+**Allow grid charging** permits discretionary grid battery charging; solar charging remains possible when off. **Maximum grid charge price** restricts real-price grid battery charging; zero disables the price cap. The HA form can misinterpret values above 0 through 1 c/kWh. Check the saved rate before relying on that range. See [Known limitations](Known-Limitations). **Grid charge SOC cap** limits grid charging, while solar surplus can still charge above it. The current later HA form's blackout-window limitation is described above.
 
 **Minimum battery export price** applies to intentional optimizer battery export, using the effective price including an eligible active quota bonus. A positive price equal to the floor meets the price test, but other constraints still apply. Zero disables the additional floor, not other policies. This setting does not itself block household battery use, natural solar export or user-owned manual/external controls, and it does not guarantee an exported kWh amount.
 
@@ -44,7 +44,7 @@ With **Allow grid charging** off, measured solar-origin energy can continue supp
 
 ### Tesla force-discharge prices
 
-From v2.12.1642, configure **Force-discharge buy price ($/kWh)** and **Force-discharge sell price ($/kWh)** under **Settings > Devices & Services > PowerSync > Configure > Smart Optimization > Dispatch behaviour**. These fields appear only for Tesla Powerwall sites and have moved out of Tesla API connection. Existing saved values are retained.
+Configure **Force-discharge buy price ($/kWh)** and **Force-discharge sell price ($/kWh)** under **Settings > Devices & Services > PowerSync > Configure > Smart Optimization > Dispatch behaviour**. These fields appear for Tesla Powerwall sites. Saved values carry forward.
 
 These are temporary prices sent to Tesla to trigger force discharge for both optimiser and manual sessions. They are not retail/feed-in tariffs or price thresholds for the optimiser's charge/discharge decisions. Changes apply to the next force-discharge session. Force charge continues to use fixed $0/kWh buy and sell prices.
 
@@ -53,7 +53,7 @@ These are temporary prices sent to Tesla to trigger force discharge for both opt
 | Force-discharge buy price ($/kWh) | $0.55/kWh | $0–$99/kWh |
 | Force-discharge sell price ($/kWh) | $25.00/kWh | Above the buy price, up to $99/kWh |
 
-**Spread export across window** and **Spread import across window** are shown for non-Tesla systems. Support for controlled target power still depends on the battery route; see the detailed feature sections below. **Disable idle mode** changes planned idle/hold actions into self-consumption. It does not mean force discharge.
+**Spread export across window** and **Spread import across window** require a battery route with eligible target power. Configure the matching [export](#spread-export-across-window) or [import](#spread-import-across-window) option. **Disable idle mode** changes planned idle/hold actions into self-consumption. It does not mean force discharge.
 
 **Monitoring mode** keeps ordinary optimizer dispatch from commanding hardware while telemetry and plans continue. A monitoring-only connection also restricts capabilities independently. Explicitly permitted curtailment and cleanup of previously owned control have separate rules; read [Curtailment](Curtailment).
 
@@ -66,21 +66,22 @@ AI explanations describe the existing plan. They cannot change optimizer setting
 | Provider path | Configuration |
 | --- | --- |
 | Gemini / Grok | Matching provider API key |
-| OpenRouter | Provider key and OpenRouter model identifier with supported structured output |
+| OpenRouter | Provider key and OpenRouter model identifier with supported structured output. Requests use the model’s default temperature. |
 | OpenAI API | API key and OpenAI model identifier |
 | ChatGPT subscription | Connect the server-owned subscription sign-in through the supported client flow; selecting the HA dropdown alone does not complete sign-in |
 | Local OpenAI-compatible | Reachable local compatible URL and explicit model identifier; local-server capabilities and resources still apply |
 
-**Provider API key** opens blank; leave it blank to retain a saved key where applicable. **Clear saved provider key** explicitly removes it. Changing provider can require a matching new key. A local endpoint must be reachable from Home Assistant, not just from the phone. Never paste keys into support messages.
+**Provider API key** opens blank; leave it blank to retain a saved key where applicable. **Clear saved provider key** explicitly removes it. Changing provider can require a matching new key. Make the local endpoint reachable from Home Assistant. **Local AI timeout (seconds)** accepts 30–600 seconds and defaults to 120. The dashboard allows an additional five seconds to display the result. Never paste keys into support messages.
 
-**Automatically refresh explanations** is off by default. When enabled, committed material plan changes can queue background generation with debounce/cooldown; ordinary screen polling is not the trigger. Local generation can use CPU/GPU, memory and power; hosted providers can have their own costs and account limits. Manual Generate/Refresh remains a deliberate request. A cached or stale explanation is not a fresh hardware observation.
+**Automatically refresh explanations** is off by default. When enabled, committed material plan changes can queue background generation with debounce/cooldown; ordinary screen polling is not the trigger. Local generation can use CPU/GPU, memory and power; hosted providers can have their own costs and account limits. Set **Minimum automatic explanation interval (minutes)** to 5–1440 minutes (default 5). Only committed material changes after this interval can trigger a new request. **Refresh Explanation** still runs on request. Changing AI settings cancels queued work. Restarting HA resets the interval timer.
 
 ## Saving and verifying
 
 Saving rebuilds current values before merging the submitted fields, to avoid replaying unrelated stale settings. Clearing an optional rendered field is different from omitting a field on another client's update. Tunables can apply live; structural changes or failed live application can reload the integration. Check the newly committed plan, effective settings and fresh telemetry. A changed chart or accepted save is not proof the inverter acted.
 
+<a id="cost-neutral-mode-v212997-daily-setting-v2121008"></a>
 
-## Cost Neutral Mode (v2.12.997+; daily setting v2.12.1008+)
+## Cost Neutral Mode
 
 **Cost Neutral** is an opt-in Smart Optimization goal for users who want the battery to earn enough export credit to cover today's electricity costs without continuing to empty the battery purely for additional profit.
 
@@ -91,7 +92,7 @@ The daily target includes:
 - Same-day grid import costs predicted by the final optimizer plan.
 - Export credits already earned and those predicted by the plan.
 
-Once those costs are offset, PowerSync stops scheduling additional discretionary battery export and preserves the remaining energy for household self-consumption. Natural solar export is not capped: surplus solar can still flow to the grid after the target is met. The accounting resets at local midnight.
+Once those costs are offset, PowerSync stops scheduling additional discretionary battery export and preserves the remaining energy for household self-consumption. Natural solar export is not capped: surplus solar can still flow to the grid after the target is met. The accounting resets at local midnight. Each local day’s budget uses forecast direct solar credits before allocating battery export. The main and fallback planners prefer equivalent credit from less stored energy, even if that higher-value window is later. Automatic Cost Neutral battery exports below 500 W are omitted. A small part of the daily cost can remain uncovered.
 
 While the target is still uncovered, eligible positive-price slots may use battery energy above the optimizer's protected floor even when PowerSync's conservative stored-energy acquisition estimate is higher than the feed-in rate. That exception is limited to the remaining Cost Neutral amount; it does not turn on Profit Maximisation or bypass reserve, charging-deadline, site, or network constraints.
 
@@ -113,8 +114,9 @@ In the PowerSync mobile app, open **Settings > Smart Optimization**. Cost Neutra
 
 Daily Supply Charge is a fixed retailer charge, not a demand charge or a cents-per-kWh energy rate. New configurations should use the daily field. Existing installations that only have the legacy monthly supply-charge value continue to work: PowerSync converts it to a daily amount using the number of days in the current month when no positive daily value is configured.
 
+<a id="profit-maximisation-mode-v2121059"></a>
 
-## Profit Maximisation Mode (v2.12.1059+)
+## Profit Maximisation Mode
 
 ### Minimum battery export price and solar export
 
@@ -145,7 +147,7 @@ observe that zero. The `hold.plan.targets` value is the saved limit to restore
 when the hold ends, not the limit requested during the hold. Battery power may
 still show the previous sample until the next provider update.
 
-From v2.12.1523, PowerSync compares a Profit Max solar-export plan with the same
+PowerSync compares a Profit Max solar-export plan with the same
 plan allowing solar charging, while preserving reserves, limits, schedules and
 provider restrictions. It removes discretionary solar-export holds when storing
 solar gives a better overall result. This includes cases where cheaper forecast
@@ -153,7 +155,7 @@ solar arrives after an earlier valuable battery-use period. Profitable direct
 solar export remains available; use **Charge By Time** when you need a particular
 battery level by a deadline.
 
-From v2.12.1753, with the configured optimizer reserve, PowerSync can also
+With the configured optimizer reserve, PowerSync can also
 release the current solar-export hold when both plans reach the Charge By Time
 target at the same modeled value and available solar can raise the battery
 level now.
@@ -214,10 +216,9 @@ it cannot recover solar potential already clipped out of that forecast or model
 a separate hybrid inverter AC conversion limit. Export holds still block all
 battery charging, including DC solar above that conversion limit.
 
-
 The supported control paths are Sigenergy Modbus, Sungrow SH Modbus (including dual-inverter systems), FoxESS Modbus/entity/cloud variants with authoritative charge-limit readback, SolaX Modbus entities, Fronius Reserva/GEN24 Block Charging, and Neovolt No Battery Charge. Availability is checked for the actual configured variant before planning and again before hardware control. A supported family therefore remains on normal control when a required entity, device, current normal value, export limit, or verification readback is unavailable.
 
-PowerSync persists the exact adapter version, every target, and each target's current normal value before changing hardware. It reports Solar Export only after every target verifies the charge block. Any preparation, write, verification, or restoration failure attempts normal restoration on every target and falls back to ordinary self-consumption. From v2.12.1461, if that fallback also fails, PowerSync retains the previous execution status so a later cycle retries the restoration instead of treating it as complete. Execution status records the command result; fresh inverter telemetry is still needed to confirm physical operation. Incomplete cleanup remains persisted for retry and prevents another hold.
+PowerSync persists the exact adapter version, every target, and each target's current normal value before changing hardware. It reports Solar Export only after every target verifies the charge block. Any preparation, write, verification, or restoration failure attempts normal restoration on every target and falls back to ordinary self-consumption. If that fallback also fails, PowerSync retains the previous execution status so a later cycle retries the restoration instead of treating it as complete. Execution status records the command result; fresh inverter telemetry is still needed to confirm physical operation. Incomplete cleanup remains persisted for retry and prevents another hold.
 
 Tesla, GoodWe, AlphaESS, ESY Sunhome, SAJ H2, SolarEdge, Anker Solix, Custom controllers, and unsupported variants remain on normal control because their current PowerSync control surfaces do not provide a proven reversible, observable charge-only primitive. This charge-only feature does not dispatch in Monitoring mode after cleaning an older owned hold; manual calls and separately permitted curtailment have their own rules. Provider charge blocks stay separate, and Charge By Time remains authoritative: replacement energy must be reachable before its deadline.
 
@@ -242,7 +243,6 @@ Users of any provider can enable **Disable idle mode** in **Settings > Devices &
 ### Example: GloBird ZEROHERO
 
 Keep the account's real base tariff and select its exact ZEROHERO preset. PowerSync models the capped top-up separately. Profit Max changes how stored energy is valued; it does not change the contract's rates, export cap or no-import credit. To restrict discretionary exports, use **Minimum battery export price** rather than replacing real rates with zero. See [GloBird](Provider-GloBird).
-
 
 ## Spread Export Across Window
 
@@ -275,7 +275,7 @@ The switch is shown only for batteries where PowerSync can send a target dischar
 - Neovolt / Bytewatt
 - Anker Solix direct Modbus or official HA bridge when writable controls are available
 
-Tesla, ESY Sunhome, and telemetry-only Anker cloud bridge setups keep the existing max-rate or planner-only behaviour. Tesla export control is tariff/mode driven rather than a reliable target-watt dispatch path, ESY Sunhome is mode-only, and Anker cloud controls depend on unofficial cloud entities.
+A paired Tesla with a reachable LAN gateway can spread export when **Local V1R** or **Automatic** provides eligible local power control. Tariff-only Tesla, ESY Sunhome, native Sungrow iHomeManager and telemetry-only Anker routes lack the required export control.
 
 ### How to Enable
 
@@ -290,7 +290,6 @@ switch.power_sync_optimization_spread_export
 It appears under your PowerSync device in **Settings -> Devices & Services -> PowerSync -> Configuration**.
 
 ---
-
 
 ## Spread Import Across Window
 
@@ -323,7 +322,7 @@ The switch is shown only for batteries where PowerSync can send a target charge 
 - SolarEdge
 - Anker Solix direct Modbus or official HA bridge when writable controls are available
 
-Tesla, ESY Sunhome, SAJ H2/HS2, and telemetry-only Anker cloud bridge setups do not use this spread-import path. Tesla control is tariff/mode driven, ESY Sunhome is mode-only, SAJ H2/HS2 uses percentage-based passive controls, and Anker cloud controls depend on unofficial cloud entities.
+A paired Tesla with a reachable LAN gateway can spread import when **Local V1R** or **Automatic** provides eligible local power control. PowerSync levels total grid import, adjusting battery input for measured home and EV demand and solar at each renewal. Tariff-only Tesla, ESY Sunhome, SAJ H2/HS2 and telemetry-only Anker routes lack the required charge control.
 
 ### How to Enable
 
@@ -337,7 +336,6 @@ switch.power_sync_optimization_spread_import
 
 ---
 
-
 ## Disable Idle
 
 **Disable idle mode** is available for every electricity provider, including Amber. Enable it under **Settings > Devices & Services > PowerSync > Configure > Smart Optimization > Dispatch behaviour**, or in PowerSync Mobile's **Smart Optimization settings > Dispatch behaviour**. It is a configuration setting rather than a Home Assistant switch.
@@ -348,8 +346,9 @@ This takes precedence over Charge By Time holds. Spending stored energy on house
 
 ---
 
+<a id="hardware-backup-reserve-v250"></a>
 
-## Hardware Backup Reserve (v2.5.0+)
+## Hardware Backup Reserve
 
 The **hardware backup reserve** is a floor that supported battery hardware enforces independently of the optimizer. This is useful as a safety net — even if the optimizer schedules a full discharge, the hardware should not go below this level.
 
@@ -365,14 +364,13 @@ The **hardware backup reserve** is a floor that supported battery hardware enfor
 - SolarEdge exposes this when the upstream SolarEdge storage-control entity set includes a writable backup reserve or minimum SOC number
 - Anker Solix direct X1 Modbus does not expose a validated backup reserve register in the current Anker map. The unofficial cloud bridge can only write charge priority when that entity exists, so PowerSync treats reserve support as unavailable unless reported by the selected path.
 
-
 ## Enable or disable planning
 
 Use **Core goals > Enable Smart Optimization** or the optimizer control entity. The configured mode, access state, Monitoring mode and supported hardware route determine whether a plan can be applied. Solar forecasts and usable household-load history are prerequisites for a meaningful plan. Configure forecast-only EV load separately from managed charger plans to avoid double counting.
 
 ## Field reference
 
-The tables use the current form labels and help text. They list the conditional field union: a field can be hidden for a different battery, provider, route or available integration. The instructions above explain those conditions. Existing saved/discovered values take precedence over fresh fallbacks. Rate units follow the provider; check the displayed currency/energy unit.
+Check the units shown for your provider and battery. Saved or discovered values take precedence over the defaults listed here.
 
 ### Smart Optimization settings — initial setup
 
@@ -396,7 +394,7 @@ The tables use the current form labels and help text. They list the conditional 
 | Maximum grid export | Site/DNSP export cap in kW. Auto-detected only when your inverter reports its own export limit; otherwise Profit Max solar export stays off until you set this. Set 0 for zero-export sites. This does not limit battery power used by house loads. | 0–100 kW; step 0.1 |
 | Maximum grid import | Maximum total site grid import in kW. Set 0 for no site import cap; solar can still add charging power above this limit. | Fallback 0; 0–100 kW; step 0.1 |
 | Allow grid charging | When disabled, Smart Optimization can still charge from solar surplus but will not plan forced battery charging from grid import. | Fallback On |
-| Maximum grid charge price | Restricts grid battery charging by real import price; 0 disables this cap. The low-positive 0–1 c/kWh range has a v2.12.1411 conversion limitation described above. | Fallback 0; 0–200 c/kWh; step 0.1 |
+| Maximum grid charge price | Restricts grid battery charging by real import price; 0 disables this cap. The low-positive 0–1 c/kWh range has a conversion limitation described above. | Fallback 0; 0–200 c/kWh; step 0.1 |
 | Minimum battery export price | Intentional optimizer export uses the effective price, including an eligible active quota bonus. Natural solar export and manual/external controls are separate. Set 0 to disable only the additional floor. | 0–500 c/kWh; step 0.1 |
 | Backup / V2X energy allowance | Optional daily planning-only energy allowance supplied by a backup or V2X source during the configured window. It offsets forecast household grid import without commanding a vehicle, charger, transfer switch, or generator. Set 0 to disable. | 0–200 kWh; step 0.1 |
 | Backup / V2X maximum power | Maximum planning offset power available from the external backup or V2X source. | 0.1–50 kW; step 0.1 |
@@ -447,7 +445,7 @@ The tables use the current form labels and help text. They list the conditional 
 | Maximum grid export | Site/DNSP export cap in kW. Auto-detected only when your inverter reports its own export limit; otherwise Profit Max solar export stays off until you set this. Set 0 for zero-export sites. This does not limit battery power used by house loads. | 0–100 kW; step 0.1 |
 | Maximum grid import | Maximum total site grid import in kW. Set 0 for no site import cap; solar can still add charging power above this limit. | 0–100 kW; step 0.1 |
 | Allow grid charging | When disabled, Smart Optimization can still charge from solar surplus but will not plan forced battery charging from grid import. | Saved/detected value or the form’s shown fallback |
-| Maximum grid charge price | Restricts grid battery charging by real import price; 0 disables this cap. The low-positive 0–1 c/kWh range has a v2.12.1411 conversion limitation described above. | 0–200 c/kWh; step 0.1 |
+| Maximum grid charge price | Restricts grid battery charging by real import price; 0 disables this cap. The low-positive 0–1 c/kWh range has a conversion limitation described above. | 0–200 c/kWh; step 0.1 |
 | Minimum battery export price | Intentional optimizer export uses the effective price, including an eligible active quota bonus. Natural solar export and manual/external controls are separate. Set 0 to disable only the additional floor. | 0–500 c/kWh; step 0.1 |
 | Backup / V2X energy allowance | Optional daily planning-only energy allowance supplied by a backup or V2X source during the configured window. It offsets forecast household grid import without commanding external hardware. Set 0 to disable. | 0–200 kWh; step 0.1 |
 | Backup / V2X maximum power | Maximum planning offset power available from the external backup or V2X source. | 0.1–50 kW; step 0.1 |
@@ -465,4 +463,4 @@ The tables use the current form labels and help text. They list the conditional 
 
 ### Paired Tesla power and spread controls
 
-With a paired Powerwall and usable LAN gateway address, Tesla exposes Spread Export and Spread Import under Dispatch behaviour. The mobile HA settings screen uses the same capability flag. A cloud-only/unpaired Tesla remains on its existing controls. Manual Force Power is in kW: zero is maximum, charge is battery input, and discharge is a grid-export target subject to the gateway battery ceiling and live home/solar power.
+Use [Spread Export](#spread-export-across-window) and [Spread Import](#spread-import-across-window) for eligible optimizer actions. Configure manual charge or discharge power through [Powerwall services](Services-Reference#paired-powerwall-local-dispatch).

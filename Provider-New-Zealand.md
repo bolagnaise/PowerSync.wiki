@@ -1,10 +1,6 @@
 # New Zealand TOU
 
-[All providers](Electricity-Providers) · [Tariff periods](Tariffs-and-Time-Periods) · [Configuration index](Configuration)
-
-Choose this provider during initial setup, or open **Settings > Devices & Services > PowerSync > Configure > Electricity pricing & provider** to change its settings. Use the written plan for your site and account; examples are not a substitute for your contract.
-
-Static time-of-use pricing for NZ electricity retailers. No API token required — rates are entered during setup from your plan details. All rates in NZD cents per kWh.
+Choose **New Zealand TOU** for a New Zealand retailer template or custom manual rates. Use your written plan to enter NZD cents per kWh.
 
 ### Supported Retailers
 
@@ -19,7 +15,7 @@ Static time-of-use pricing for NZ electricity retailers. No API token required �
 
 ### TOU Periods
 
-Standard NZ TOU periods (used by most retailers):
+Standard template periods. Plans with specific free or overnight rates use their own terms.
 
 | Period | Weekdays | Weekends |
 |--------|----------|----------|
@@ -54,24 +50,18 @@ Standard NZ TOU periods (used by most retailers):
 - Rates are stored as a time-of-use tariff schedule
 - The **Smart Optimizer** uses your TOU rates to calculate optimal charge/discharge schedules, with weekday-only peaks handled automatically
 - If you have a Tesla Powerwall, the TOU schedule is synced to the Powerwall for native tariff-aware behaviour
-- Rates can be updated anytime via the integration options flow (Settings > Devices & Services > PowerSync > Configure)
 
 ### Notes
 
 - **Electric Kiwi Hour of Power** is not modelled in the TOU schedule — select your free hour via the Electric Kiwi app as usual
 - **Contact Good Weekends** uses a 0 c/kWh rate for all weekend hours — the optimizer will prefer weekend consumption
 - **Contact Good Nights** uses a 0 c/kWh rate for 9pm-midnight — the optimizer may shift load to this window
-- Template rates are approximate starting points — always verify against your actual plan rates
-
----
 
 ## Verify and save
 
-Check the current import/export price and tariff schedule for the selected site and local time. On a menu-entered edit, saving provider settings can finish the flow directly; specialist settings remain under **Advanced settings**. Token/account success, an imported schedule and a hardware command are different outcomes. If rates or the site are wrong, reopen pricing rather than changing battery connection settings.
+Compare the resulting NZD rates and weekday/weekend periods with the plan. See [verify the price source](Electricity-Providers#verify-the-price-source).
 
 ## Field reference
-
-The tables use the current form labels and help text. They list the conditional field union: a field can be hidden for a different battery, provider, route or available integration. The instructions above explain those conditions. Existing saved/discovered values take precedence over fresh fallbacks. Rate units follow the provider; check the displayed currency/energy unit.
 
 ### NZ electricity retailer — initial setup
 

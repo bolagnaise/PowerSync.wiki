@@ -1,18 +1,20 @@
 # Updates and maintenance
 
-Open **Configure > Advanced settings > PowerSync auto-update**. **Enable scheduled auto-update** and **Update time (HH:MM)** control PowerSync's scheduled HACS update. The scheduled action installs an available PowerSync HACS update and restarts Home Assistant, so choose a suitable local time.
+## Update manually
 
-The **PowerSync auto-update** control entity toggles the same feature; it is not a second update service. HACS must be available. A scheduled time, an available update and an installed running version are different states.
+Keep a current Home Assistant backup. Review the [PowerSync release notes](https://github.com/bolagnaise/PowerSync/releases), install the available update through HACS and restart Home Assistant. Refresh the dashboard if it still shows cached controls.
 
-After an update/restart, check Home Assistant startup health and the loaded PowerSync version, then fresh telemetry, account/source status and optimizer access. Published repository release notes do not prove an individual installation has loaded that artifact. Keep a current HA backup and use the matching release notes for required actions.
+After restart, check the loaded integration version and startup health. Confirm your price sources, site measurements and optimizer access before relying on automatic dispatch again. Check any recovery status before repeating a command. [Troubleshooting](Troubleshooting)
+
+## Schedule updates
+
+Open **Configure > Advanced settings > PowerSync auto-update**. The **PowerSync auto-update** control entity toggles the same schedule. Choose a local time when Home Assistant can restart.
 
 ## Field reference
 
-The tables use the current form labels and help text. They list the conditional field union: a field can be hidden for a different battery, provider, route or available integration. The instructions above explain those conditions. Existing saved/discovered values take precedence over fresh fallbacks. Rate units follow the provider; check the displayed currency/energy unit.
-
 ### PowerSync auto-update — existing installation
 
-| Field | Meaning / input | Fallback / limits |
-| --- | --- | --- |
-| Enable scheduled auto-update | When enabled, PowerSync looks for an install-capable HACS update entity once per day. | Saved/detected value or the form’s shown fallback |
-| Update time (HH:MM) | Local Home Assistant time. Default is 03:00. | Saved/detected value or the form’s shown fallback |
+| Field | How it works |
+| --- | --- |
+| **Enable scheduled auto-update** | Checks daily for an install-capable HACS update entity. If an update installs, Home Assistant restarts. |
+| **Update time (HH:MM)** | Uses Home Assistant local time. The default is 03:00. |

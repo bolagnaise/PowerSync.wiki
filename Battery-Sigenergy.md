@@ -1,8 +1,6 @@
 # Sigenergy
 
-[Battery connections](Battery-System-Setup) · [Connection methods and sensors](Connection-Methods) · [Configuration index](Configuration)
-
-Choose the battery during initial setup. Later, use **Settings > Devices & Services > PowerSync > Configure > Battery connection method & sensors** to choose its telemetry/control route. Edit connection details under **Configure > Sigenergy connection**.
+Choose your route in [Battery connection method & sensors](Connection-Methods). Edit connection details under **Configure > Sigenergy connection**.
 
 ## Connection choices
 
@@ -11,27 +9,13 @@ Choose the battery during initial setup. Later, use **Settings > Devices & Servi
 | PowerSync direct Modbus | Direct device connection. Operations depend on the supported model, firmware and enabled write permissions. |
 | Sigenergy Local Modbus integration — monitoring only | Monitoring and planning only; this route does not enable battery dispatch. |
 
-Select one route for PowerSync. A second integration using the same device connection can cause conflicts; the companion-integration route is appropriate when that integration should own communications. See [source discovery and switching](Connection-Methods).
-
-Full support for Sigenergy hybrid inverters with integrated battery storage.
-
 ### Features
-- **Tariff Sync via Cloud API** — Uploads pricing to Sigenergy Cloud using 30-minute time-of-use format
-- **Real-Time Energy Data** — Reads solar, battery, grid power and state of charge locally
-- **DC Solar Curtailment** — Stops grid export during negative prices while still powering your home
-- **Grid Export Limit** — The value selected in PowerSync Controls is saved as the persistent site cap, used by Smart Optimization, and restored after temporary zero-export curtailment
-- **Charge / Discharge Rate Limits** — Values selected in PowerSync Controls are saved as persistent caps, constrain Smart Optimization and force targets, and are restored after temporary optimizer modes; returning to native/VPP control restores the inverter-rated limits
+
+Direct Modbus provides live data and supported battery and DC curtailment controls. The controls for grid export, charge rate and discharge rate save persistent caps. PowerSync applies them to its plan and restores them after temporary modes. Returning to native/VPP control restores the inverter-rated charge and discharge limits.
 
 ### Connection Requirements
 
-| Connection | Purpose | Required |
-|------------|---------|----------|
-| **Cloud API** | Tariff sync to Sigenergy | Yes |
-| **Local (Modbus TCP)** | Real-time energy data + DC curtailment | Yes |
-
-> **Important:** Local Modbus access must be enabled on your Sigenergy inverter before PowerSync can connect. This is typically configured by your installer via the SigenStor app or installer portal.
->
-> **Device ID Note:** If you have an AC Charger installed, it uses Device ID 1 by default. The inverter must be set to a higher ID (e.g., 2).
+For the direct route, complete the Sigenergy cloud sign-in and station selection presented by setup. Cloud access is used for tariff sync. Local Modbus supplies real-time readings and direct controls, including DC curtailment. Have your installer confirm that local Modbus is enabled. If an AC charger is already using Modbus unit 1, confirm the inverter’s separate unit ID.
 
 ### Getting Cloud API Credentials
 
@@ -55,14 +39,11 @@ Leave this field blank — Sigenergy no longer requires a Device ID for authenti
 - Ask SigenAI in the Sigenergy app: "Tell me my SN code"
 - Or find it in the browser dev tools network requests
 
-### Force Charge/Discharge (v2.5.0+)
+<a id="force-chargedischarge-v250"></a>
 
-| Feature | Description |
-|---------|-------------|
-| **Force Charge** | Charges battery from grid at a configurable power level |
-| **Force Discharge** | Discharges battery to grid |
-| **Restore Normal** | Returns to normal self-consumption and restores backup reserve |
-| **Backup Reserve** | Saved before force modes and restored automatically |
+### Force charge and discharge
+
+With direct control available, PowerSync can request charging or discharging and restore self-consumption. It saves and restores the backup reserve it changes for the force window.
 
 ### Sigenergy Configuration
 
@@ -76,11 +57,9 @@ Leave this field blank — Sigenergy no longer requires a Device ID for authenti
 
 When DC curtailment is active, the inverter's effective export limit temporarily becomes `0 kW`, while the Export Limit control continues to show the configured non-curtailed cap. PowerSync restores that cap when the uneconomic-export window ends.
 
----
-
 ## Check the result
 
-After saving connection changes, allow the integration reload to complete. Check fresh battery SOC, grid/solar/battery power and home-load readings for the selected site. Compare signs and totals with the vendor/upstream readings. Planning sensors can update on a monitoring route; that does not establish dispatch capability. Verify any permitted control separately using readback and measured power.
+Check fresh readings for the selected station and route. During DC curtailment, compare the effective export-limit readback and measured grid flow with the saved site cap. See [connection verification](Connection-Methods#verify-the-connection).
 
 ## Planned export and measured power
 
@@ -88,13 +67,9 @@ The optimizer's export power is the planned battery contribution. Sigenergy uses
 a separate whole-site export ceiling, so total grid export can be higher when
 solar is available, and actual battery power can change with solar and house
 loads. With solar present, PowerSync preserves PV-first operation rather than
-forcing the battery to match every planned watt. From v2.12.1447, a small battery
-export that meets its requested power no longer triggers a command refresh just
-because it is below 500 W. Low battery output can still trigger a refresh.
+requiring battery output to match every planned watt. A small export that meets its requested power can continue below 500 W. Output that falls short can trigger a refresh.
 
 ## Field reference
-
-The tables use the current form labels and help text. They list the conditional field union: a field can be hidden for a different battery, provider, route or available integration. The instructions above explain those conditions. Existing saved/discovered values take precedence over fresh fallbacks. Rate units follow the provider; check the displayed currency/energy unit.
 
 ### Sigenergy Cloud login — initial setup
 

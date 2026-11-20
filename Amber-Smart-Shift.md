@@ -48,7 +48,7 @@ SOC reserve and charge limits are checked in software, including during active o
 
 ## Troubleshooting
 
-- **Switching back to Tesla:** choose **Configure → Change battery / control method → Tesla**, complete the Tesla API connection, then select your **Tesla energy site** when prompted. Switching away removes the previous Tesla site selection. If Tesla is already selected but setup reports a missing energy site, open **Configure → Tesla API connection** to select it again. Smart Shift mode control does not provide Powerwall solar curtailment or Tesla's Grid Export setting.
+- **Switching back to Tesla:** follow [Tesla connection choices](Battery-Tesla-Powerwall#connection-choices) and select the energy site before the integration reloads.
 - **Sign-in failed:** check the Amber credentials and complete any sign-in challenge in Amber. Unsupported challenges are rejected; PowerSync does not bypass them. Reconnect through HA's reauthentication prompt.
 - **Site/configuration mismatch:** select the matching pricing site and reconnect. PowerSync does not guess which battery to control.
 - **Command blocked:** check control-owner permission, Monitoring Mode, meter freshness, prices, SOC limits and Smart Shift status. A plan can remain visible while execution is blocked.
@@ -57,6 +57,8 @@ SOC reserve and charge limits are checked in software, including during active o
 
 Amber battery control uses a private API. Changes or outages may temporarily make it unavailable. Price-only Amber setups and existing direct battery backends continue to use their existing paths.
 
-## Verification boundary
+<a id="verification-boundary"></a>
 
-The implementation has automated tests for transport errors, command routing, setup, identity, ownership, pending writes, restart cleanup, SOC limits and lease behavior. Account authentication, supported battery behavior, and physical charge/export require a supervised live verification after installation; no hardware commands are part of the automated checks.
+## Verify the connection
+
+Confirm the Amber battery and meter readings for the same site. For a supervised override, compare **Reported** mode and expiry with measured battery and grid power. See [connection verification](Connection-Methods#verify-the-connection).

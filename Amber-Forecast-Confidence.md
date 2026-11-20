@@ -9,11 +9,11 @@ It is a scheduling heuristic, not a measured probability or a guarantee of bette
 ## Enable it
 
 - In Home Assistant, open PowerSync's Smart Optimization **Battery & Forecast Inputs** settings, or use the **Amber Forecast Confidence** configuration switch on the Smart Optimization device.
-- In PowerSync Mobile, open **Smart Optimization → Settings → Battery & Forecast Inputs** and enable **Amber Forecast Confidence**. The control appears only for Amber and an integration version that advertises support. Older integrations and other providers hide it.
+- In PowerSync Mobile, open **Smart Optimization → Settings → Battery & Forecast Inputs** and enable **Amber Forecast Confidence**. The control appears when the connected Amber installation advertises support.
 
 Changing the switch saves the preference and requests a new plan when Smart Optimization is enabled. It does not turn on Smart Optimization or override Monitoring Mode, manual controls, reserves, Charge By Time or site limits. The saved setting survives reloads.
 
-This setting is separate from the Amber provider's **forecast confidence alert**, which reports disagreement between import-price estimates.
+For notifications about disagreement between import estimates, see the [Amber forecast confidence alert](Provider-Amber#amber-forecast-confidence-alert).
 
 ## What changes in the plan
 
@@ -45,4 +45,4 @@ Missing source timestamps/types, custom export-price overrides, or insufficient 
 
 The Optimizer Current Action sensor (`sensor.power_sync_optimization_status`) exposes `amber_forecast_confidence_enabled` for the saved preference and `amber_forecast_confidence` for the accepted plan's diagnostics. Diagnostics include `enabled`, `used`, `reason`, the ordinary band when available, half-life, policy version and adjusted interval count. A settings change can precede completion of the next plan; accepted-plan diagnostics continue to describe the last accepted solve.
 
-These attributes prove the planning policy, not a hardware command, acknowledgement or physical export. Synthetic regression checks establish the policy and solver tradeoff; they do not establish historical revenue improvement.
+These attributes prove the planning policy, not a hardware command, acknowledgement or physical export. Use measured grid flow and the actual tariff to assess the result.

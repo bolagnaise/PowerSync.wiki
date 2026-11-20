@@ -2,52 +2,38 @@
 
 ## Prerequisites
 
-Home Assistant and [HACS](https://hacs.xyz/) must be running. Check the [battery connection reference](Battery-System-Setup) for device protocol, companion-integration and write-permission requirements, and the [provider reference](Electricity-Providers) for credentials and written tariff terms. Have fresh site telemetry and a supported [solar forecast source](Weather-and-Solar-Forecasts) for Smart Optimization.
+Set up Home Assistant and [HACS](https://hacs.xyz/). Check the companion integrations, network access and permissions required by your battery connection. Have your electricity plan details, and any account or site credentials the provider requires. [Battery connections](Battery-System-Setup) · [Electricity providers](Electricity-Providers)
 
 ## Install via HACS
 
 1. In HACS, open **Custom repositories**.
 2. Add `https://github.com/bolagnaise/PowerSync` as an **Integration** repository.
-3. Download PowerSync and restart Home Assistant.
+3. Find PowerSync in HACS, download it and restart Home Assistant.
 
 ## Add the Integration
 
-Open **Settings > Devices & Services > Add Integration**, search for **PowerSync** and add it. A duplicate installation is rejected; use the existing entry's Configure menu to edit settings.
+Open **Settings > Devices & services > Add integration**, search for **PowerSync** and add it. To edit an existing installation, open its **Configure** menu. [Configuration index](Configuration)
 
 ## Configure
 
-1. Select the electricity provider and complete its account/site, region, tariff or plan screens. Available choices are Amber, Localvolts, Flow Power, AGL Battery Rewards, GloBird, CovaU SolarMax, AEMO VPP, Octopus, EPEX, New Zealand TOU and Other / Custom TOU.
-2. Select the battery system. **Custom / external controller** takes its own telemetry/planner-only path.
-3. For other batteries, complete the initial optimizer settings. **Optimization mode** is part of this form, along with the applicable goals, reserves and limits; it is not a separate universal setup screen.
-4. Select the connection method and source/sensor options. Integration-based monitoring, GoodWe HA and SolarEdge HA-only can finish after source discovery; other routes continue to their battery connection screens.
-5. Complete any API/site, IP/serial, optional cloud or companion-integration details requested for that route.
+1. Choose your **Electricity provider**. Follow the provider's account, region, site or plan steps. [Electricity providers](Electricity-Providers) · [Tariffs and time periods](Tariffs-and-Time-Periods)
+2. Select your battery system. **Custom / external controller** opens a planner-only setup with Home Assistant entities. Other systems open the initial optimizer settings, including **Optimization mode**. [Optimization settings](Optimization-Settings)
+3. Choose your battery connection and its telemetry sources. Follow any device, account or companion-integration steps offered on that route. Some Home Assistant-based routes finish after entity discovery. [Connection methods](Connection-Methods)
 
-Use [Connection methods](Connection-Methods) to choose ownership/capability, [Tariffs and time periods](Tariffs-and-Time-Periods) to enter rates, and [Optimization settings](Optimization-Settings) for field meanings. Provider account login, pricing discovery and battery control are separate steps and may require different credentials.
-
-Later, **Settings > Devices & Services > PowerSync > Configure** opens the [configuration menu](Configuration). It has dedicated pricing, battery, optimizer, access, EV and Advanced entries. A section edit usually saves directly; it does not require continuing through every specialist screen. Review [current configuration limitations](Known-Limitations) before switching battery brand or saving existing blackout-window settings.
+The electricity provider supplies rates. Battery telemetry and control can require a separate account or connection.
 
 ## HA optimiser access
 
-Open **Settings > Devices & Services > PowerSync > Configure > HA optimiser access** to check access and pair this HA server with your PowerSync account.
-
-The **free existing-user transition period** is separate from the seven-day trial offered with direct subscription signup. The dialog shows the transition deadline and whether this HA server is paired. Linking GitHub or Discord on the website does not complete HA server pairing: choose **Start pairing**, approve the displayed code on your account page, then return to HA and choose **Finish pairing**.
-
-Follow the next step shown in the dialog. Use **Resume optimisation** only when requested, after access is available and recovery has completed. When it says no Resume action is needed, you can close the window. Access availability does not turn on Smart Optimization or turn off Monitoring Mode.
-
-**Reset pairing** disconnects this HA server locally. Revoke the old installation in your account before pairing a replacement. Monitoring, dashboards, manual controls and recovery remain available.
+Open **Settings > Devices & services > PowerSync > Configure > HA optimiser access** and follow the next step shown for this server. Pairing and any required resume step are covered in the [HA optimiser access guide](HA-Optimiser-Access).
 
 ## Verify Setup
 
-Check fresh battery SOC, solar, grid, battery and household-load sensors for the intended site. Verify units and import/discharge signs. Check the current provider price/tariff schedule and source timestamps. An available plan in monitoring mode is not proof of control.
-
-For dispatch, confirm the selected route supports it, access is available, the optimizer is enabled and ownership/Monitoring mode permits the intended action. Verify device readback and measured power separately from a successful save. Use [Troubleshooting](Troubleshooting) when required telemetry or source discovery fails.
+1. Confirm fresh battery level, solar, grid, battery and home-load readings for the intended site. Check units and power direction. [Sensors](Sensors)
+2. Verify current prices against your provider. To use Smart Optimization, configure your forecast, then check the action plan against your tariff and site limits. [Weather and solar forecasts](Weather-and-Solar-Forecasts) · [Dashboard](Dashboard-Setup)
+3. Before enabling automatic control, check device support, access and which system owns dispatch. When checking the result, compare device readback with measured power. [Controls and automations](Controls-and-Automations) · [Troubleshooting](Troubleshooting)
 
 ## Field reference
 
-The tables use the current form labels and help text. They list the conditional field union: a field can be hidden for a different battery, provider, route or available integration. The instructions above explain those conditions. Existing saved/discovered values take precedence over fresh fallbacks. Rate units follow the provider; check the displayed currency/energy unit.
-
 ### Electricity provider — initial setup
 
-| Field | Meaning / input | Fallback / limits |
-| --- | --- | --- |
-| Electricity provider | If your retailer is not listed, choose Other / Custom TOU to enter rates manually. | Fallback amber |
+Choose **Other / Custom TOU** to enter rates manually when your provider is absent. The fresh form defaults to Amber. [Electricity providers](Electricity-Providers)

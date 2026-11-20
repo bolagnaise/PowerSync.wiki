@@ -1,27 +1,18 @@
 # Flow Power / AEMO (Australia)
 
-[All providers](Electricity-Providers) · [Tariff periods](Tariffs-and-Time-Periods) · [Configuration index](Configuration)
-
-Choose this provider during initial setup, or open **Settings > Devices & Services > PowerSync > Configure > Electricity pricing & provider** to change its settings. Use the written plan for your site and account; examples are not a substitute for your contract.
-
-Uses AEMO wholesale pricing directly — no API token required. Prices update every 5 minutes from the AEMO dispatch feed. You can optionally provide an Amber API token as an alternative price source.
+Choose **Flow Power / AEMO** in [Electricity pricing & provider](Electricity-Providers). Set the NEM region, price source, your import base rate and your export plan.
 
 ### Price Sources
 
 | Source | Description |
 |--------|-------------|
-| **AEMO Direct** (default) | Fetches wholesale prices directly from AEMO. No API key needed. |
+| **AEMO Direct (NEMWeb)** | Reads the five-minute wholesale dispatch feed. No API key needed. |
+| **Flow Power API (KWatch)** | Uses a Flow Power Web Data Access API key for prices. |
 | **Amber API** | Uses your Amber Electric API token for pricing data. |
 
 ### Supported Regions
 
-| Region | Export Rate (Happy Hour) |
-|--------|--------------------------|
-| NSW1 — New South Wales | 45 c/kWh |
-| QLD1 — Queensland | 45 c/kWh |
-| SA1 — South Australia | 45 c/kWh |
-| VIC1 — Victoria | 35 c/kWh |
-| TAS1 — Tasmania | No Happy Hour |
+Select NSW1, QLD1, SA1, VIC1 or TAS1 for the site. Use the plan documents to set any export window and rate.
 
 ### PEA (Price Efficiency Adjustment)
 
@@ -34,7 +25,7 @@ PEA adjusts your rate based on when you consume relative to wholesale prices:
 
 #### With Network Tariff (recommended)
 
-When a network tariff is configured, PowerSync calculates PEA accurately using the current wholesale price, your network's time-of-use charge, the 30-day wholesale average (TWAP), and the 1.7 c/kWh benchmark adjustment (BPEA) — all including GST. This matches how Flow Power calculates your actual bill.
+When a network tariff is configured, PowerSync calculates PEA accurately using the current wholesale price, your network's time-of-use charge, the 30-day wholesale average (TWAP), and the 1.7 c/kWh benchmark adjustment (BPEA) — all including GST. The result is a model of the account’s import price. Check it against your tariff and billing data.
 
 #### Without Network Tariff
 
@@ -56,14 +47,14 @@ Select the matching named plan for daily export tiers, or configure an account-s
 
 Choose **Happy Hour Plus (40c)** in the Flow Power plan selector when your contract pays **40c/kWh for the first 15 kWh exported between 5:30pm and 9:30pm each day**, then **10c/kWh for additional exports in that window**. This preset values exports outside the window at 0c/kWh. Existing Battery Happy Hour and legacy selections retain their rates.
 
-PowerSync counts measured grid exports, including solar and battery energy, against the daily premium allowance. The current export price drops to 10c/kWh once the allowance is used. The optimizer uses a separate allowance for each local tariff day and retains measured usage across restarts. When today's quota coverage is unknown, it uses the 10c base rate until coverage is established. Static battery tariffs contain the 10c base rate; the limited premium is handled separately by the optimizer.
+The [account-specific export tiers](#account-specific-export-tiers) section explains daily allowance accounting, including fallback to the base rate and what is included in static battery tariffs.
 
 Selecting the preset does not change your retailer contract. Use the account-specific export editor below if your terms differ.
 
 ### Network Tariff Configuration
 
 PowerSync can look up your network tariff rates automatically. This is used for:
-- The v2 PEA formula (more accurate pricing)
+- The network-aware PEA calculation
 - The Network Tariff sensor (shows current time-of-use network charge)
 - The Amber Comparison sensor
 
@@ -79,19 +70,13 @@ During setup, select your DNSP (Distribution Network Service Provider) and tarif
 
 If your tariff isn't available, you can enter manual rates (flat or time-of-use) with peak/shoulder/off-peak periods and other fees.
 
-### Portal Integration (Optional)
+<a id="portal-integration-optional"></a>
 
-Connect your Flow Power kWatch portal account to get actual billing metrics directly from Flow Power. This requires your portal email, password, and SMS MFA verification.
+### Flow Power API key and account data
 
-Once connected, PowerSync creates sensors for your actual account PEA, LWAP, TWAP, demand, and DLF — updated every 30 minutes.
+In the Flow Power app, open **More > Web Data Access** and copy your API key. Paste it into **Flow Power API key** during initial setup. To add or replace it later, open **Electricity pricing & provider > Flow Power** and select **Enter or replace Flow Power API key**. Select the residential **NMI** associated with your account when prompted.
 
-**Setup:**
-1. In PowerSync options, select **Connect Flow Power Portal**
-2. Enter your Flow Power portal email and password
-3. Enter the SMS MFA code sent to your phone
-4. Portal data will appear as sensors within a few minutes
-
-Portal sessions persist across HA restarts. If the session expires, re-authenticate via the options flow.
+An API key supports account sensors and enables **Flow Power API (KWatch)** as a pricing source. You can continue with **AEMO Direct (NEMWeb)** without a key. If prompted after moving from the retired portal login, enter a Web Data Access key.
 
 ### Amber Comparison Sensor
 
@@ -99,19 +84,7 @@ When network tariff is configured, PowerSync creates an Amber Comparison sensor 
 
 ### Configuration Options
 
-| Option | Description | Default |
-|--------|-------------|---------|
-| **NEM Region** | Your grid region (NSW1, QLD1, VIC1, SA1) | NSW1 |
-| **Price Source** | AEMO Direct or Amber API | AEMO |
-| **Network Tariff** | Your DNSP and tariff code | — |
-| **Base Rate** | Your Flow Power base rate in c/kWh (from your plan) | 34.0 |
-| **Happy Hour plan end time** | Select 7:30pm or 9:30pm to match your plan or fact sheet | 7:30pm |
-| **Happy Hour export rate** | Fixed export value used throughout the selected window | Region default |
-| **PEA Enabled** | Enable dynamic PEA pricing adjustment | Yes |
-| **Custom PEA** | Override the calculated PEA with a fixed value from your bill | Auto |
-| **TWAP Override** | Manually set TWAP instead of dynamic tracking (c/kWh) | Auto |
-| **Amber Markup** | Markup used in Amber Comparison sensor (c/kWh) | Region default |
-| **Manual Network Rates** | Enter flat or TOU rates manually instead of using the tariff library | Off |
+See [Flow Power settings](#flow-power-settings--existing-installation) for plan, region, price source and PEA options, and [network and tariff settings](#flow-power-network--tariff--existing-installation) for network rates and overrides.
 
 ### Sensors
 
@@ -120,14 +93,16 @@ When network tariff is configured, PowerSync creates an Amber Comparison sensor 
 | Sensor | Unit | Description |
 |--------|------|-------------|
 | **Flow Power Import Price** | $/kWh | Current import rate (Base Rate + PEA) |
-| **Flow Power Export Price** | $/kWh | Export rate — Happy Hour rate or 0 |
+| **Flow Power Export Price** | $/kWh | Effective export rate for the selected plan and measured allowance |
 | **Flow Power TWAP 30-Day Average** | c/kWh | Rolling 30-day wholesale average |
-| **Flow Power Network Tariff** | c/kWh | Current time-of-use network charge (v2 only) |
-| **Flow Power Amber Comparison** | $/kWh | Equivalent Amber Electric price (v2 only) |
+| **Flow Power Network Tariff** | c/kWh | Current time-of-use network charge (when configured) |
+| **Flow Power Amber Comparison** | $/kWh | Equivalent Amber Electric price (when configured) |
 
-#### Portal Account Sensors (Optional)
+<a id="portal-account-sensors-optional"></a>
 
-These sensors are only available when the Flow Power portal is connected:
+#### Account sensors
+
+These sensors use the selected NMI and Web Data Access API key.
 
 | Sensor | Unit | Description |
 |--------|------|-------------|
@@ -138,17 +113,15 @@ These sensors are only available when the Flow Power portal is connected:
 | **Flow Power PEA Import** | c/kWh | Import-only PEA |
 | **Flow Power LWAP** | c/kWh | Load Weighted Average Price |
 | **Flow Power LWAP (Actual)** | c/kWh | Actual LWAP from billing period |
-| **Flow Power TWAP (Portal)** | c/kWh | TWAP from portal (compare with dynamic TWAP) |
+| **Flow Power TWAP (Account)** | c/kWh | Account TWAP for comparison with the rolling wholesale average |
 | **Flow Power Avg Spot Price** | c/kWh | Average Regional Reference Price |
 | **Flow Power DLF (Site Losses)** | — | Distribution Loss Factor for your site |
 | **Flow Power Avg Demand** | kW | Your average demand |
 | **Flow Power Max Demand** | kW | Your maximum demand |
 
----
-
 ## Verify and save
 
-Check the current import/export price and tariff schedule for the selected site and local time. On a menu-entered edit, saving provider settings can finish the flow directly; specialist settings remain under **Advanced settings**. Token/account success, an imported schedule and a hardware command are different outcomes. If rates or the site are wrong, reopen pricing rather than changing battery connection settings.
+Check import pricing against the configured base rate, PEA inputs and local window. Compare current export with your selected contract, including any measured allowance. See [verify the price source](Electricity-Providers#verify-the-price-source).
 
 ## Account-specific export tiers
 
@@ -161,8 +134,6 @@ Only measured site exports inside the window consume the allowance. The allowanc
 Before the effective date, the saved legacy flat rate and window apply. Existing flat-rate accounts are not converted automatically. Reopening or saving unchanged settings preserves the contract and measured quota; changing contract terms invalidates incompatible quota state and requires a new baseline. Static tariffs uploaded to batteries contain the post-allowance and outside-window rates, because they cannot represent a cumulative daily premium.
 
 ## Field reference
-
-The tables use the current form labels and help text. They list the conditional field union: a field can be hidden for a different battery, provider, route or available integration. The instructions above explain those conditions. Existing saved/discovered values take precedence over fresh fallbacks. Rate units follow the provider; check the displayed currency/energy unit.
 
 ### Flow Power pricing — initial setup
 

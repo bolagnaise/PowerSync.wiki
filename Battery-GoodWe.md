@@ -1,8 +1,6 @@
 # GoodWe
 
-[Battery connections](Battery-System-Setup) · [Connection methods and sensors](Connection-Methods) · [Configuration index](Configuration)
-
-Choose the battery during initial setup. Later, use **Settings > Devices & Services > PowerSync > Configure > Battery connection method & sensors** to choose its telemetry/control route. Edit connection details under **Configure > GoodWe connection**.
+Choose your route in [Battery connection method & sensors](Connection-Methods). Edit connection details under **Configure > GoodWe connection**.
 
 ## Connection choices
 
@@ -12,16 +10,7 @@ Choose the battery during initial setup. Later, use **Settings > Devices & Servi
 | Home Assistant GoodWe telemetry and EMS control | Uses the selected companion integration. Required control entities must be present and writable; telemetry alone is insufficient. |
 | Home Assistant GoodWe integration — monitoring only | Monitoring and planning only; this route does not enable battery dispatch. |
 
-Select one route for PowerSync. A second integration using the same device connection can cause conflicts; the companion-integration route is appropriate when that integration should own communications. See [source discovery and switching](Connection-Methods).
-
-Full support for GoodWe hybrid inverters. Local connection only — no cloud API required.
-
-### Features
-- **Auto-Detection** — Model family is automatically identified during setup
-- **Force Charge/Discharge** — Charges or discharges the battery on demand
-- **Backup Reserve** — Set minimum state of charge
-- **Grid Export Limit** — Configurable export power limit
-- **Battery Health** — State of health read from inverter
+<a id="features"></a>
 
 ### Supported Models
 
@@ -47,11 +36,7 @@ Full support for GoodWe hybrid inverters. Local connection only — no cloud API
 - Requires a GoodWe LAN dongle (WLA0000-01-00P V2.0)
 - More reliable for installations with poor WiFi
 
-**TCP via Modbus Gateway (EMS Mode)**
-- Some installations connect GoodWe through a third-party Modbus TCP gateway
-- In this setup the inverter's UDP port 8899 is unreachable, so operation mode registers cannot be written directly
-- PowerSync uses the selected [GoodWe Experimental Home Assistant integration](https://github.com/mletenay/home-assistant-goodwe-inverter)'s existing inverter connection for supported EMS commands and independent register readback. It does not open a second TCP connection or use displayed entity values as hardware proof
-- See [Modbus TCP Gateway Setup](#modbus-tcp-gateway-setup) below
+For a third-party Modbus TCP gateway, use the [shared EMS connection](#modbus-tcp-gateway-setup).
 
 ### GoodWe Setup
 
@@ -61,8 +46,6 @@ Full support for GoodWe hybrid inverters. Local connection only — no cloud API
 4. Select the **protocol** (UDP or TCP) matching your dongle type
 5. The **port** defaults automatically (8899 for UDP, 502 for TCP)
 6. PowerSync tests the connection and auto-detects your inverter model
-
-> **Note:** If setup reports "no battery support", your inverter is a grid-only model (DT/MS/XS series) which does not have battery control capabilities.
 
 ### Whole-site solar for AC-coupled arrays
 
@@ -128,25 +111,13 @@ fresh read shows that another writer replaced the held settings, PowerSync
 retires its claim without overwriting those settings. It never changes meter,
 fallback, grid-code or off-grid configuration to enable curtailment.
 
-Software tests cover these paths; physical BuyPower behavior on ESA/EHA-G20
-still requires a separately agreed supervised test. Confirm that the inverter
-meter measures whole-site grid exchange before interpreting a zero target.
+Confirm that the inverter meter measures whole-site grid exchange. Check measured import and export during a supervised BuyPower test on your installation.
 
 ### Modbus TCP Gateway Setup
 
-If your GoodWe inverter is connected via a Modbus TCP gateway (rather than a direct WiFi/LAN dongle), force charge and force discharge require an extra configuration step. GoodWe's operation mode registers only accept writes over the proprietary UDP protocol on port 8899 — TCP writes are silently ignored.
+Install and configure the [GoodWe Experimental integration](https://github.com/mletenay/home-assistant-goodwe-inverter). Confirm that the intended device exposes the EMS mode select and EMS power limit number, commonly named `select.goodwe_ems_mode` and `number.goodwe_ems_power_limit`.
 
-**Prerequisites:**
-- The [GoodWe Home Assistant integration](https://github.com/mletenay/home-assistant-goodwe-inverter) must be installed and working
-- This integration must be providing `select.<prefix>_ems_mode` and `number.<prefix>_ems_power_limit` entities (where `<prefix>` is typically `goodwe`)
-
-**Steps:**
-1. Go to **Settings → Devices & Services → PowerSync → Configure**
-2. Open **GoodWe Connection Settings**
-3. Set **EMS Entity Prefix** to the entity prefix used by the GoodWe integration — typically `goodwe`
-4. Save
-
-PowerSync will now route force charge, force discharge, and normal operation commands through the EMS mode entities instead of writing directly to operation mode registers. EMS mode options used: `charge_pv` (force charge, falling back to `charge_battery` where needed), `sell_power` (force discharge, falling back to `discharge_battery` where needed), `auto` (normal/idle).
+In **Battery connection method & sensors**, choose **Home Assistant GoodWe telemetry and EMS control** and select the upstream entry. If needed, set **EMS Entity Prefix** under **Configure > GoodWe connection** to match its entities. PowerSync uses the upstream inverter client for supported EMS commands and register readback. Choose the monitoring-only route if the upstream client lacks the required control capability.
 
 ### Operation Modes
 
@@ -165,15 +136,11 @@ GoodWe controls backup reserve using depth of discharge (how deeply the battery 
 
 When leaving force-charge or force-discharge modes, PowerSync restores General / Auto operation before applying the reserve floor so the inverter is no longer stuck in ECO Charge or ECO Discharge while the DOD setting is updated.
 
----
-
 ## Check the result
 
-After saving connection changes, allow the integration reload to complete. Check fresh battery SOC, grid/solar/battery power and home-load readings for the selected site. Compare signs and totals with the vendor/upstream readings. Planning sensors can update on a monitoring route; that does not establish dispatch capability. Verify any permitted control separately using readback and measured power.
+Check whether the selected route reports fresh readings and is ready for control. For curtailment, compare the limiter or EMS readback with measured grid flow at the GoodWe meter. See [connection verification](Connection-Methods#verify-the-connection).
 
 ## Field reference
-
-The tables use the current form labels and help text. They list the conditional field union: a field can be hidden for a different battery, provider, route or available integration. The instructions above explain those conditions. Existing saved/discovered values take precedence over fresh fallbacks. Rate units follow the provider; check the displayed currency/energy unit.
 
 ### GoodWe inverter connection — initial setup
 

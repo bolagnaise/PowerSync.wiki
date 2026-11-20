@@ -1,8 +1,6 @@
 # Fronius Reserva
 
-[Battery connections](Battery-System-Setup) · [Connection methods and sensors](Connection-Methods) · [Configuration index](Configuration)
-
-Choose the battery during initial setup. Later, use **Settings > Devices & Services > PowerSync > Configure > Battery connection method & sensors** to choose its telemetry/control route. Edit connection details under **Configure > Fronius GEN24 storage connection**.
+Choose your route in [Battery connection method & sensors](Connection-Methods). Edit connection details under **Configure > Fronius GEN24 storage connection**.
 
 ## Connection choices
 
@@ -10,27 +8,11 @@ Choose the battery during initial setup. Later, use **Settings > Devices & Servi
 | --- | --- |
 | Fronius Modbus integration | Uses the selected companion integration. Required control entities must be present and writable; telemetry alone is insufficient. |
 
-Select one route for PowerSync. A second integration using the same device connection can cause conflicts; the companion-integration route is appropriate when that integration should own communications. See [source discovery and switching](Connection-Methods).
-
-Full support for Fronius Reserva battery systems via the upstream Fronius Modbus Home Assistant integration. PowerSync does not open a second Modbus connection; it discovers the Fronius/Reserva entities created by that integration and sends commands through Home Assistant services.
-
 ### Prerequisites
 
-- The **Fronius Modbus integration** installed and working in Home Assistant before adding PowerSync.
-- Your Fronius GEN24 / Reserva system paired and online in the Fronius Modbus integration.
-- Reserva storage-control entities must be present. If required entities are missing, PowerSync stops setup with the first missing entity name.
+Set up your GEN24 and Reserva in the **Fronius Modbus integration** and confirm that readings and storage-control entities are available. That integration owns the Modbus connection. If a required entity is missing, PowerSync reports the first missing entity.
 
-> **No extra credentials needed in PowerSync.** Modbus communication is handled by the Fronius Modbus integration. PowerSync reads and writes its entities.
-
-### Features
-
-- **Smart Optimization** — PowerSync's built-in LP optimizer schedules charge/discharge using Fronius telemetry and the configured Reserva capacity and power limits.
-- **Force Charge / Discharge** — Charges from grid or discharges to grid on demand using Fronius Manual storage-control modes.
-- **Idle / Hold SOC** — Uses the PV charge and discharge limit mode and sets both limits to 0 W where the upstream entities are available.
-- **Restore Normal** — Returns Reserva storage control to Auto.
-- **Backup Reserve** — Writes the Reserva minimum SOC entity when exposed by the upstream integration.
-- **AEMO Spike Export** — Supported through the generic spike manager for Australian dynamic or VPP setups.
-- **Live Telemetry** — Solar, grid, battery, load, SOC, battery temperature, daily energy totals, and configured BMS charge/discharge limits.
+<a id="features"></a>
 
 ### Setup
 
@@ -73,28 +55,20 @@ PowerSync auto-discovers common Fronius Reserva entity names from the selected F
 
 ### Reconfiguring
 
-Go to **Settings > Devices & Services > PowerSync > Configure > Fronius Reserva connection** to change the selected Fronius Modbus entry, battery capacity, or max charge/discharge power.
+Use **Configure > Fronius GEN24 storage connection** to update the source entry, capacity or power limits.
 
 ### Known Limitations
 
-- PowerSync depends on the upstream Fronius Modbus integration's entity names and service behavior.
-- If required storage-control entities are missing or unavailable, setup or control commands will fail until the upstream integration is fixed.
-- PowerSync does not upload a tariff schedule into Fronius hardware. Tariffs are used inside PowerSync for display, automation, and Smart Optimization.
+- Tariffs stay in PowerSync for display and live control. Writable routes can participate in [AEMO spike response](Provider-AEMO-VPP).
 - DC solar curtailment is not a separate Fronius Reserva battery path. Use [AC-Coupled Inverter Curtailment](AC-Inverter-Curtailment) if you need export control for a Fronius solar inverter.
 
-### Status
-
-Fronius Reserva support is available in PowerSync 2.12.389 and newer. Report issues on [Discord](https://discord.gg/eaWDWxEWE3).
-
----
+<a id="status"></a>
 
 ## Check the result
 
-After saving connection changes, allow the integration reload to complete. Check fresh battery SOC, grid/solar/battery power and home-load readings for the selected site. Compare signs and totals with the vendor/upstream readings. Planning sensors can update on a monitoring route; that does not establish dispatch capability. Verify any permitted control separately using readback and measured power.
+If setup reports a missing entity, check the selected Fronius entry first. After setup, compare the reported storage mode and measured battery power with the requested action. See [connection verification](Connection-Methods#verify-the-connection).
 
 ## Field reference
-
-The tables use the current form labels and help text. They list the conditional field union: a field can be hidden for a different battery, provider, route or available integration. The instructions above explain those conditions. Existing saved/discovered values take precedence over fresh fallbacks. Rate units follow the provider; check the displayed currency/energy unit.
 
 ### Fronius GEN24 storage connection — initial setup
 

@@ -1,8 +1,6 @@
 # Sungrow SH-series
 
-[Battery connections](Battery-System-Setup) · [Connection methods and sensors](Connection-Methods) · [Configuration index](Configuration)
-
-Choose the battery during initial setup. Later, use **Settings > Devices & Services > PowerSync > Configure > Battery connection method & sensors** to choose its telemetry/control route. Edit connection details under **Configure > Sungrow Modbus connection**.
+Choose your route in [Battery connection method & sensors](Connection-Methods). Edit connection details under **Configure > Sungrow Modbus connection**.
 
 ## Connection choices
 
@@ -10,12 +8,8 @@ Choose the battery during initial setup. Later, use **Settings > Devices & Servi
 | --- | --- |
 | PowerSync direct inverter Modbus | Direct device connection. Operations depend on the supported model, firmware and enabled write permissions. |
 | iHomeManager forwarding — monitoring only | Monitoring and planning only; this route does not enable battery dispatch. |
-| iHomeManager battery control + inverter telemetry | Native battery charge/discharge with separate SH inverter telemetry; available from v2.12.1508. |
+| iHomeManager battery control + inverter telemetry | Native battery charge/discharge with separate SH inverter telemetry. |
 | Home Assistant Sungrow entities — monitoring only | Monitoring and planning only; this route does not enable battery dispatch. |
-
-Select one route for PowerSync. A second integration using the same device connection can cause conflicts; the companion-integration route is appropriate when that integration should own communications. See [source discovery and switching](Connection-Methods).
-
-Full support for Sungrow SH-series hybrid inverters via direct local connection. No cloud API required.
 
 ### Features
 - **Direct Local Control** — All control via your local network
@@ -24,7 +18,7 @@ Full support for Sungrow SH-series hybrid inverters via direct local connection.
 - **Export Limit Control** — Limit grid export power
 - **Backup Reserve** — Configure minimum state of charge for backup power
 - **Battery Health Monitoring** — Read state of health directly from the battery
-- **AEMO Spike Auto-Discharge** — Automatic VPP participation for Globird users
+- [AEMO spike response](Provider-AEMO-VPP) on a supported writable route, subject to the selected plan and control permissions
 
 ### Supported Models
 
@@ -61,9 +55,6 @@ the Sungrow battery.
 
 ### Native iHomeManager battery control
 
-Available from [v2.12.1508](https://github.com/bolagnaise/PowerSync/releases/tag/v2.12.1508).
-Software validation has passed; physical battery behaviour has not yet been verified on the reporter's hardware.
-
 Choose **iHomeManager battery control + inverter telemetry**. Enter the inverter/
 WiNet-S telemetry address, port (normally 502) and unit, then the separate
 **iHomeManager control IP address** and plaintext port **503 or 504**. Native unit
@@ -78,8 +69,7 @@ iHomeManager control port must have SSL off. These local connection errors do
 not establish a problem with internet or provider-portal access.
 
 The new connection starts in **Monitoring Mode**. Disable Sungrow AI/VPP or other
-battery controllers before turning Monitoring Mode off. Existing telemetry-only
-connections stay read-only after an update.
+battery controllers before turning Monitoring Mode off. Select the native control profile explicitly when moving from the read-only forwarding route.
 
 Manual and optimiser charge/discharge targets describe battery watts, bounded
 by live SOC and power guards. They do not guarantee grid export. The existing
@@ -92,17 +82,15 @@ AC22E-01 charger control is separate.
 
 ### Dual Inverter Setup (Optional)
 
-Earlier instructions described a Secondary Sungrow Inverter setup step and combined dual-inverter power/SOC controls. The current HA configuration flow no longer offers that step and explicitly removes retired dual-Sungrow keys when saving connection settings. Do not look for secondary-host, primary SOC-cap or capacity-weight fields in this form.
+The current setup selects one battery control route. Saving the connection removes retired dual-inverter settings. Back up the configuration before migrating an older multi-inverter setup.
 
 For an installation already using multiple inverter controllers, establish the actual telemetry and hardware owner for each device before changing the PowerSync route. Use the supported direct or companion monitoring path for the selected system, or the [custom external-controller route](Battery-Custom-Controller) when your existing controller must retain ownership. These choices do not promise combined multi-inverter dispatch. Keep a configuration backup before migrating an older setup.
 
 ## Check the result
 
-After saving connection changes, allow the integration reload to complete. Check fresh battery SOC, grid/solar/battery power and home-load readings for the selected site. Compare signs and totals with the vendor/upstream readings. Planning sensors can update on a monitoring route; that does not establish dispatch capability. Verify any permitted control separately using readback and measured power.
+Check live readings for the chosen inverter. On the native iHomeManager control route, check both the control connection and the separate inverter telemetry before relying on dispatch. See [connection verification](Connection-Methods#verify-the-connection).
 
 ## Field reference
-
-The tables use the current form labels and help text. They list the conditional field union: a field can be hidden for a different battery, provider, route or available integration. The instructions above explain those conditions. Existing saved/discovered values take precedence over fresh fallbacks. Rate units follow the provider; check the displayed currency/energy unit.
 
 ### Sungrow Modbus connection — initial setup
 

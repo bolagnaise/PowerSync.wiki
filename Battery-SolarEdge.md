@@ -1,8 +1,6 @@
 # SolarEdge Home Battery / inverter curtailment
 
-[Battery connections](Battery-System-Setup) · [Connection methods and sensors](Connection-Methods) · [Configuration index](Configuration)
-
-Choose the battery during initial setup. Later, use **Settings > Devices & Services > PowerSync > Configure > Battery connection method & sensors** to choose its telemetry/control route. The selected-system connection entry opens its connection form. In v2.12.1411 that SolarEdge menu entry is missing an English label; use the connection-method page to inspect the selected route.
+Choose a route in [Battery connection method & sensors](Connection-Methods). If the selected-system connection entry is unlabeled, use the connection-method form to inspect the route.
 
 ## Connection choices
 
@@ -10,10 +8,6 @@ Choose the battery during initial setup. Later, use **Settings > Devices & Servi
 | --- | --- |
 | HA telemetry plus direct curtailment | HA telemetry/storage entities plus a separately configured curtailment connection; check each control independently. |
 | SolarEdge Modbus Multi — Home Assistant only | Uses the selected companion integration. Required control entities must be present and writable; telemetry alone is insufficient. |
-
-Select one route for PowerSync. A second integration using the same device connection can cause conflicts; the companion-integration route is appropriate when that integration should own communications. See [source discovery and switching](Connection-Methods).
-
-SolarEdge support covers SolarEdge Home Battery telemetry, battery dispatch, and active-power curtailment. PowerSync reads battery/site telemetry from SolarEdge Home Assistant entities so the dashboard, sensors, usage stats, and mobile app live flow can populate. It controls force charge, force discharge, backup reserve, Hold SOC, and Smart Optimization dispatch through writable SolarEdge storage-control entities. It can also limit SolarEdge inverter output during uneconomic export periods.
 
 ### Prerequisites
 
@@ -30,7 +24,6 @@ SolarEdge support covers SolarEdge Home Battery telemetry, battery dispatch, and
 - **Active-power curtailment** - PowerSync sets the SolarEdge active power limit to 0% during low-value or negative export periods and restores it to 100% when export recovers.
 - **Load-following conversion** - PowerSync uses the rated AC power setting to convert load-following requests into SolarEdge's 0-100% active power limit.
 - **Entity fallback** - If direct Modbus is unavailable, PowerSync can use a configured HA entity prefix to find an entity such as `number.solaredge_active_power_limit`.
-- **Optimizer compatibility** - SolarEdge uses the same force-mode services as other controllable battery systems when the required writable storage-control entities are present.
 
 ### Setup
 
@@ -53,23 +46,13 @@ The configured inverter host and Modbus port are used for direct curtailment/con
 
 ### Sungrow with Globird VPP
 
-Globird's VPP program pays premium rates during AEMO price spikes ($3000/MWh or above). PowerSync can automatically participate:
-
-1. Enable **AEMO Spike Auto-Discharge** in the mobile app Controls screen
-2. Select your **NEM region** (NSW1, VIC1, QLD1, SA1, TAS1)
-3. When AEMO prices hit $3000/MWh, PowerSync automatically forces battery discharge
-4. When the spike ends, battery returns to normal operation
-5. Push notifications are sent for both spike start and end
-
-> **Tip:** If you also have a separate AC-coupled solar inverter, configure it in the AC Inverter Curtailment section. PowerSync will warn you if your Sungrow battery and AC inverter are configured with conflicting settings.
+For Sungrow systems, see [Sungrow routes](Battery-Sungrow) and [GloBird setup](Provider-GloBird). For a separate inverter, see [AC inverter curtailment](AC-Inverter-Curtailment).
 
 ## Check the result
 
-After saving connection changes, allow the integration reload to complete. Check fresh battery SOC, grid/solar/battery power and home-load readings for the selected site. Compare signs and totals with the vendor/upstream readings. Planning sensors can update on a monitoring route; that does not establish dispatch capability. Verify any permitted control separately using readback and measured power.
+Confirm that PowerSync reports SOC and fresh solar, grid and battery power. If write authority is blocked, use [SolarEdge control recovery](SolarEdge-Control-Recovery). For a separate AC inverter card, check [AC telemetry](SolarEdge-AC-Telemetry).
 
 ## Field reference
-
-The tables use the current form labels and help text. They list the conditional field union: a field can be hidden for a different battery, provider, route or available integration. The instructions above explain those conditions. Existing saved/discovered values take precedence over fresh fallbacks. Rate units follow the provider; check the displayed currency/energy unit.
 
 ### SolarEdge battery and curtailment — initial setup
 

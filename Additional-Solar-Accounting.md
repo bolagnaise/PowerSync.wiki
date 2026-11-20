@@ -24,24 +24,16 @@ the grid meter measures the whole property. PowerSync then uses total solar plus
 grid import plus battery discharge, with charging/export represented as negative
 values. Existing EV attribution excludes charging from Home Load once.
 
-The setting changes accounting only. It does not enable curtailment, make a
-control request, or change the inverter's configuration. It reads the selected
-Home Assistant sensor without connecting another inverter controller.
+This option reads the selected HA sensor for energy accounting. Configure inverter control separately under [AC inverter curtailment](AC-Inverter-Curtailment).
 
 ## Avoid counting the same generation twice
 
 Leave additional solar disabled if the primary reading already includes the
-array. Existing Sungrow AC-inverter, FoxESS CT2 and GoodWe whole-site solar
-handling continue to work with this option disabled. A GoodWe whole-site override
-cannot be combined with another additive source. Runtime guards also refuse
-known already-inclusive Sungrow/FoxESS paths and primary-source identity
-conflicts; the selected sensor and explicit topology declaration still need to
-describe the actual installation.
+array. Check the primary reading before adding an array. A GoodWe whole-site override, supported Sungrow AC-inverter sources and FoxESS CT2 paths can already include that PV. PowerSync guards against known source conflicts. Confirm the sensor and topology against your installation.
 
 ## Missing readings and totals
 
-Solar is composed before energy accumulation and publication. HA sensors,
-dashboard, mobile and optimiser consumers receive that same canonical total.
+PowerSync adds both sources before it calculates energy totals and publishes Solar to Home Assistant, the dashboard and the optimizer.
 When paired, Tesla uses a fresh local primary sample before its cloud fallback.
 Source changes break solar integration continuity rather than applying the new
 reading to an interval measured under the previous source.

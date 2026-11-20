@@ -2,7 +2,6 @@
 
 This reference explains planning and execution internals. For normal setup, use [Optimization settings](Optimization-Settings) and [Smart Optimization](Smart-Optimization). Prices, a proposed schedule, an effective action, a device command and measured physical power are separate evidence levels.
 
-
 ## Confidence Decay (Dynamic Pricing Only)
 
 When using dynamic pricing (Amber, Localvolts, AEMO, Octopus Agile/Flux, Flow Power, EPEX), the optimizer receives price forecasts up to 48 hours ahead. Near-term prices are accurate but far-future forecasts are speculative — a predicted 40c/kWh spike at 2am tomorrow might settle at 22c.
@@ -41,7 +40,6 @@ Amber users can enable [Amber Forecast Confidence](Amber-Forecast-Confidence) un
 
 Displayed and settlement prices remain intact. The setting can favour export sooner, but can also miss a higher later price and does not guarantee a partial hedge. Turning it off restores the existing six-/twelve-hour export-decay policy.
 
-
 ## Technical Optimizer Details
 
 This section describes how the Smart Optimizer works internally. It is intended for users who want to understand why the LP chose a particular action, why it may hold charge instead of exporting, or why the battery returned to self-consumption at the optimizer reserve.
@@ -76,7 +74,7 @@ Each solve uses these main inputs:
 | EV plan | Adds planned EV charging to the load forecast so the battery and EV do not fight each other |
 | Demand charge state | Adds import penalties and can override actions during demand windows |
 
-Load forecasting uses a 30-day recorder-history model grouped by local weekday and time bucket. Recorder samples are recency-weighted, outlier-clipped, and blended with same weekday/weekend history when an exact bucket is sparse. Away Mode excludes the away interval from that history window so holiday usage does not become the normal baseline.
+See [Load forecasting](Smart-Optimization#load-forecasting) for Recorder history, baseline fallback and handling of Away Mode.
 
 Solar forecasting uses the selected Solcast, Open-Meteo Solar Forecast, or Volcast source where available. If no supported solar forecast source is configured, stale, or unavailable, the optimizer has little or no visibility of future solar and the schedule becomes mostly price-driven.
 
@@ -151,28 +149,16 @@ Examples:
 | 20c/kWh | 23.6c/kWh |
 | 30c/kWh | 35.4c/kWh |
 
-With **Learn battery efficiency** enabled, PowerSync observes aggregate AC
-battery power and SOC during normal operation. It accepts an efficiency sample
-only after the battery completes a meaningful charge/discharge loop and returns
-to the same SOC band. Learning remains at the legacy `92%` value until there
-are at least five valid loops across three local days and at least 1.5
-equivalent full cycles. Implausible values, telemetry gaps, SOC/power direction
-mismatches, near-empty/full SOC periods, and changed battery topology are
-rejected or reset.
+**Learn battery efficiency** uses paired battery power and SOC to measure complete charge/discharge cycles that return to the starting SOC band. A cycle can pass through 100% or 0% and continue while charging or discharging. It starts and ends away from those limits. Invalid measurements, gaps and topology changes can discard an unfinished cycle. PowerSync retains accepted cycles for 30 days. A restart discards the unfinished cycle.
 
-The learned value changes gradually and is used for physical charge, discharge,
-and SOC conversion. Economic decisions remain at least as conservative as the
-legacy `0.92 × 0.92 = 84.64%` hurdle, so a high measured physical efficiency
-cannot create newly permissive grid-charge/export arbitrage. Turning the
-setting off keeps collecting evidence but restores the legacy value used by the
-optimizer.
+The plan uses 84.64% round-trip efficiency until learning has at least five valid cycles across three local days and 1.5 equivalent full cycles. The learned value then changes gradually and updates battery power and SOC conversions. Arbitrage calculations use the lower of the learned value and 84.64%. Turning learning off restores the default for planning.
 
 Current learner state is available in the `efficiency_learning` attribute of
 the Battery Power Forecast sensor. It includes confidence, valid cycle/day/EFC
 counts, candidate and applied efficiency, measurement boundary, and bounded
 rejection reasons.
 
-PowerSync does not currently add an explicit battery degradation or cycle-wear cost, such as `2c/kWh` cycled. The optimizer accounts for energy losses, reserve constraints, inverter power limits, export permission windows, and stored-energy acquisition cost, but it does not currently price long-term battery wear as a separate cost.
+The economic model prices energy and round-trip losses. Battery ageing and cycle wear have no separate cost input.
 
 For self-consumption, stored energy is valuable when it avoids a future import price high enough to justify the efficiency loss. For export, the optimizer checks whether the export value is worthwhile compared with import price and stored-energy acquisition cost. This helps avoid exporting energy below the best known cost of replacing it.
 
@@ -196,7 +182,7 @@ The LP is bounded by physical and user-configured constraints:
 
 If the current SOC is already below the optimizer reserve, the normal LP would be infeasible. PowerSync temporarily uses the current SOC as the effective reserve for that solve. That lets the LP plan recovery without allowing the battery to discharge any further. An infeasible first calculation can use a native self-consumption fallback without authorizing battery export or grid charging. A failed calculation without a usable result can instead use the greedy scheduler.
 
-If a later command-mode projection fails, PowerSync can retain the previous usable plan. From v2.12.1395, the log and optimization JSON distinguish a timeout or iteration limit from genuine infeasibility. The retained plan keeps its own calculation status; `mode_projection_failure_status` and `mode_projection_failure_message` describe the failed later pass. PowerSync still checks the retained plan against the charging deadline and removes its reserve recommendation if that deadline is unmet. A retained plan or solver warning does not prove a hardware command or physical result.
+If a later command-mode projection fails, PowerSync can retain the previous usable plan. the log and optimization JSON distinguish a timeout or iteration limit from genuine infeasibility. The retained plan keeps its own calculation status; `mode_projection_failure_status` and `mode_projection_failure_message` describe the failed later pass. PowerSync still checks the retained plan against the charging deadline and removes its reserve recommendation if that deadline is unmet. A retained plan or solver warning does not prove a hardware command or physical result.
 
 ### Export Permissions
 
@@ -247,7 +233,7 @@ Execution is battery-system specific:
 
 When leaving `idle`, PowerSync restores the pre-idle reserve or work mode before applying the new action. This prevents a temporary hold value from becoming the user's permanent hardware reserve.
 
-**FoxESS (v2.12.1243+):** IDLE selects Backup mode, which prevents discharge into household load, without raising the inverter's minimum SOC. A failed or unavailable Backup command is retried instead of using a reserve change as a fallback. This applies to the direct Modbus, foxess_modbus entity, and FoxESS Cloud connections.
+**FoxESS:** IDLE selects Backup mode, which prevents discharge into household load, without raising the inverter's minimum SOC. A failed or unavailable Backup command is retried instead of using a reserve change as a fallback. This applies to the direct Modbus, foxess_modbus entity, and FoxESS Cloud connections.
 
 If an older hold left minimum SOC elevated after a Home Assistant restart, update PowerSync and reset the inverter's minimum SOC to your intended value once. The update does not automatically lower an existing setting because it may have been set by you or another controller. A FoxCloud Mode Scheduler or third-party-control lock is separate: if the setting is blocked or returns again, check its control ownership and capture logs covering the recurrence.
 

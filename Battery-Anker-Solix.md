@@ -1,32 +1,22 @@
 # Anker Solix
 
-[Battery connections](Battery-System-Setup) · [Connection methods and sensors](Connection-Methods) · [Configuration index](Configuration)
-
-Choose the battery during initial setup. Later, use **Settings > Devices & Services > PowerSync > Configure > Battery connection method & sensors** to choose its telemetry/control route. Edit connection details under **Configure > Anker Solix connection**.
+Choose your route in [Battery connection method & sensors](Connection-Methods). Edit connection details under **Configure > Anker Solix connection**.
 
 ## Connection choices
 
 | Connection method | What this route provides |
 | --- | --- |
-| PowerSync direct X1 Modbus | Direct device connection. Operations depend on the supported model, firmware and enabled write permissions. |
-| Official Anker SOLIX Home Assistant integration | Uses the selected companion integration. Required control entities must be present and writable; telemetry alone is insufficient. |
-| Unofficial Anker SOLIX cloud integration | Uses the selected companion integration. Required control entities must be present and writable; telemetry alone is insufficient. |
-
-Select one route for PowerSync. A second integration using the same device connection can cause conflicts; the companion-integration route is appropriate when that integration should own communications. See [source discovery and switching](Connection-Methods).
-
-PowerSync supports Anker Solix through three paths. Use **Direct X1 Modbus** when you have a supported Anker SOLIX X1 system and third-party control is enabled. Use the official local HA integration when another integration should own Modbus. Use the unofficial cloud bridge only when local control is not available.
+| PowerSync direct X1 Modbus | PowerSync connects to a single supported X1 system with third-party control enabled. |
+| Official Anker SOLIX Home Assistant integration | The upstream integration owns local Modbus and provides telemetry and supported write entities. |
+| Unofficial Anker SOLIX cloud integration | Uses Home Assistant entities from the cloud bridge when local options are unavailable. |
 
 ### Path 1: Direct X1 Modbus
-
-This path talks directly to the Anker X1 Modbus TCP server using the official Anker X1 register map.
-
-Requirements:
 
 - Anker SOLIX X1 system with Modbus TCP enabled.
 - Third-party control enabled in the Anker app or installer configuration.
 - Home Assistant can reach the inverter/battery controller on TCP port `502`.
 - Slave ID is usually `1`.
-- Do not use this path for Anker X1 parallel systems; the current Anker PDF does not cover parallel-system control.
+- For direct Modbus, use a single X1 system. Parallel systems are outside the supported register map.
 
 Setup:
 
@@ -39,12 +29,6 @@ Setup:
 ### Path 2: Official Anker Local HA Integration
 
 This path bridges through Anker's official Home Assistant integration: `anker-charging/ha-anker-solix-official`. That integration uses local Modbus TCP and exposes HA entities for supported Solarbank/Anker devices.
-
-Use this when:
-
-- The official Anker integration is already installed and working.
-- You want the Anker integration to own the local Modbus session.
-- PowerSync should read the Anker entities and use writable control entities when exposed.
 
 Setup:
 
@@ -65,7 +49,7 @@ Use this only when local Modbus or the official local integration is not availab
 - Cloud telemetry can be delayed or stale.
 - Member accounts may not expose write controls; owner account permissions are often required.
 
-If required write entities are missing, PowerSync still uses the telemetry for dashboard, battery health, live flow, and Smart Optimization planning, but force charge/discharge and restore controls are disabled.
+Use the capability table to check which actions the bridge exposes.
 
 ### Control Capability Matrix
 
@@ -79,23 +63,11 @@ If required write entities are missing, PowerSync still uses the telemetry for d
 | Backup reserve write | Not exposed by the current X1 map | Not currently exposed by PowerSync | Uses charge-priority only when the cloud bridge exposes it; otherwise no |
 | Smart Optimization | Full dispatch path | Full dispatch path when write entities exist; planner-only otherwise | Planner-only unless write entities are available and fresh |
 
-Known limitations:
-
-- X1 direct Modbus parallel systems are not supported by the current Anker PDF.
-- Backup reserve is capability-gated because the validated X1 map does not expose a stable reserve register.
-- The unofficial cloud bridge can break after Anker app/API changes.
-- Cloud tokens can expire, and using the same Anker account in the app and integration can invalidate sessions.
-- PowerSync does not add PowerSync.cc hosted Anker cloud accounts; this support is for Home Assistant-backed Anker systems only.
-
----
-
 ## Check the result
 
-After saving connection changes, allow the integration reload to complete. Check fresh battery SOC, grid/solar/battery power and home-load readings for the selected site. Compare signs and totals with the vendor/upstream readings. Planning sensors can update on a monitoring route; that does not establish dispatch capability. Verify any permitted control separately using readback and measured power.
+Check that your chosen source reports fresh SOC and site power. For either HA bridge, confirm that the required control entities are available before relying on a battery action. [Verify the connection and dispatch](Connection-Methods#verify-the-connection).
 
 ## Field reference
-
-The tables use the current form labels and help text. They list the conditional field union: a field can be hidden for a different battery, provider, route or available integration. The instructions above explain those conditions. Existing saved/discovered values take precedence over fresh fallbacks. Rate units follow the provider; check the displayed currency/energy unit.
 
 ### Anker Solix connection — initial setup
 

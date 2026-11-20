@@ -1,8 +1,6 @@
 # Neovolt / Bytewatt
 
-[Battery connections](Battery-System-Setup) · [Connection methods and sensors](Connection-Methods) · [Configuration index](Configuration)
-
-Choose the battery during initial setup. Later, use **Settings > Devices & Services > PowerSync > Configure > Battery connection method & sensors** to choose its telemetry/control route. Edit connection details under **Configure > Neovolt connection**.
+Choose your route in [Battery connection method & sensors](Connection-Methods). Edit connection details under **Configure > Neovolt connection**.
 
 ## Connection choices
 
@@ -10,9 +8,7 @@ Choose the battery during initial setup. Later, use **Settings > Devices & Servi
 | --- | --- |
 | Neovolt integration | Uses the selected companion integration. Required control entities must be present and writable; telemetry alone is insufficient. |
 
-Select one route for PowerSync. A second integration using the same device connection can cause conflicts; the companion-integration route is appropriate when that integration should own communications. See [source discovery and switching](Connection-Methods).
-
-Full support for Neovolt / Bytewatt battery systems via the upstream Neovolt Modbus Home Assistant integration. PowerSync does not open a second Modbus session; it discovers the entities created by the Neovolt integration and sends commands through Home Assistant services.
+The upstream Neovolt Modbus integration owns device communication. PowerSync reads its entities and sends supported dispatch through Home Assistant.
 
 ### Prerequisites
 
@@ -43,15 +39,7 @@ Optional entities include battery capacity, battery SOH, default discharging cut
 
 ### Features
 
-- **Smart Optimization** — PowerSync's built-in LP optimizer runs charge/discharge scheduling using Neovolt telemetry and dispatch controls.
-- **Force Charge / Discharge** — Uses Neovolt dispatch mode, power, duration, and target/cutoff SOC entities. On independent multi-host stacks, force-charge commands prioritise the lower-SOC stack before charging higher-SOC stacks.
-- **Restore Normal** — Returns dispatch mode to Normal, or presses the stop-dispatch button if available.
-- **Backup Reserve** — Writes the default discharging cutoff SOC when the upstream entity exists.
-- **Independent Stack Surplus Balancing** — On multi-host Neovolt systems without BMS coordination, PowerSync can temporarily force-charge an idle spare stack from measured solar export headroom, while keeping lower-SOC stacks ahead in the charge priority.
-- **AEMO Spike Export** — Supported through the generic spike manager for Australian dynamic or VPP setups.
-- **Live Telemetry** — Solar, grid, battery, load, SOC, battery capacity, SOH, and BMS max charge/discharge power where available.
-- **Balancer Diagnostics** — `sensor.power_sync_neovolt_surplus_balancer` shows whether the coordinator is charging, waiting, balancing the low stack, blocked by battery discharge, or disabled.
-- **Auto-Sync Tariff Prices** — Refreshes provider tariffs and updates PowerSync's tariff schedule sensor, dashboard, and optimizer inputs. Neovolt is Modbus-only, so PowerSync does not upload an onboard TOU schedule to the battery.
+PowerSync uses dispatch mode, power, duration and target/cutoff SOC for manual control and Smart Optimization. Restore Normal changes the dispatch mode to Normal or uses the available stop-dispatch button. The default discharging cutoff entity is required for reserve writes. Tariff sync updates PowerSync’s tariff sensor and planner. Neovolt uses live dispatch.
 
 ### Setup
 
@@ -65,26 +53,9 @@ Optional entities include battery capacity, battery SOH, default discharging cut
 
 ### Independent Stacks Without BMS Coordination
 
-Some Neovolt installations have two inverter/battery stacks that cannot talk to each other through a parallel kit. In that layout, leaving both stacks in Normal can make one battery discharge while the other charges, slowly wasting energy through conversion losses.
+The balancer uses measured AC export headroom to prevent one stack from discharging into another. It does not divide the inverters’ DC solar production. On systems with hardware BMS coordination, leave balancing to the Neovolt system.
 
-PowerSync handles this with a coordinator rather than true PV splitting:
-
-- **PV splitting is not possible through the Neovolt Modbus entities.** PowerSync cannot tell 6 kW of DC solar to become 3 kW on each inverter.
-- Keep the non-active stack in **No Battery Charge** or **Idle (No Dispatch)** when you need to prevent the batteries fighting each other.
-- Optimizer and manual force-charge windows are SOC-aware. If one stack is 30% and another is 60%, PowerSync force-charges the lower-SOC stack at its configured maximum charge rate and parks the higher-SOC stack until the gap is inside the configured tolerance.
-- When measured grid export is high enough, PowerSync can rotate surplus into a parked stack by starting a short force-charge burst on that stack.
-- The surplus balancer follows the same SOC priority, so export headroom is only used where it will not worsen the stack imbalance.
-- The balancer only starts when there is export headroom above the safety threshold, the target stack is below its charge target, and charging that stack will not worsen the SOC imbalance.
-- If the site begins importing, export disappears, or another stack starts discharging, PowerSync stops the surplus charge and restores the target stack's previous dispatch mode and settings.
-- This prevents battery-to-battery charging while still letting otherwise-exported solar top up the spare stack.
-
-Expected behavior while the stacks are imbalanced:
-
-- The lower-SOC stack shows `Force Charge`, with dispatch power set up to that stack's configured charge limit.
-- The higher-SOC stack shows `No Battery Charge` or `Idle (No Dispatch)`.
-- `sensor.power_sync_neovolt_surplus_balancer` shows `balancing_low_stack`, with `lowest_soc_index`, `highest_soc_index`, per-stack SOC, per-stack battery power, and dispatch modes in the attributes.
-
-This is not a replacement for a Neovolt parallel kit. It is a software workaround for independent Host-mode stacks where the hardware cannot share BMS state.
+During a force-charge window, PowerSync charges the lower-SOC stack up to its configured limit and parks the higher-SOC stack in **No Battery Charge** or **Idle (No Dispatch)** until the SOC gap is within tolerance. A short surplus-charge burst can use sufficient measured export when the target is below its charge target and charging it would preserve SOC priority. PowerSync ends the temporary charge and restores the target stack’s previous settings if the site begins importing, export disappears or another stack starts discharging.
 
 Use `sensor.power_sync_neovolt_surplus_balancer` to see the coordinator's current decision. Useful states include:
 
@@ -104,19 +75,13 @@ The sensor attributes include the active stack index, target stack index, per-st
 - PowerSync depends on the upstream Neovolt integration's entity names and service behavior.
 - If required dispatch entities are missing, setup aborts with a missing-entities error.
 - If one stack's Neovolt entities are `unavailable`, `unknown`, or stale, PowerSync cannot safely command that stack. Recover the upstream Neovolt/Modbus session first, then reload PowerSync if needed.
-- Auto-Sync does not program a tariff schedule into Neovolt hardware. Battery actions are sent live through the dispatch mode, power, duration, and SOC entities.
 - DC solar curtailment is not a separate Neovolt path; use Smart Optimization or AC inverter curtailment if your site needs export control.
-- PowerSync cannot split PV generation between Neovolt inverters. Independent-stack balancing uses AC-side surplus/export measurements only.
-
----
 
 ## Check the result
 
-After saving connection changes, allow the integration reload to complete. Check fresh battery SOC, grid/solar/battery power and home-load readings for the selected site. Compare signs and totals with the vendor/upstream readings. Planning sensors can update on a monitoring route; that does not establish dispatch capability. Verify any permitted control separately using readback and measured power.
+Check live readings and dispatch controls for each selected stack. For independent stacks, use the balancer sensor above together with per-stack measured battery power and site export. See [connection verification](Connection-Methods#verify-the-connection).
 
 ## Field reference
-
-The tables use the current form labels and help text. They list the conditional field union: a field can be hidden for a different battery, provider, route or available integration. The instructions above explain those conditions. Existing saved/discovered values take precedence over fresh fallbacks. Rate units follow the provider; check the displayed currency/energy unit.
 
 ### Neovolt connection — initial setup
 
