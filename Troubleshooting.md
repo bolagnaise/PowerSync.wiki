@@ -122,6 +122,12 @@ For a persistent hold, share the refusal reason and logs around ordinary chargin
 
 ## Tesla Fleet and Teslemetry EV charging
 
+From v2.12.1770, an active Smart Schedule can retry an interrupted charge when
+fresh readings for the same Tesla show it has stopped and is drawing near-zero
+current or power, even if another provider still has an older charging status.
+Recent conflicting readings or continued draw keep the retry on hold. The
+schedule, site limits and normal Tesla start confirmation still apply.
+
 An uncertain command can hold new Start and current changes even when direct provider controls still work. PowerSync can still admit a cleanup Stop for the same bound vehicle after a session expires or reloads. An accepted Stop still needs fresh stopped readings to confirm its physical result. The original command and its finite deadline are retained for recovery. If provider commands fail, share the existing exception at its timestamp. [Native Tesla charge recovery](https://github.com/bolagnaise/PowerSync/blob/main/docs/ev-command-recovery.md#recover-native-tesla-charging-after-a-lost-response)
 
 ### Pedro BLE current setting accepted but charging remains held
