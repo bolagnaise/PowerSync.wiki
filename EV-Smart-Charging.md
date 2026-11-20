@@ -268,6 +268,8 @@ A manual Stop pauses automatic restarts for the selected Tesla for 15 minutes. P
 
 From v2.12.1765, turning off Solar Surplus for a waiting Tesla releases the session without sending a Stop command when fresh Tesla Fleet readings confirm zero charging current and power and PowerSync has never started that session.
 
+From v2.12.1768, a waiting Solar Surplus session can stop a Tesla that starts charging on plug-in while the home battery is below its configured minimum. PowerSync needs current charging state and measured power for the same vehicle. The hands-off external charging policy continues to leave these sessions alone.
+
 After Solar Surplus requests a stop, the loadpoint shows a pending, unsuccessful
 or unconfirmed stop instead of an expired stop-delay countdown. The requested
 target is zero while the previous commanded current and measured current remain
