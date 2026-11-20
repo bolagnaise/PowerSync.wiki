@@ -84,8 +84,11 @@ changes and unfinished cleanup remain protected.
 Scheduled Charging reconciles each eligible Tesla separately, including cars
 already charging under Solar Surplus. It can take over Solar Surplus through
 the existing ownership policy, but preserves Manual, external and Smart
-Schedule ownership. A rejected start remains eligible for a later retry;
-partial success is reported per vehicle. When the window ends or Scheduled
+Schedule ownership. A rejected start remains eligible for a later retry, and
+partial success is reported per vehicle. If a Tesla under Scheduled Charging
+reports `Stopped` and fresh measurements show zero draw, PowerSync retires the
+old session. The next eligible evaluation can request a fresh start after
+checking the schedule, price and home battery. When the window ends or Scheduled
 Charging is disabled, cleanup targets its own sessions even if Price-Level
 charging continues on another car. An active mode describes accepted control,
 not independent proof that the vehicle is drawing power.
