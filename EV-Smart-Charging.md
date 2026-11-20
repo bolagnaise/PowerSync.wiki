@@ -266,6 +266,8 @@ Starting in PowerSync 2.12.1754, a drop below the minimum charging surplus clear
 
 A manual Stop pauses automatic restarts for the selected Tesla for 15 minutes. PowerSync saves that pause before sending Stop so it can recover the pause after a Home Assistant restart. You can still start charging manually during the pause.
 
+From v2.12.1765, turning off Solar Surplus for a waiting Tesla releases the session without sending a Stop command when fresh Tesla Fleet readings confirm zero charging current and power and PowerSync has never started that session.
+
 After Solar Surplus requests a stop, the loadpoint shows a pending, unsuccessful
 or unconfirmed stop instead of an expired stop-delay countdown. The requested
 target is zero while the previous commanded current and measured current remain
