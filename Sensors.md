@@ -224,6 +224,21 @@ When Tesla Fleet and an explicitly paired BLE bridge both report the same car, P
 
 Created automatically for systems that report individual solar string data.
 
+### Tesla Powerwall
+
+With [Powerwall Local Control pairing](Battery-System-Setup#powerwall-local-control-pairing),
+PowerSync adds **Solar String Voltage** and **Solar String Current** sensors for
+the DC strings the gateway reports. Current is in amps and can show 0 A when the
+gateway reports zero. A current sensor appears once a scan includes that
+string's current. A scan that reports only standby strings may leave the
+readings unavailable.
+
+Use the `power_w` attribute on a string sensor to get DC input power from
+voltage × current measured in the same scan. The `voltage_v` and `current_a`
+attributes expose the individual readings. Adding the string watts gives the
+Powerwall's reported DC solar input. The site solar meter also includes any
+separate AC-coupled solar.
+
 ### Sigenergy
 
 | Sensor | Entity ID | Unit | Description |
