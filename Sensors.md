@@ -34,6 +34,8 @@ From v2.12.1459, SolarEdge grid power uses the native meter when it has a numeri
 
 Home Load excludes observed EV power. A Sigenergy EVAC or EVDC charger is counted once when both its charger display and native telemetry report it; EVDC discharge retains its signed power. The Home Load attributes show the raw site load, observed EV power, and normalization quality. If current power for an active EV is unavailable, Home Load is withheld until complete observations return.
 
+For a paired Powerwall, when Home Load uses a fresh local reading, `raw_home_load_kw` shows the signed gateway reading before subtracting EV power. The displayed Home Load has a minimum of 0 kW. Fixed-power dispatch reads the gateway separately for each renewal. If a negative Home Load reading stops a renewal, the error includes the reading in watts.
+
 ## Price and Tariff Sensors
 
 The TOU Schedule sensor's `schedule` display rows use Home Assistant's local
