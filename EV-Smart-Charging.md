@@ -222,6 +222,11 @@ After a BLE command is sent, PowerSync checks fresh vehicle readback. An uncerta
 
 During Start confirmation, newer native readings from the same vehicle and provider replace earlier readings, including when charging starts or stops while confirmation is pending. In Fleet API or Both mode, an old Home Assistant cache can trigger a bounded, read-only Fleet request for that exact vehicle. A successful command response alone still does not confirm charging; the vehicle must report fresh charging state with actual current or power.
 
+During Tessie Start recovery, PowerSync can use the Wake button for the car
+already bound to the charging plan. PowerSync checks for a new Tessie report
+from that car before sending Start. A car can come online before Tessie
+receives its next charging-state report.
+
 When Tesla BLE reports Stopped or Complete, PowerSync rejects an unchanged positive power value that predates that state. A delayed positive value is also rejected once the non-charging state has continued reporting for more than 90 seconds. Updates to entity attributes do not restart this window or make unchanged watts a new measurement. This prevents phantom EV power from reducing Home Load after charging finishes; it does not establish a measured zero or prove that PowerSync stopped the vehicle.
 
 The calculated site EV total is not a separate charger reading. PowerSync uses actual Tesla Wall Connector records or Home Assistant charger meters to add Wall Connector telemetry. This keeps an old EV total from restoring charging after completion or appearing as an extra Wall Connector after unplugging, and prevents it from repeatedly reducing Home Load.
