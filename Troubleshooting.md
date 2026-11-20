@@ -801,6 +801,8 @@ From v2.12.1501 the full-SOC check also covers paired native tariff charging, in
 
 If a renewal reports `Local dispatch telemetry aged out before command` or `Fixed output telemetry aged out before submission`, the reading exceeded the five-second freshness limit. From v2.12.1755, fixed-output renewals can use the same single fresh reread when the reading becomes stale immediately before submission. If a renewal still stops during normal use, use [Troubleshooting renewal timing](https://github.com/bolagnaise/PowerSync/blob/main/docs/powerwall-local-dispatch.md#troubleshooting-renewal-timing) and include the matching renewal error and its exception.
 
+If the remaining fixed-power dispatch window is too short to fit another signed request, PowerSync releases the lease. From v2.12.1764, this pre-command stop is reported as a timeout.
+
 For paired Powerwalls on v2.12.1755 or later, the Force Power slider has a stable range. Current charge input and grid export limits remain available in the entity attributes and still apply during operation.
 
 
