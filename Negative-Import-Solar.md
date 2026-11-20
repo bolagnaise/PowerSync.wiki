@@ -109,4 +109,4 @@ Vendor references support the inverter-specific setup above.
 - [Enphase solar troubleshooting](https://enphase.com/sites/default/files/2025-08/Enphase-solar-troubleshooting-guide-ING-00061-2.0-EN-INT-2025-08-14.pdf)
 - [Fronius Modbus instructions](https://manuals.fronius.com/html/4204102649/en-US.html)
 - [SolaX remote settings](https://www.solaxpower.com/uploads/file/a1-ess-g2-remote-setting-user-manual-en.pdf)
-- [Zeversolar ZeverManager manual](https://www.zeversolar.com/fileadmin/user_upload/pdf/usermanuals_en/zevermanager_user_manual_en.pdf)
+- [Zeversolar ZeverManager manual](https://www.sunelec.com.ph/uploads/3/8/9/7/3897653/zevermanager_user_manual_en.pdf)
