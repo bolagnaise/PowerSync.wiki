@@ -339,6 +339,11 @@ Configure phase-current telemetry separately under **Configure > EV load managem
 
 In PowerSync Mobile, **Settings > EV Charging** opens **Smart Schedule**, **Solar Surplus**, **Scheduled Charging**, **Price-Level Charging**, **Home Power Setup** and **Your EVs & Chargers**. Choose the relevant mode or setup entry. The four charging modes also have Home Assistant enable/disable actions (see below). Other mobile automation actions are separate from HA Developer Tools services; see [Mobile App](Mobile-App) and [Controls and automations](Controls-and-Automations).
 
+In **Your EVs & Chargers**, turn on **Solar Charging** for each vehicle you want
+to include in automatic Solar Surplus. From v2.12.1757, turning it off requests a
+stop for that vehicle's active Solar Surplus session on the next control update.
+Check the vehicle or charger power reading to confirm charging has stopped.
+
 ### Charging Parameters
 
 | Setting | Description |
