@@ -230,6 +230,18 @@ From v2.12.1602, a native Tesla connectivity sensor reporting asleep prevents re
 
 Sleeping or offline Fleet vehicles no longer keep an includes-EV Home Load unavailable merely because their retained charging state says Charging. An awake charging vehicle whose power is unavailable still leaves Home Load unknown. The loadpoint status API includes `telemetry_state` (`live`, `asleep`, `offline` or `stale`) and `observed_at` (an ISO timestamp or `null`); fresh accepted Wall Connector measurements update both. The 15-minute display freshness window does not extend the 90-second power window used for control and Home Load accounting.
 
+If Home Assistant has a local Tesla Wall Connector entry, PowerSync can match
+its serial number to the connector reported for the vehicle by Tesla Fleet or
+Teslemetry. A fresh unplugged report from that connector blocks a Solar Surplus
+start while the vehicle still shows an older plugged-in state. If PowerSync
+observed the plug session, it can also use the connector's recent unplug when
+Tesla clears the charger’s vehicle identity first. A newer vehicle cable-on
+transition lets PowerSync consider the next charging session.
+
+If Tesla Fleet and Teslemetry both provide location trackers for the same car,
+PowerSync uses the latest report for that car. When equally recent trackers
+disagree, an away report keeps charging automation from taking control.
+
 
 With Solar Surplus enabled, PowerSync uses Tesla charging state and measured charging power to distinguish an active charge from a stopped session. When reliable telemetry reports stopped at 0 W, stale commanded current is removed from the surplus calculation and PowerSync can restart charging after the configured sustained-surplus delay. From v2.12.1754, a dip below the charging minimum resets the start countdown. Charging waits for a fresh sustained-surplus period when solar returns. If either signal is unavailable, the previous commanded-load fallback remains in place rather than assuming the vehicle has stopped.
 
