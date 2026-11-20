@@ -99,6 +99,8 @@ Cost Neutral prioritizes electricity costs before filling the battery in a free 
 
 Cost Neutral remains subject to the normal optimizer safety and control boundaries, including optimizer and hardware reserve floors, site/network limits, export eligibility, Monitoring Mode, manual force controls, Charge By Time, and Spread Export. The goals are mutually exclusive at runtime. In this HA form, Cost Neutral wins when both are submitted; explicitly clear it when switching to Profit Max.
 
+You can also set **Daily Supply Charge** under **Core Goals** for dashboard cost reporting when the battery uses native optimization.
+
 ### Configure Cost Neutral
 
 In Home Assistant, open **Settings > Devices & Services > PowerSync > Configure > Smart Optimization**, then under **Core Goals**:
