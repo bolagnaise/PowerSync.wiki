@@ -41,6 +41,8 @@ During a free-grid Smart Schedule window, the home battery gets priority. PowerS
 
 PowerSync tracks a single controller for each physical charging session. Scheduled Charging can take over eligible Solar Surplus charging and preserves Manual, Smart Schedule and external ownership. It reconciles each car independently. A confirmed stop retires the old session so a later eligible decision can start another.
 
+For BLE-only Tesla setups, PowerSync v2.12.1785 and later can use fresh **Stopped** and near-zero current or power readings from the configured bridge to retry a missed Scheduled start. The car still has to meet the schedule and price conditions on the next check.
+
 Choose **Externally Started Charging** for each vehicle. **PowerSync controls charging - recommended** lets automatic modes enforce their limits and change current for eligible external starts. **Allow hands-off external charging** leaves the session in external control until unplugged. A manual action or Boost can take control. Automatic plug-in charging and a start from the vehicle app can look the same, so choose the policy for both cases.
 
 Price-Level Charging uses fresh status or measured power from the configured charger before enforcing its limit on an untracked Generic, OCPP or Zaptec session. Offered OCPP power and the on/off switch are insufficient evidence. A pending PowerSync start is cancelled when that mode becomes ineligible.
