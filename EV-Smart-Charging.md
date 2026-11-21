@@ -33,6 +33,8 @@ Choose the Smart Schedule strategy for each vehicle.
 
 Clearing all departure times clears the saved deadline. Meet Deadline then plans based on cost. All four strategies can use an eligible free-grid period, including a partial free window before the deadline. Vehicle availability, target SOC, charger limits, demand restrictions and site limits still apply.
 
+**Prefer Solar** can switch to an eligible free-grid period if the live surplus falls below the car's minimum after reserving power for the home and battery.
+
 During a free-grid Smart Schedule window, the home battery gets priority. PowerSync learns a usable battery acceptance level from fresh measurements with proven headroom, then reserves room for household changes. It discards the estimate after the charging session. Tesla BLE and Teslemetry Bluetooth normally refresh allocation every 10 seconds. Cloud-only sessions normally refresh every 30 seconds.
 
 ### Charging ownership and external starts
@@ -86,6 +88,8 @@ Set up the Home Assistant OCPP charger before enabling the PowerSync connection.
 Configure vehicle controls under **EV charging** independently of the Powerwall energy site. Assign each vehicle the matching BLE device prefix or VIN mapping. **Both** uses the configured local connection first and can fall back to cloud if wake fails before a command. An uncertain submitted request requires confirmation or recovery before another charging write.
 
 Use fresh telemetry from the same VIN to establish location and plug state. An equally recent away report takes priority over a conflicting home report. A recent unplug from a serial-matched Wall Connector can block a start while the car still reports plugged in. With a matched connector, an open contactor and fresh current and power can confirm stopping even if the connector draws standby power.
+
+In **Both** mode, Smart Schedule can use a fresh battery reading from the car's paired BLE bridge when Fleet and Teslemetry have no usable battery reading.
 
 Tesla Smart Schedule confirms a start with fresh charging state plus measured current or power, allowing up to 90 seconds. An already charging car can be recovered after restart without a second start. For an unconfirmed start, PowerSync can request a vehicle-specific compensating stop and retry planning with a backoff. A BLE Start is blocked when fresh state reports **Complete**. See [Tesla BLE reliability](Tesla-BLE-Reliability) for firmware freshness support, confirmation budgets, and recovery across providers.
 
