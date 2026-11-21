@@ -110,6 +110,8 @@ Where supported, set **Battery controls > Power limit**, then choose **Charge** 
 
 With a paired Powerwall and LAN gateway, charge kW targets battery input and discharge kW targets grid export. Home load and solar affect how much the battery must discharge to achieve the export target. Read the entity attributes for the current charge and export limits. [Paired Powerwall power targets](https://github.com/bolagnaise/PowerSync/blob/main/docs/powerwall-local-dispatch.md)
 
+In **Advanced battery controls > Battery power and targets**, the dashboard prefills your last successfully applied mode, watts, maximum duration, and target percentage for that PowerSync entry in this browser. Review and confirm each new target. Select **Replace an active battery target** when you intend to replace a running target.
+
 <a id="battery-command-progress-v2121563"></a>
 
 ### Battery command progress
