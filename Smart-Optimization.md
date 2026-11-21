@@ -53,9 +53,13 @@ The plan shows estimated cost, battery level, power and actions. Estimates inclu
 
 An interval such as **100 W–5.0 kW** combines adjacent slots with different planned rates. A single displayed rate means the slot targets round to that rate.
 
-### Charge By Time fallback plans
+### When the optimizer cannot find a usable plan
 
-A fallback plan can use later forecast solar to fill the battery after household use. Holding energy may still be needed when available solar, charger limits, other control ownership or site limits leave too little time. Use [Charge By Time settings](Optimization-Settings#core-goals) to configure the deadline and target.
+The dashboard shows **Optimizer degraded**. PowerSync returns optimizer-controlled batteries to self-consumption and tries again at the next optimization interval. The battery can serve household load down to its hardware reserve and charge from surplus solar. Manual battery controls retain ownership.
+
+### Charge By Time
+
+When a usable plan is available, the optimizer can use later forecast solar to fill the battery after household use. Holding energy may still be needed when available solar, charger limits, other control ownership or site limits leave too little time. A prolonged solver failure can delay charging or cause the battery to miss its target. Use [Charge By Time settings](Optimization-Settings#core-goals) to configure the deadline and target.
 
 ### When Idle is useful
 
