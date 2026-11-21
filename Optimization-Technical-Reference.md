@@ -149,7 +149,7 @@ Examples:
 | 20c/kWh | 23.6c/kWh |
 | 30c/kWh | 35.4c/kWh |
 
-**Learn battery efficiency** uses paired battery power and SOC to measure complete charge/discharge cycles that return to the starting SOC band. A cycle can pass through 100% or 0% and continue while charging or discharging. It starts and ends away from those limits. Invalid measurements, gaps and topology changes can discard an unfinished cycle. PowerSync retains accepted cycles for 30 days. A restart discards the unfinished cycle.
+**Learn battery efficiency** uses paired battery power and SOC to measure complete charge/discharge cycles that return to the starting SOC band. A cycle can pass through 100% or 0% and continue while charging or discharging. It starts and ends away from those limits. PowerSync retains accepted cycles for 30 days. Starting in v2.12.1787, an unfinished cycle can resume after a restart if the battery configuration matches and a fresh reading arrives within 15 minutes of the last saved reading. Invalid measurements, longer gaps and battery configuration changes can discard an unfinished cycle.
 
 The plan uses 84.64% round-trip efficiency until learning has at least five valid cycles across three local days and 1.5 equivalent full cycles. The learned value then changes gradually and updates battery power and SOC conversions. Arbitrage calculations use the lower of the learned value and 84.64%. Turning learning off restores the default for planning.
 
