@@ -118,6 +118,8 @@ Compare the timestamps for charging state, battery level and measured current or
 
 Use the procedure for your exact firmware family and available providers. Supported stock resets use restart proof and fresh independent vehicle settings. BLE-only recovery uses the compatible companion and requires the original binding, the entire affected vehicle inventory and fresh producer-correlated stopped, zero-current and zero-power proof. An HA update alone does not rebuild a bridge or clear a retained command. Keep the original identity, pairing and recovery records. [Tesla BLE command recovery](https://github.com/bolagnaise/PowerSync/blob/main/docs/ev-command-recovery.md#tesla-ble-stop-recovery)
 
+If Stop recovery returns `retained_recovery_scope_changed` after a Start was proved never sent, update to PowerSync v2.12.1783 or later and restart Home Assistant. Run **Inspect BLE recovery status** to choose the action for the remaining history. Keep the existing bridge pairing and recovery records so PowerSync can match the saved proof.
+
 For a persistent hold, share the refusal reason and logs around ordinary charging activity. The recovery route can depend on whether native readback is permitted and may use provider credits. A restart, fresh presence or accepted Wake by itself does not resolve an uncertain command. [Recovering uncertain charging commands](https://github.com/bolagnaise/PowerSync/blob/main/docs/tesla-ble.md#recovering-uncertain-charging-commands)
 
 ## Tesla Fleet and Teslemetry EV charging
