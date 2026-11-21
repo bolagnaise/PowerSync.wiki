@@ -93,9 +93,11 @@ The active vehicle/charger current limit can be lower than the configured Smart 
 
 ### Zaptec
 
-Configure a Zaptec switch from Home Assistant or choose direct Zaptec Cloud. Direct mode can use the installation ID for current allocation. Installation-current changes have a 15-minute minimum interval. A fresh readback can verify an unchanged allocation without another write. Failed writes retain the last acknowledged limit and use bounded retry delays.
+Configure a Zaptec switch from Home Assistant or choose direct Zaptec Cloud. Direct mode verifies that the saved installation belongs to the charger before setting current. Reconnect Zaptec in PowerSync's Home Assistant integration options if current control is refused because the association could not be verified. Installation-current changes have a 15-minute minimum interval. A fresh readback can verify an unchanged allocation without another write.
 
-Pending start or stop holds retain their battery protection until valid charger telemetry confirms the outcome. A completed session releases its own protection. A fresh stop requires a poll started after the request and valid measured power. Ambiguous vehicle discovery blocks starts. A shared price rejection can still stop the charger when every candidate’s policy permits it.
+Zaptec can show a charging session at 0 W while the car is waiting to draw power. PowerSync confirms a start once a charger poll detects power or phase current. It holds Price Level battery protection while a start or stop is pending. A completed session releases its protection, and stop confirmation requires valid readings from a poll started after the request. Quick EV Charge has its own control session, so **Preserve Home Battery** in Price Level applies only to Price Level sessions.
+
+Ambiguous vehicle discovery blocks starts. A shared price rejection can still stop the charger when every candidate’s policy permits it.
 
 ### Generic Charger
 
