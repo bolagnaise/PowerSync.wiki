@@ -390,6 +390,11 @@ inventory against the exact durable release.
 
 A retry can reconcile an older attempt when the original bridge and quarantined command still match. Missing bindings or incomplete reports keep the hold. Pause EV automations and other writers. Follow the [companion firmware and recovery procedure](https://github.com/bolagnaise/PowerSync/blob/main/docs/ev-command-recovery.md#tesla-ble-stop-recovery) to preserve the original bridge inventory, keys and pairings.
 
+If the PedroKTFC companion fails to build with ESPHome 2026.11 because
+`format_hex` is undeclared, update both PowerSync references in the existing
+bridge YAML to `v2.12.1776` or newer, then rebuild and install the firmware
+with the existing pairing. Follow the [ESPHome package example](https://github.com/bolagnaise/PowerSync/blob/v2.12.1776/docs/ev-command-recovery.md#install-the-companion-component).
+
 ## Tesla BLE transport recovery
 
 `power_sync.recover_ev_transport` takes the exact `vin`, an optional `incident_id`
