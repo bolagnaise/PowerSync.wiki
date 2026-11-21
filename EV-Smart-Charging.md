@@ -91,6 +91,8 @@ Configure vehicle controls under **EV charging** independently of the Powerwall 
 
 Use fresh telemetry from the same VIN to establish location and plug state. An equally recent away report takes priority over a conflicting home report. A recent unplug from a serial-matched Wall Connector can block a start while the car still reports plugged in. With a matched connector, an open contactor and fresh current and power can confirm stopping even if the connector draws standby power.
 
+When Price Level takes over from Solar Surplus, PowerSync can keep an already charging Tesla running through Tessie. A fresh report for that car must confirm that both its measured and requested current fit the incoming plan. If the plan prohibits grid imports or PowerSync cannot verify the vehicle state, the normal start checks apply.
+
 In **Both** mode, Smart Schedule can use a fresh battery reading from the car's paired BLE bridge when Fleet and Teslemetry have no usable battery reading.
 
 Tesla Smart Schedule confirms a start with fresh charging state plus measured current or power, allowing up to 90 seconds. An already charging car can be recovered after restart without a second start. For an unconfirmed start, PowerSync can request a vehicle-specific compensating stop and retry planning with a backoff. A BLE Start is blocked when fresh state reports **Complete**. See [Tesla BLE reliability](Tesla-BLE-Reliability) for firmware freshness support, confirmation budgets, and recovery across providers.
