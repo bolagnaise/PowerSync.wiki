@@ -233,6 +233,19 @@ gateway reports zero. A current sensor appears once a scan includes that
 string's current. A scan that reports only standby strings may leave the
 readings unavailable.
 
+On a paired local connection, PowerSync refreshes the string readings on the
+two-second Powerwall polling cycle when the gateway responds promptly. The
+string sensor's `last_scan` reports when those readings were fetched. If the
+fast local scan is unavailable, PowerSync can refresh strings through the
+30-second fallback.
+
+The **Powerwalls → Powerwall Telemetry** dashboard card groups the string
+readings with the local gateway diagnostics. Open **Component readings** from
+the card or **V1R Components** on the Powerwall device to see the component
+signals, their gateway timestamps when available, and firmware update status.
+Gateway identity, network, and internet diagnostics keep their own refresh
+schedule.
+
 Use the `power_w` attribute on a string sensor to get DC input power from
 voltage × current measured in the same scan. The `voltage_v` and `current_a`
 attributes expose the individual readings. Adding the string watts gives the
