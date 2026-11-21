@@ -113,6 +113,8 @@ Generic starts wait up to **150 seconds** by default for fresh status or measure
 
 For switch-only Price-Level battery-target control, PowerSync pauses when the budget falls below the configured full charge draw. Select a supported amp control entity for reduced positive rates. Use measured current or charging power to verify the result.
 
+If your inverter already reduces battery charging as household demand rises, enable **Prioritise switch-only charging in Price Level** in the Home Assistant integration's **EV Charging** options. It applies to Price Level sessions that allow grid import when phase-aware EV load management is off. Dynamic EV budgets the charger against measured grid import and the EV plan without reserving extra power for the battery. Enter the charger's full current correctly so Dynamic EV can determine when it can safely resume.
+
 ### Multiple cars sharing one generic charger
 
 In PowerSync Mobile, use **EV > EVs and chargers > Shared charger vehicles** to add each car with its SOC sensor and usable capacity. Each car stores its own Smart Schedule target and departure times. Stop and unplug the current car, wait for a fresh disconnected charger reading, then select the next vehicle. A missing selection, unavailable SOC, or an unresolved session or recovery blocks the relevant schedule or selection. The physical charger’s measured power contributes once to site EV power.
