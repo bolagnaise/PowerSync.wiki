@@ -57,6 +57,8 @@ An interval such as **100 W–5.0 kW** combines adjacent slots with different pl
 
 The dashboard shows **Optimizer degraded**. PowerSync returns optimizer-controlled batteries to self-consumption and tries again at the next optimization interval. The battery can serve household load down to its hardware reserve and charge from surplus solar. Manual battery controls retain ownership.
 
+<a id="charge-by-time-fallback-plans"></a>
+
 ### Charge By Time
 
 When a usable plan is available, the optimizer can use later forecast solar to fill the battery after household use. Holding energy may still be needed when available solar, charger limits, other control ownership or site limits leave too little time. A prolonged solver failure can delay charging or cause the battery to miss its target. Use [Charge By Time settings](Optimization-Settings#core-goals) to configure the deadline and target.
