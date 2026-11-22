@@ -43,6 +43,8 @@ During a free-grid Smart Schedule window, the home battery gets priority. PowerS
 
 PowerSync tracks a single controller for each physical charging session. Scheduled Charging can take over eligible Solar Surplus charging and preserves Manual, Smart Schedule and external ownership. It reconciles each car independently. A confirmed stop retires the old session so a later eligible decision can start another.
 
+When Tesla command recovery holds a Scheduled start, PowerSync shows the vehicle as waiting and keeps control for the next eligible retry. Charging history begins once the car confirms charging. If the previous command has finished and the same vehicle and charging control are still available, PowerSync can set the permitted current before retrying Start.
+
 Scheduled Charging can use fresh **Stopped** and near-zero current or power from the configured Tesla BLE bridge to retry a missed start. For a VIN paired with a BLE bridge, the bridge can supply this evidence when the native charging status is missing or stale. Fresh native readings showing charging or positive draw keep the existing session in place. A retry still has to meet the normal schedule and price conditions.
 
 Choose **Externally Started Charging** for each vehicle. **PowerSync controls charging - recommended** lets automatic modes enforce their limits and change current for eligible external starts. **Allow hands-off external charging** leaves the session in external control until unplugged. A manual action or Boost can take control. Automatic plug-in charging and a start from the vehicle app can look the same, so choose the policy for both cases.
