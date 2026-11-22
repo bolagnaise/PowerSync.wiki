@@ -10,6 +10,12 @@ After a single BLE write, PowerSync allows a finite 35-second confirmation budge
 
 PowerSync can show EV charging power during a recovery hold when the connected bridge supplies fresh, matching native charging and power samples. Home Load excludes that measured EV draw. A held command still requires recovery before PowerSync can issue new charging commands.
 
+PowerSync keeps the Bluetooth connection available during charging recovery.
+An uncertain command pauses new charging writes while the bridge can still
+report vehicle state. After successful recovery, a BLE-only Smart Schedule
+uses fresh local readings before resuming. If the connection was already off,
+check recovery status before changing the bridge switch.
+
 Use [Inspect BLE recovery status](Services-Reference#inspect-ble-recovery-status)
 for read-only capabilities and current blockers. The Stop-only compatibility
 action remains available. PowerSync adds
