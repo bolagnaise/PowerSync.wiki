@@ -141,6 +141,13 @@ with the configured floor, evaluated price, permission and reason. The separate
 `profit_max_solar_export` attributes explain solar eligibility and hold state.
 A passing price check alone does not mean a command was sent or accepted.
 
+For Sungrow SH, PowerSync reads each inverter’s configured maximum charge power
+before applying a solar export hold. When the hold ends, it restores that saved
+setting if the inverter still reads zero. If you have already selected a positive
+charge limit, PowerSync keeps it. Older holds can clear automatically when the
+inverter reports a positive setting. If an older hold still reads zero and its
+original setting cannot be verified, cleanup stays pending.
+
 For FoxESS, a solar export hold temporarily sets the maximum charge current to
 zero and verifies the reading. A verified hold remains eligible when later polls
 observe that zero. The `hold.plan.targets` value is the saved limit to restore
