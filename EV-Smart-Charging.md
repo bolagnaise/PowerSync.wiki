@@ -153,6 +153,8 @@ Open **EV → Smart schedule**, select the vehicle and tap **Maximum grid price*
 
 Tap a weekday to enter its own limit or restore the vehicle default. The price and strategy use the next departure’s local weekday. With no departure they use today’s local weekday. Battery and grid-power protections use the day when the charging actually takes place. Saving a new ceiling changes eligibility at the next charging decision, even with an older plan on screen.
 
+On the Home Assistant EV panel, find the car under **Smart Schedule**. Enter its **Maximum grid price** under **Default strategy**. Use **Weekday overrides** to set a different price for a day, or clear that day’s price to use the vehicle default. Choose **Save charging rules** for that car.
+
 ## Optimizer Integration
 
 Under **Smart Optimization > Battery & forecast inputs**, enable **PowerSync EV charger plans** to include Smart Schedule demand in battery planning. PowerSync can plan each vehicle independently, balancing solar, grid power, deadlines, reserve and shared site limits. Turning the setting off excludes Smart Schedule load and co-optimization from the home-battery plan while keeping Smart Schedule enabled for the vehicle.
