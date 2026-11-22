@@ -11,7 +11,7 @@ Choose the vehicle or charger that PowerSync can control, then choose how it sho
 
 ## How It Works
 
-PowerSync updates the battery and Smart Schedule plans together on the optimizer’s five-minute cycle. Site, charger and session limits apply at runtime. PowerSync can adjust or pause managed charging as household demand and battery charging change. It applies the lowest available ceiling. An active Dynamic EV session reads changes to **Maximum grid import** during operation. Other applicable ceilings continue to limit the session when you clear this setting.
+EV charging can run with the battery optimizer switched off. Scheduled Charging and Price Level can read the current EPEX, Octopus or Localvolts retail rate directly. When the battery optimizer includes Smart Schedule, it updates the joint plan on its five-minute cycle. Site, charger and session limits apply at runtime. PowerSync can adjust or pause managed charging as household demand and battery charging change. It applies the lowest available ceiling. An active Dynamic EV session reads changes to **Maximum grid import** during operation. Other applicable ceilings continue to limit the session when you clear this setting.
 
 ## Charging Modes
 
@@ -30,6 +30,8 @@ Choose the Smart Schedule strategy for each vehicle.
 | Prefer Solar | Prioritize solar and use low-cost grid energy when needed |
 | Cheapest | Use the lowest-cost eligible grid or solar windows |
 | Meet Deadline | Plan enough eligible charge before departure |
+
+Smart Schedule uses the actual length of each price interval. For example, a 6 kW charger can draw 0.5 kWh during a five-minute cheap period. For overnight charging, the next departure determines which day's price limit and priority apply.
 
 Clearing all departure times clears the saved deadline. Meet Deadline then plans based on cost. All four strategies can use an eligible free-grid period, including a partial free window before the deadline. Vehicle availability, target SOC, charger limits, demand restrictions and site limits still apply.
 
