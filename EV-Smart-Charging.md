@@ -147,11 +147,11 @@ Use [EV sensors](Sensors#ev-sensors) to inspect measured power, vehicle SOC and 
 | **Target SOC** | Desired battery percentage |
 | **Charging Mode** | Solar Only, Prefer Solar, Cheapest, or Meet Deadline |
 | **Home Battery Minimum** | Don't discharge home battery below this for EV charging |
-| **Max Grid Price** | Maximum price (c/kWh) willing to pay for grid charging |
+| **Maximum grid price** | Highest eligible import price for Smart Schedule, in the site’s minor currency units per kWh. The initial vehicle limit is 25. |
 
-The per-day overrides for these settings are part of the same policy. The
-optimizer uses the effective setting for each forecast slot, rather than only
-the global default.
+Open **EV → Smart schedule**, select the vehicle and tap **Maximum grid price** under **Default Strategy**. The limit includes the price you enter. For example, 25¢/kWh permits a 25¢ import period. Zero permits free or negative prices. A limit of −2.5¢/kWh permits grid charging when you are paid at least 2.5¢/kWh. **Meet Deadline** can exceed the price limit to meet a departure.
+
+Tap a weekday to enter its own limit or restore the vehicle default. The price and strategy use the next departure’s local weekday. With no departure they use today’s local weekday. Battery and grid-power protections use the day when the charging actually takes place. Saving a new ceiling changes eligibility at the next charging decision, even with an older plan on screen.
 
 ## Optimizer Integration
 
