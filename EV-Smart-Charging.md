@@ -95,6 +95,8 @@ Configure vehicle controls under **EV charging** independently of the Powerwall 
 
 Use fresh telemetry from the same VIN to establish location and plug state. An equally recent away report takes priority over a conflicting home report. A recent unplug from a serial-matched Wall Connector can block a start while the car still reports plugged in. With a matched connector, an open contactor and fresh current and power can confirm stopping even if the connector draws standby power.
 
+When Smart Schedule takes over a Tesla that was waiting for surplus solar, PowerSync can skip the Stop command if fresh readings confirm the car is stopped and drawing no power. If either the vehicle state or its control route is uncertain, PowerSync keeps the normal Stop and confirmation checks.
+
 When Price Level takes over from Solar Surplus, PowerSync can keep an already charging Tesla running through Tessie. A fresh report for that car must confirm that both its measured and requested current fit the incoming plan. If the plan prohibits grid imports or PowerSync cannot verify the vehicle state, the normal start checks apply.
 
 If the Tessie report becomes unavailable or no longer fits the Price Level plan during the handoff, Solar Surplus keeps control and Price Level can try again at a later evaluation.
