@@ -8,8 +8,10 @@ Smart Optimization runs in your Home Assistant installation. A qualifying GitHub
 
 1. Open **Configure > HA optimiser access** and choose **Start pairing**.
 2. Sign in on the [HA account page](https://powersync.cc/app/ha), select a payment option or link a qualifying GitHub sponsorship, and approve the temporary code shown by your own HA instance.
-3. Return to Home Assistant and choose **Finish pairing**.
+3. Return to the same Home Assistant dialog and choose **Finish pairing** within ten minutes. If you closed that dialog, start pairing again and approve the new code.
 4. Check the state shown in the access dialog. After an access gap, follow the recovery steps below.
+
+If you disconnected this HA server on the account page and want to reconnect it, choose **Reset pairing** on that server before starting again. This gives the server a new local pairing identity.
 
 Use the billing portal or GitHub Sponsors to cancel.
 
