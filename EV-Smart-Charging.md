@@ -123,7 +123,7 @@ Generic starts wait up to **150 seconds** by default for fresh status or measure
 
 For switch-only Price-Level battery-target control, PowerSync pauses when the budget falls below the configured full charge draw. Select a supported amp control entity for reduced positive rates. Use measured current or charging power to verify the result.
 
-If your inverter already reduces battery charging as household demand rises, enable **Prioritise switch-only charging in Price Level** in the Home Assistant integration's **EV Charging** options. It applies to Price Level sessions that allow grid import when phase-aware EV load management is off. Dynamic EV budgets the charger against measured grid import and the EV plan without reserving extra power for the battery. Enter the charger's full current correctly so Dynamic EV can determine when it can safely resume.
+If your inverter already reduces battery charging as household demand rises, enable **Prioritise switch-only charging in Price Level** in the Home Assistant integration's **EV Charging** options. It applies to Price Level sessions that allow grid import when phase-aware EV load management is off. Dynamic EV budgets the charger against measured grid import and the EV plan without reserving extra power for the battery. Enter the charger's full current correctly. Before turning the switch on, including after a configured wake action, PowerSync checks that the full draw fits the available site capacity and any current EV plan. An already-on charger uses the separate start confirmation timeout above while its status or power reading catches up.
 
 ### Multiple cars sharing one generic charger
 
