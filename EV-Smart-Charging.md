@@ -97,6 +97,8 @@ Use fresh telemetry from the same VIN to establish location and plug state. An e
 
 When Smart Schedule takes over a Tesla that was waiting for surplus solar, PowerSync can skip the Stop command if fresh readings confirm the car is stopped and drawing no power. If either the vehicle state or its control route is uncertain, PowerSync keeps the normal Stop and confirmation checks.
 
+From PowerSync v2.12.1801, when Smart Schedule ends its own Tesla BLE session while the car is waiting for solar, it skips Stop if fresh readings from the paired bridge confirm the car is stopped and drawing no power. If charging is active or the readings are uncertain, the normal Stop and confirmation checks still apply.
+
 When Price Level takes over from Solar Surplus, PowerSync can keep an already charging Tesla running through Tessie. A fresh report for that car must confirm that both its measured and requested current fit the incoming plan. If the plan prohibits grid imports or PowerSync cannot verify the vehicle state, the normal start checks apply.
 
 If the Tessie report becomes unavailable or no longer fits the Price Level plan during the handoff, Solar Surplus keeps control and Price Level can try again at a later evaluation.
