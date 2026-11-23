@@ -57,6 +57,10 @@ Price-Level Charging uses fresh status or measured power from the configured cha
 
 Enable **Solar Charging** for eligible vehicles under **Your EVs & Chargers**. Turning it off requests cleanup of that vehicle’s active Solar Surplus session on the next control update. A fresh stationary Tesla Fleet reading of zero current and power can release a waiting session that PowerSync never started without sending a Stop.
 
+If Smart Schedule is enabled for a vehicle, standalone Solar Surplus stops at its Smart Schedule target. For a Tesla, the lower of that target and the charge limit reported by the car applies. Turning Smart Schedule off leaves the Tesla charge limit in effect. Solar Surplus skips cars at their ceiling when choosing the next vehicle.
+
+While Smart Schedule is enabled, changing the target in PowerSync updates the paired Tesla, and changing the limit in Tesla updates the saved schedule. When first linked with different limits, the lower value applies unless you enter a new target. The car must report a fresh limit before PowerSync can confirm the change. A sleeping or disconnected Tesla catches up when it next reports. Turning Smart Schedule off stops the link.
+
 A drop below minimum surplus resets the Start delay. When current Tesla state and measured power confirm a stopped car, PowerSync stops reserving its old commanded load as real consumption. Incomplete readings retain the conservative allowance. Solar Surplus can stop a Tesla that starts charging on plug-in below the home-battery minimum when the same-vehicle readings establish charging and the external-start policy permits control.
 
 For Tesla Solar Only, live or explicit charging phases take precedence over **Home electrical phases**. At 240 V, 8.1 kW across three phases is about 11 A per phase. If Home Assistant raises the allowed charging-current ceiling during a session, Tesla can receive a higher request when surplus is still sufficient.
