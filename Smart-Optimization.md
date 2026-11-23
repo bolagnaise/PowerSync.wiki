@@ -25,6 +25,8 @@ The dashboard keeps the last completed plan during a new calculation. The replac
 
 Each inner HiGHS solve has a 30-second allowance. Command-mode and Cost Neutral checks can use additional solves. A feasible incumbent can still pass the schedule checks after an allowance expires. If a free-charge preference pass fails, PowerSync can retain a valid primary plan. Solve diagnostics record the attempts, the selected result and the fallback reason.
 
+During free import, Cost Neutral can charge the home battery from the grid while a solar-only EV uses surplus solar. With multiple EVs, each car keeps its own permitted sources. The combined plan still has to fit the site import limit.
+
 <a id="solcast-forecast-refreshes"></a><a id="solcast-forecast-refreshes-1"></a>
 <a id="automatic-solcast-quota-fallback"></a><a id="live-solar-forecast-correction"></a>
 
