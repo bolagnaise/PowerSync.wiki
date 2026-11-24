@@ -2,7 +2,7 @@
 
 Open **Configure > Smart Optimization**. Existing-install settings are grouped below. Initial setup uses a flatter form and includes the optimization-mode choice before connection-method selection. Saved/detected values can replace fresh-install defaults; check UI units and the actual battery specification before editing.
 
-**Grid charge blackout windows** appears during initial setup. The grouped HA form can clear windows entered through another client because it saves the setting without showing the field. If you rely on those windows, use the original client to edit them and avoid saving the grouped form. See [Known limitations](Known-Limitations).
+From PowerSync v2.12.1815, **Grid charge blackout windows** also appears under **Grid & site constraints** in the grouped Home Assistant options. Enter local start and end times for the periods when the optimizer should block grid charging. Solar can still charge the battery during those periods. See [Known limitations](Known-Limitations) if you use an older version.
 
 ## Core goals
 
@@ -34,7 +34,7 @@ Set usable **Battery capacity**, **Maximum charge power** and **Maximum discharg
 
 With **Allow grid charging** off, measured solar-origin energy can continue supplying an active priority export window when the optimiser refreshes its plan. The allowance conservatively accounts for household demand and conversion losses. Measured battery exports spend it before the next refresh; paid or unknown stored energy does not gain this exception. Reserves and site limits still apply. Manual overrides, Cost Neutral and EV source planning keep their existing policies.
 
-**Allow grid charging** permits discretionary grid battery charging; solar charging remains possible when off. **Maximum grid charge price** restricts real-price grid battery charging; zero disables the price cap. The HA form can misinterpret values above 0 through 1 c/kWh. Check the saved rate before relying on that range. See [Known limitations](Known-Limitations). **Grid charge SOC cap** limits grid charging, while solar surplus can still charge above it. The current later HA form's blackout-window limitation is described above.
+**Allow grid charging** permits discretionary grid battery charging; solar charging remains possible when off. **Maximum grid charge price** restricts real-price grid battery charging; zero disables the price cap. The HA form can misinterpret values above 0 through 1 c/kWh. Check the saved rate before relying on that range. See [Known limitations](Known-Limitations). **Grid charge SOC cap** limits grid charging, while solar surplus can still charge above it.
 
 **Minimum battery export price** applies to intentional optimizer battery export, using the effective price including an eligible active quota bonus. A positive price equal to the floor meets the price test, but other constraints still apply. Zero disables the additional floor, not other policies. This setting does not itself block household battery use, natural solar export or user-owned manual/external controls, and it does not guarantee an exported kWh amount.
 

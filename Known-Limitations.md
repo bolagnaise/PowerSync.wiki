@@ -4,7 +4,7 @@ Look up the relevant menu in the [configuration index](Configuration) first. Whi
 
 | When | What to check |
 | --- | --- |
-| You rely on existing grid-charge blackout windows | The grouped **Smart Optimization** form can clear saved windows that it does not display. Avoid saving this form if you need to preserve those windows. |
+| You rely on existing grid-charge blackout windows | Before PowerSync v2.12.1815, the grouped **Smart Optimization** form could clear saved windows. In v2.12.1815 and later, use **Grid & site constraints** to view and edit them. |
 | A Tesla token edit opens an unexpected pricing form | Check the displayed provider before submitting rates. Open **Electricity pricing & provider** to verify the saved provider. |
 | The first Amber setup skips site selection | Check the NMI or site under the later Amber pricing options after connecting. |
 | You change battery brand | Most brands are saved before their new connection is validated. Keep the previous connection details in case you need to switch back. Amber Smart Shift validates its account and site before replacing the connection. |

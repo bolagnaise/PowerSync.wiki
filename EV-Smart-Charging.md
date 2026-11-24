@@ -103,6 +103,10 @@ Use fresh telemetry from the same VIN to establish location and plug state. An e
 
 When Smart Schedule takes over a Tesla that was waiting for surplus solar, PowerSync can skip the Stop command if fresh readings confirm the car is stopped and drawing no power. If either the vehicle state or its control route is uncertain, PowerSync keeps the normal Stop and confirmation checks.
 
+From PowerSync v2.12.1815, Boost can take over from a waiting Solar Surplus controller once fresh readings confirm the Tesla is stopped. A handoff that fails before Start shows the reason and clears the temporary Boost record. Submitted commands that await vehicle confirmation remain in transport recovery.
+
+For a Tesla still waiting to start, Solar Surplus treats draw below one amp as standby when charging telemetry supplies no charging indication and there is no unresolved Start. Standby draw alone does not trigger repeated Stop commands.
+
 From PowerSync v2.12.1801, when Smart Schedule ends its own Tesla BLE session while the car is waiting for solar, it skips Stop if fresh readings from the paired bridge confirm the car is stopped and drawing no power. If charging is active or the readings are uncertain, the normal Stop and confirmation checks still apply.
 
 When Price Level takes over from Solar Surplus, PowerSync can keep an already charging Tesla running through Tessie. A fresh report for that car must confirm that both its measured and requested current fit the incoming plan. If the plan prohibits grid imports or PowerSync cannot verify the vehicle state, the normal start checks apply.
