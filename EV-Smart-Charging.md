@@ -235,6 +235,8 @@ An uncertain native Tesla command can reserve import headroom and block Powerwal
 
 After restart, automatic recovery can use advancing, complete stopped/zero measurements without waking or polling a vehicle. Missing or conflicting readings keep the hold. Use [native charging recovery](https://github.com/bolagnaise/PowerSync/blob/main/docs/ev-command-recovery.md#recover-native-tesla-charging-after-a-lost-response) or [BLE command recovery](Tesla-BLE-Reliability), depending on the original provider. Preserve pairing and records during recovery. For a refusal, capture the response and time before contacting support.
 
+PowerSync can recover a supported Tesla Bluetooth bridge automatically once the matched vehicle reports stopped at zero current and zero power. If Boost finds an existing hold, it tries recovery first. Tap **Boost** again when PowerSync says recovery is finished.
+
 ## Home Assistant charging mode actions
 
 Use **Developer Tools > Actions** or an HA automation to call the [charging mode action](Services-Reference#ev-charging-mode-actions) with `enabled: true` or `enabled: false`. The selected mode changes eligibility on the normal control cycle.
