@@ -19,11 +19,13 @@ Current retail rates take priority over overlapping forecasts for the same inter
 
 ### Plan updates
 
-The dashboard keeps the last completed plan during a new calculation. The replacement appears after the planner finishes checking reserves and dispatch constraints. When the primary solver cannot provide a usable result, the fallback planner can use expected solar before scheduling a paid grid top-up. Forecast load, solar timing, a Charge By Time deadline and charge restrictions can still make grid charging necessary.
+During a routine refresh, the dashboard keeps the last completed plan. When you select Standard, Profit Max, or Cost Neutral, the dashboard shows the replacement as queued or calculating. The new plan appears after the planner checks reserves and dispatch constraints, and the current battery control stays visible while it works.
+
+When the primary solver cannot provide a usable result, the fallback planner can use expected solar before scheduling a paid grid top-up. Forecast load, solar timing, a Charge By Time deadline and charge restrictions can still make grid charging necessary.
 
 ### Solver timing and EV charging
 
-Each inner HiGHS solve has a 30-second allowance. Command-mode and Cost Neutral checks can use additional solves. A feasible incumbent can still pass the schedule checks after an allowance expires. If a free-charge preference pass fails, PowerSync can retain a valid primary plan. Solve diagnostics record the attempts, the selected result and the fallback reason.
+Each primary HiGHS solve has a 30-second allowance. Command-mode and Cost Neutral checks can use additional solves. A feasible incumbent can still pass the schedule checks after an allowance expires. The optional search for preferred free charging slots has up to three seconds per attempt and shares a twelve-second allowance for the planning cycle. If that search yields no usable result, PowerSync keeps the primary result and runs the normal schedule checks. Solve diagnostics record the attempts, the selected result and the fallback reason.
 
 During free import, Cost Neutral can charge the home battery from the grid while a solar-only EV uses surplus solar. With multiple EVs, each car keeps its own permitted sources. The combined plan still has to fit the site import limit.
 
