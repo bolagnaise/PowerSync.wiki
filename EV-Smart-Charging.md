@@ -105,6 +105,8 @@ When Smart Schedule takes over a Tesla that was waiting for surplus solar, Power
 
 From PowerSync v2.12.1815, Boost can take over from a waiting Solar Surplus controller once fresh readings confirm the Tesla is stopped. A handoff that fails before Start shows the reason and clears the temporary Boost record. Submitted commands that await vehicle confirmation remain in transport recovery.
 
+From v2.12.1817, **Both** can use fresh stopped, zero-current and zero-power readings from the matched Bluetooth bridge for this handoff even when the vehicle has an active Tesla Fleet route. It also uses those readings when Solar Surplus stops waiting because of its charge ceiling. Unresolved commands or newer evidence of charging still require the normal checks.
+
 For a Tesla still waiting to start, Solar Surplus treats draw below one amp as standby when charging telemetry supplies no charging indication and there is no unresolved Start. Standby draw alone does not trigger repeated Stop commands.
 
 From PowerSync v2.12.1801, when Smart Schedule ends its own Tesla BLE session while the car is waiting for solar, it skips Stop if fresh readings from the paired bridge confirm the car is stopped and drawing no power. If charging is active or the readings are uncertain, the normal Stop and confirmation checks still apply.

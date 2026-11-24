@@ -38,6 +38,8 @@ The automatic layout shows up to two different vehicles that are home and plugge
 
 **Current control** describes the selected battery action. Live power tiles describe measured flows. Self-consumption can appear alongside a **Solar charge** plan and a charging battery. If measured battery power is unavailable, the status shows the control without guessing its physical result.
 
+From v2.12.1816, the dashboard status also shows when the battery is discharging while the site is exporting.
+
 ### Today’s weather and live power
 
 The **Right now** weather chip includes current temperature, forecast high and low, hourly cloud cover and daylight times in Home Assistant's timezone. Missing cloud hours stay blank and the average is marked partial. When a refresh fails, same-day values can remain visible with an out-of-date notice. The daylight section works without a weather entity. Connected mobile apps can show these details when the integration provides them.
