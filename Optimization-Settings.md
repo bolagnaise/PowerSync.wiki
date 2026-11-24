@@ -4,6 +4,8 @@ Open **Configure > Smart Optimization**. Existing-install settings are grouped b
 
 From PowerSync v2.12.1815, **Grid charge blackout windows** also appears under **Grid & site constraints** in the grouped Home Assistant options. Enter local start and end times for the periods when the optimizer should block grid charging. Solar can still charge the battery during those periods. See [Known limitations](Known-Limitations) if you use an older version.
 
+To allow grid charging only from midnight to 6 am, enter `[{"start":"06:00","end":"00:00"}]`.
+
 ## Core goals
 
 **Optimization mode** chooses the planning engine supported by the battery. **Enable Smart Optimization** turns planning on/off while retaining settings. Disabling or losing access can require owned-control recovery; access restoration alone does not automatically mean the optimizer is enabled or Monitoring mode is off.
