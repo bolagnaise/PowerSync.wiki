@@ -395,6 +395,23 @@ If the PedroKTFC companion fails to build with ESPHome 2026.11 because
 bridge YAML to `v2.12.1776` or newer, then rebuild and install the firmware
 with the existing pairing. Follow the [ESPHome package example](https://github.com/bolagnaise/PowerSync/blob/v2.12.1776/docs/ev-command-recovery.md#install-the-companion-component).
 
+### Recover one Stop after re-adding the ESPHome bridge
+
+`power_sync.recover_readded_ble_stop` is an action for the Home Assistant
+owner. Supply one `inventory` item with the original bridge prefix and the
+vehicle VIN, plus `confirm_complete_history: true`. Use `entry_id` when
+multiple PowerSync entries are installed.
+
+Use `step: prepare` to obtain a challenge. The local backup tool checks
+that a pre-removal Home Assistant backup contains the original charger and
+a device-specific ESPHome encryption key. Run the same action with
+`step: recover` and the resulting `response` within 20 minutes. PowerSync
+authenticates the live bridge and verifies fresh stopped, zero-current and
+zero-power readings before releasing the hold. The historical outcome stays
+unknown. Recover any separate headroom reservation through its own action.
+
+Follow the [re-added ESPHome bridge procedure](https://github.com/bolagnaise/PowerSync/blob/main/docs/ev-command-recovery.md#recover-one-held-stop-after-re-adding-its-esphome-bridge) for the backup and retry steps.
+
 ## Tesla BLE transport recovery
 
 `power_sync.recover_ev_transport` takes the exact `vin`, an optional `incident_id`
