@@ -351,6 +351,8 @@ When it is off, the optimizer can plan `idle` to preserve SOC for a later opport
 
 This takes precedence over Charge By Time holds. Spending stored energy on household load can make a later SOC target unreachable, and the plan must account for that consumption. It does not disable planned grid charging or guarantee no imports; use **Allow grid charging**, **Maximum grid-charge price**, or [Amber Spike Protection](Electricity-Providers#amber-spike-protection) for those charging restrictions.
 
+From v2.12.1811, PowerSync can keep a grid charging and export plan when it verifies a lower charge level for that cycle. Your saved Charge By Time target, reserves and power limits still apply to subsequent plans.
+
 ---
 
 <a id="hardware-backup-reserve-v250"></a>
