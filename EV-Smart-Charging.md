@@ -109,6 +109,8 @@ From v2.12.1817, **Both** can use fresh stopped, zero-current and zero-power rea
 
 From v2.12.1818, when the shared site safety check refuses Boost before a Tesla Fleet Start, PowerSync shows the reason and allows a later retry after the safety check passes. An older expired Boost can clear while Solar Surplus is still waiting if a new report for the same car confirms it is stopped at zero current and power.
 
+From v2.12.1840, Solar Surplus no longer sends a Stop just because a Tesla's battery level is briefly unavailable, provided PowerSync itself already stopped the car at 0 A and the car's own readings show it isn't charging. The car stays stopped and the rate is not raised until the battery level returns. When Smart Schedule or Boost takes over such a session, PowerSync also skips the extra Stop before its Start. A sleeping Tesla can't confirm a Stop, and an unconfirmed Stop holds later charging commands until recovery, which could block the next Smart Schedule window. A pending or unconfirmed command, a Start after the last Stop, readings that show charging, or a car with no charging-state reading still get the normal Stop.
+
 For a Tesla still waiting to start, Solar Surplus treats draw below one amp as standby when charging telemetry supplies no charging indication and there is no unresolved Start. Standby draw alone does not trigger repeated Stop commands.
 
 From PowerSync v2.12.1801, when Smart Schedule ends its own Tesla BLE session while the car is waiting for solar, it skips Stop if fresh readings from the paired bridge confirm the car is stopped and drawing no power. If charging is active or the readings are uncertain, the normal Stop and confirmation checks still apply.
