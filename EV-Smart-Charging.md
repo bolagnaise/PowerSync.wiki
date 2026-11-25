@@ -123,6 +123,8 @@ Tesla Smart Schedule confirms a start with fresh charging state plus measured cu
 
 The active vehicle/charger current limit can be lower than the configured Smart Schedule maximum. Check the circuit and EVSE rating before changing the limit. For a manual **Solar Only** or **Limited Grid + Solar** request, check the measured charging state after the banner confirms PowerSync accepted the request.
 
+A timed manual **Solar Only** session can start from sustained live surplus while Smart Schedule is enabled, even when the next scheduled charge is later. Smart Schedule keeps its plan for when it takes control again.
+
 ### Zaptec
 
 Configure a Zaptec switch from Home Assistant or choose direct Zaptec Cloud. Direct mode verifies that the saved installation belongs to the charger before setting current. Reconnect Zaptec in PowerSync's Home Assistant integration options if current control is refused because the association could not be verified. Installation-current changes have a 15-minute minimum interval. A fresh readback can verify an unchanged allocation without another write.
