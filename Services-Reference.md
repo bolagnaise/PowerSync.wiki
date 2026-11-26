@@ -182,7 +182,7 @@ On paired Powerwalls using tariff control, optimiser charge refreshes retain tar
 | `power_sync.set_off_grid_ev_reserve` | Set the battery percentage reserved for EV charging during an outage | `percent` required, 0-100 |
 | `power_sync.set_vpp_enrollment` | Enroll or unenroll from a Tesla grid-services program | `program_id`, `enrolled` boolean |
 | `power_sync.schedule_max_backup` | Raise backup reserve to 100% for a fixed window, then restore the previous reserve | `duration_minutes` required, 1-1440 |
-| `power_sync.refresh_calibration` | Clear PowerSync's local Powerwall calibration guard after a calibration cycle | None |
+| `power_sync.refresh_calibration` | Clear PowerSync's local Powerwall calibration guard after a calibration cycle. If only `CalibrationRequested` is still raised, control stays resumed until that alert clears; `BatteryCalibration` always pauses again. Run it again after a Home Assistant restart if the request is still raised | None |
 | `power_sync.resume_powerwall_settings` | Resume cloud settings after an unresolved local settings write; retains the incident and original restore evidence | `entry_id`, `site_id`, `incident_id` from Repairs; explicit `acknowledge: true` |
 | `power_sync.recover_powerwall_local_settings` | Administrator adoption of current local settings after an unresolved generic write; preserves the original unknown incident | Inspect first; then exact entry/site/incident IDs, `expected_recovery_revision`, `acknowledge: true`, `accept_unknown_full_configuration_write: true` |
 
