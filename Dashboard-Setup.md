@@ -16,6 +16,7 @@ Use the dashboard to see live readings, read the optimizer plan, change supporte
 | **Battery controls** | Manual charge/discharge, duration, power and restoration |
 | **Optimizer plan** and forecast charts | Planned actions and forecast inputs |
 | **Actual Prices - Today**, **TOU Schedule**, **Tariff today** | Observed prices, tariff model and configured rate periods |
+| **Amber forecast accuracy** | Amber only: whether forecast export price spikes actually happened. See [Amber Forecast Confidence](Amber-Forecast-Confidence#check-whether-forecast-spikes-happen) |
 | **Car charging** | EV status, modes and controls for configured vehicles and chargers |
 | **Solar Curtailment** and **AC inverter** | Curtailment state and supported inverter actions |
 | **Additional cards** | Battery health, FoxESS telemetry, demand charges, AEMO spikes, Amber usage or paired Tesla controls, as configured |

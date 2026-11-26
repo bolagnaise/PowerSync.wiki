@@ -68,6 +68,7 @@ PowerSync creates price sensors based on your electricity provider.
 | TOU Schedule | `sensor.power_sync_tariff_schedule` | — | Current tariff schedule used for display, static TOU providers, EV planning, and Smart Optimization. Tesla sites can upload this schedule to the Powerwall; Modbus systems such as NeoVolta use it inside PowerSync only |
 | AEMO Price | `sensor.power_sync_aemo_price` | $/MWh | Current AEMO dispatch price when AEMO spike detection is configured |
 | AEMO Spike Status | `sensor.power_sync_aemo_spike_status` | — | Spike detector state and current threshold status |
+| Amber Forecast Accuracy | `sensor.power_sync_amber_forecast_accuracy` | % | Amber only. Share of forecast export spikes (forecast about 1 hour ahead) that settled over the last 7 days; unknown until a spike has been forecast. Attributes include happened/missed counts, `advice`, the spike level `baseline_per_kwh`, per-lead figures for 1 and 4 hours, and 48 hours of chart points. Information only; the optimizer does not read it. See [Amber Forecast Confidence](Amber-Forecast-Confidence#check-whether-forecast-spikes-happen) |
 
 ### Flow Power Sensors
 

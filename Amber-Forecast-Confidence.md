@@ -6,6 +6,17 @@
 
 It is a scheduling heuristic, not a measured probability or a guarantee of better returns. Exporting earlier can miss a higher price later. It does not guarantee a partial export now or reserve a fixed percentage for each outcome.
 
+## Check whether forecast spikes happen
+
+The **Amber forecast accuracy** card on the PowerSync dashboard shows whether Amber's forecast export spikes actually settled for you. Available from v2.12.1846.
+
+- **Forecast spikes**, **Happened**, **Didn't happen** and **Hit rate** count the last 7 days. A spike is a forecast export price above your usual settled export price plus a margin of at least 10 c/kWh. It counts as happened when at least half of the forecast rise above that level settled.
+- **1 h before** and **4 h before** compare the forecast Amber gave that long before each half hour. PowerSync records the forecast it actually used, following your Amber forecast type setting.
+- The chart shows the last 48 hours: the settled export price, the forecast drawn at the time it predicted, and a dot on each forecast spike (green happened, red didn't).
+- After 2 days and at least 3 forecast spikes, the card suggests a choice. If most spikes didn't happen, this setting may suit you. If most did, leaving it off lets the plan hold energy for them.
+
+Tracking starts after you update, so allow a few days of normal prices. The same figures are in `sensor.power_sync_amber_forecast_accuracy`; its state is the 1-hour hit rate in percent. The card and sensor are information only and never change the plan.
+
 ## Enable it
 
 - In Home Assistant, open PowerSync's Smart Optimization **Battery & Forecast Inputs** settings, or use the **Amber Forecast Confidence** configuration switch on the Smart Optimization device.
