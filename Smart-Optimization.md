@@ -87,7 +87,7 @@ Turn on [Away Mode](Controls-and-Automations#away-mode) before a long absence an
 
 ### Historical EV demand
 
-**Use historical EV data** under **Battery & forecast inputs** estimates a car’s weekday return time and energy needed after driving. It is off by default and needs at least two comparable weekdays with usable vehicle SOC and presence observations. PowerSync uses available Recorder history and up to 56 days of bounded local observations. Away Mode suppresses routine estimates. A missed return estimate expires.
+**Use historical EV data** under **Battery & forecast inputs** estimates a car’s weekday return time and energy needed after driving. It is off by default and needs at least two comparable weekdays with usable vehicle SOC and presence observations. PowerSync uses available Recorder history and up to 56 days of bounded local observations. Away Mode suppresses routine estimates. A missed return estimate expires. Your own answer, navigation home or a range shortfall take priority; see [Away cars](EV-Smart-Charging#away-cars).
 
 Actual presence and battery readings replace the estimate on return. External planned EV load takes priority, including an explicit forecast of zero. The estimate influences household planning. Starting a charge still requires normal EV eligibility and live safety checks.
 

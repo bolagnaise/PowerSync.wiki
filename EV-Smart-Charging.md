@@ -223,13 +223,33 @@ Publish explicit windows in kW or timestamped values. Timestamped values follow 
 
 Use timezone-aware timestamps. PowerSync ignores malformed timestamps, negative loads and ended windows. An unavailable or unusable external forecast allows normal internal forecasting.
 
+### Away cars
+
+A car that is away from home only counts as home charging demand from the time PowerSync expects it back. Until then the battery plan does not hold battery or import for it. PowerSync decides this each time it plans, in this order:
+
+1. **Your answer.** **Not home tonight** removes the car's home charging until 10:00 the next morning, or until a time you choose. **Home at** a time plans its charging from that time. If that time passes by more than an hour without the car arriving, PowerSync stops planning for it.
+2. **Navigation.** When the car is navigating home, charging is planned from its arrival time, using the charge it is expected to have left.
+3. **Range.** When the car is too far away to reach home on its current range, it will need to charge on the way, so no home charging is planned.
+4. **Usual return time.** With [Historical EV demand](Smart-Optimization#historical-ev-demand) on, a car's usual weekday return time is used.
+5. **Otherwise** the car adds no home charging demand until it arrives.
+
+Your answer clears when the car arrives home. Live data takes over as soon as the car is home again. Away cars never start or stop charging because of this; it only changes the battery plan.
+
+The **Away cars** section of the Home Assistant EV panel and the mobile app's EV charging tab show each away car, how it is treated tonight and buttons for **Not home tonight** and **Back to automatic**. Automations can use the [`power_sync.set_ev_return`](Services-Reference#ev-charging-mode-actions) action.
+
+#### Coming-home question
+
+When it is unclear whether an away car is coming home, PowerSync works out how much the answer would change tonight's plan. If that reaches the car's **Ask if it's coming home** amount, the mobile app gets a notification about 90 minutes before the plans start to differ, for example *"Home before 6pm, after 8pm, or not tonight?"*. Tap **Before**, **After** or **Not tonight** to answer. PowerSync asks at most once per trip.
+
+Set the amount per car with the slider under **EVs & Chargers** in the app, on the EV charging tab, or in the HA EV panel's **Away cars** section. It defaults to $1.00 and moves in $0.50 steps. **Never ask** turns the question off for that car.
+
 ## Tesla native Charge on Solar
 
 For compatible Tesla vehicles with Powerwall and a PowerSync Fleet or Teslemetry connection, PowerSync can explicitly read and manage Tesla's native Charge on Solar settings. It is a separate controller from PowerSync Solar Surplus or Smart Schedule. Turn off PowerSync EV sessions before using it, and confirm disabled native readback before restarting PowerSync control. Reads and changes incur provider costs; Teslemetry may wake the vehicle. PowerSync Fleet requires vehicle registration and its paired virtual key. See [Native Tesla Charge on Solar services](Services-Reference#native-tesla-charge-on-solar) for eligibility, request costs, ownership holds and recovery.
 
 ### Include Tesla schedules in household planning
 
-Under **EVs & Chargers > Vehicles**, **Plan Tesla charge schedules** defaults on per vehicle. It imports home schedules from compatible Tesla Fleet or Teslemetry integrations. The forecast can use recurring, overnight, one-time and finish-by windows in HA local time, including future windows while the car is away or unplugged. Turn off forecast inclusion when you do not expect home charging. The switch leaves Tesla’s saved schedules and Smart EV Charging settings in place.
+Under **EVs & Chargers > Vehicles**, **Plan Tesla charge schedules** defaults on per vehicle. It imports home schedules from compatible Tesla Fleet or Teslemetry integrations. The forecast can use recurring, overnight, one-time and finish-by windows in HA local time, including future windows while the car is unplugged. While the car is away, its windows count only from its expected return; see [Away cars](#away-cars). Turn off forecast inclusion when you do not expect home charging. The switch leaves Tesla’s saved schedules and Smart EV Charging settings in place.
 
 Schedule reads use the existing integration and may incur provider charges. Online reads are limited to one per 15 minutes per vehicle per optimizer entry. Sleeping cars use already confirmed data within freshness limits. A failed read neither clears nor renews the saved data. Forecasting uses the configured rate and nominal voltage when the charger is unplugged, with 230 V and 60 kWh fallbacks where applicable. PowerSync counts overlapping Tesla and Smart Schedule windows once for the same car. Check **Home charge forecast** for estimated time, power and energy. To permit current adjustment while Tesla remains in charge of scheduling, use [native-window rate management](Tesla-Native-Window-Rate).
 

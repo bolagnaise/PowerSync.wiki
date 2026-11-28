@@ -34,7 +34,7 @@ Verify the active server and the freshness of its readings. The Action Plan desc
 
 ## Push notifications
 
-Enable app notifications and keep your Home Assistant connection configured. PowerSync can send events such as AEMO spike start or end, failed PowerSync automation actions and expired force timers.
+Enable app notifications and keep your Home Assistant connection configured. PowerSync can send events such as AEMO spike start or end, failed PowerSync automation actions and expired force timers. It can also ask whether an away car is coming home tonight, with **Before**, **After** and **Not tonight** buttons; see [Coming-home question](EV-Smart-Charging#coming-home-question).
 
 ## Client-only tariff allowance controls
 
