@@ -1,6 +1,6 @@
 # Optimization settings
 
-Open **Configure > Smart Optimization**. Existing-install settings are grouped below. Initial setup uses a flatter form and includes the optimization-mode choice before connection-method selection. Saved/detected values can replace fresh-install defaults; check UI units and the actual battery specification before editing.
+Open **Configure > Smart Optimization**. Initial setup and existing-install settings use the same collapsible groups described below, with Core goals open. Initial setup includes the optimization-mode choice before connection-method selection. Saved/detected values can replace fresh-install defaults; check UI units and the actual battery specification before editing.
 
 From PowerSync v2.12.1815, **Grid charge blackout windows** also appears under **Grid & site constraints** in the grouped Home Assistant options. Enter local start and end times for the periods when the optimizer should block grid charging. Solar can still charge the battery during those periods. See [Known limitations](Known-Limitations) if you use an older version.
 

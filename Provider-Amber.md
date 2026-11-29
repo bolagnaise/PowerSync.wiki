@@ -88,6 +88,8 @@ During the selected hours, Chip Mode suppresses battery export below the configu
 
 ### Amber Electric options — existing installation
 
+Export price boost and chip mode settings are in their own collapsible sections on this form. Each opens when that feature is enabled.
+
 | Field | Meaning / input | Fallback / limits |
 | --- | --- | --- |
 | Update Amber API token | Paste a new Amber API token to rotate it. Leave blank to keep your current token. | Fallback blank (see retention/clear rules) |

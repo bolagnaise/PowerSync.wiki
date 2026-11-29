@@ -4,25 +4,25 @@ Open **Settings > Devices & services > PowerSync > Configure**. Home Assistant s
 
 | Menu entry | What to configure |
 | --- | --- |
-| [Display currency](General-Settings) | Currency labels in connected clients |
 | [Electricity pricing & provider](Electricity-Providers) | Provider, account, rates and plan |
-| [Change battery / control method](Connection-Methods#changing-battery-or-connection) | Battery brand or control backend |
-| [Battery connection method & sensors](Connection-Methods) | Direct, companion-integration or monitoring route and source entities |
 | [Provider portal login](Provider-GloBird#provider-portal-login) | GloBird portal and billing data |
-| [Amber Smart Shift connection and control owner](#amber-smart-shift-connection-and-control-owner) | Native Amber account, site and control permissions |
-| Selected battery connection | Device, API or companion settings in the [battery directory](Battery-System-Setup) |
 | [Smart Optimization](Optimization-Settings) | Mode, goals, reserves, inputs, limits and dispatch |
-| [HA optimiser access](HA-Optimiser-Access) | Pair this server, refresh access or resume when requested |
 | [EV charging](EV-Smart-Charging) | Vehicles, chargers and charging modes |
 | [EV load management](EV-Load-Management) | Site and per-phase current limits |
+| [Change battery / control method](Connection-Methods#changing-battery-or-connection) | Battery brand or control backend |
+| [Battery connection method & sensors](Connection-Methods) | Direct, companion-integration or monitoring route and source entities |
+| [Amber Smart Shift connection and control owner](#amber-smart-shift-connection-and-control-owner) | Native Amber account, site and control permissions |
+| Selected battery connection | Device, API or companion settings in the [battery directory](Battery-System-Setup) |
+| [HA optimiser access](HA-Optimiser-Access) | Pair this server, refresh access or resume when requested |
 | [Advanced settings](#advanced-settings) | Specialist and optional features |
 
-The selected battery entry is **Tesla API connection**, **Sigenergy connection**, **Sungrow Modbus connection**, **FoxESS connection**, **GoodWe connection**, **AlphaESS connection**, **ESY Sunhome connection**, **Solax connection**, **SAJ H2 connection**, **Fronius GEN24 storage connection**, **Neovolt connection**, **Anker Solix connection** or **Custom external controller**. For SolarEdge, see the [menu label limitation](Known-Limitations).
+The selected battery entry is **Tesla API connection**, **Sigenergy connection**, **Sungrow Modbus connection**, **FoxESS connection**, **GoodWe connection**, **AlphaESS connection**, **ESY Sunhome connection**, **Solax connection**, **SAJ H2 connection**, **Fronius GEN24 storage connection**, **Neovolt connection**, **SolarEdge connection**, **Anker Solix connection** or **Custom external controller**.
 
 ## Advanced settings
 
 | Menu entry | Reference |
 | --- | --- |
+| Display currency | [Currency labels in connected clients](General-Settings) |
 | Network export limits / Flexible Exports | [Network envelope monitoring](Network-Export-Limits) |
 | AC inverter curtailment | [Separate AC inverter](AC-Inverter-Curtailment) |
 | Curtailment settings | [Solar curtailment permissions and thresholds](Curtailment) |

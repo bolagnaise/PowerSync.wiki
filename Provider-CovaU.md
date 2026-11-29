@@ -52,7 +52,7 @@ Confirm the chosen plan/distributor/effective terms, local windows, current tari
 | 00:00-06:00 import rate | Use the value or available choice shown in this form; existing saved/detected values take precedence. | Fallback 16.5; 0–1000; step 0.001 |
 | Day/shoulder import rate | Use the value or available choice shown in this form; existing saved/detected values take precedence. | Fallback 35.17; 0–1000; step 0.001 |
 | 15:00-21:00 import rate | Use the value or available choice shown in this form; existing saved/detected values take precedence. | Fallback 58.78; 0–1000; step 0.001 |
-| Daily supply charge | Use the value or available choice shown in this form; existing saved/detected values take precedence. | Fallback 171.996; 0–1000; step 0.001 |
+| Daily supply charge (c/day) | Use the value or available choice shown in this form; existing saved/detected values take precedence. | Fallback 171.996; 0–1000; step 0.001 |
 | Base export rate | Use the value or available choice shown in this form; existing saved/detected values take precedence. | Fallback 5.0; 0–1000; step 0.001 |
 | Daily free-import allowance | Use the value or available choice shown in this form; existing saved/detected values take precedence. | Fallback 50.0; 0–1000; step 0.001 |
 | Premium export total rate | Use the value or available choice shown in this form; existing saved/detected values take precedence. | Fallback 15.0; 0–1000; step 0.001 |

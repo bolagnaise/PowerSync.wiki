@@ -305,26 +305,64 @@ The fields shown depend on the selected connection.
 
 ### EV charging settings — existing installation
 
+The top of the form sets Tesla vehicle control. Each charger type has its own collapsible section, which opens when that charger is enabled or a field in it needs attention. Entity fields use Home Assistant entity pickers. The OCPP WebSocket port appears only on installs that changed it from the default.
+
 | Field | Meaning / input | Fallback / limits |
 | --- | --- | --- |
-| Enable Tesla EV charging | Enable smart charging for Tesla vehicles. Not required for OCPP or Zaptec chargers. | Saved/detected value or the form’s shown fallback |
-| Tesla control method | Fleet API/Teslemetry = cloud API. Tesla BLE = local Bluetooth via ESPHome. Both = BLE with Fleet API fallback. | Saved/detected value or the form’s shown fallback |
-| Tesla BLE entity prefix | Must match your ESPHome device name(s). For multiple vehicles: my_tesla, wifes_tesla. Default: tesla_ble. | Saved/detected value or the form’s shown fallback |
-| Tesla VIN to BLE bridge mapping | Required for multiple Fleet vehicles in Both mode. Enter VIN=prefix pairs separated by commas, for example 5YJTEST0000000001=tesla_bridge_a,5YJTEST0000000002=tesla_bridge_b. Unmapped vehicles use Fleet commands only. | Saved/detected value or the form’s shown fallback |
+| Enable Tesla EV charging | Let PowerSync control charging for Tesla vehicles. Not needed for OCPP, Zaptec, generic or Sigenergy chargers; set those up in their sections below. | Saved/detected value or the form’s shown fallback |
+| Tesla control method | Tesla Fleet API / Teslemetry = cloud API. Tesla BLE (ESPHome) = local Bluetooth through an ESPHome bridge. Teslemetry Bluetooth = local Bluetooth through the Teslemetry Bluetooth integration in Home Assistant, detected automatically. Both = either local Bluetooth option with Fleet API fallback; choose it when the car also has a Teslemetry or Tesla Fleet integration. | Saved/detected value or the form’s shown fallback |
+
+#### Tesla BLE (ESPHome) bridge
+
+Only used with the Tesla BLE (ESPHome) or Both control method. Teslemetry Bluetooth needs nothing here.
+
+| Field | Meaning / input | Fallback / limits |
+| --- | --- | --- |
+| Tesla BLE entity prefix | Only used for ESPHome bridges (Tesla BLE (ESPHome) or Both). Must match your ESPHome device name(s). For multiple vehicles: my_tesla, wifes_tesla. Default: tesla_ble. Not needed for Teslemetry Bluetooth. | Saved/detected value or the form’s shown fallback |
+| Tesla VIN to BLE bridge mapping | Only needed when Both mode controls more than one car. Enter VIN=prefix pairs separated by commas, for example 5YJTEST0000000001=tesla_bridge_a,5YJTEST0000000002=tesla_bridge_b. Cars without a mapping use Fleet API commands only. | Saved/detected value or the form’s shown fallback |
+
+#### OCPP charger
+
+Chargers added through the HACS OCPP integration.
+
+| Field | Meaning / input | Fallback / limits |
+| --- | --- | --- |
 | Enable OCPP charger integration | Use chargers exposed by the HACS OCPP integration for status, sessions, and smart charging control. | Saved/detected value or the form’s shown fallback |
-| Legacy OCPP WebSocket port | Legacy setting kept for existing installs. PowerSync uses the HACS OCPP integration for charger communication. | 1–65535; step 1 |
-| Zaptec charger entity (HA) | Entity ID from the Zaptec HA integration (e.g. switch.zaptec_charger). Leave blank if using standalone mode. | Saved/detected value or the form’s shown fallback |
+| OCPP WebSocket port (old setting) | Kept only because this install changed it. PowerSync now talks to chargers through the HACS OCPP integration, so this port is not used. | 1–65535; step 1 |
+
+#### Zaptec charger
+
+Use the Zaptec Home Assistant integration, or connect to Zaptec Cloud directly.
+
+| Field | Meaning / input | Fallback / limits |
+| --- | --- | --- |
+| Zaptec charger entity (HA) | Charger entity from the Zaptec HA integration (e.g. switch.zaptec_charger). Leave blank if using standalone mode. | Saved/detected value or the form’s shown fallback |
 | Zaptec installation ID | Installation device ID for current limiting. Leave blank to auto-detect. | Saved/detected value or the form’s shown fallback |
 | Enable Zaptec Cloud API | Connect directly to Zaptec Cloud API without the HA integration. | Saved/detected value or the form’s shown fallback |
-| Generic charger start confirmation timeout | Seconds to wait for fresh charging status or measured power after starting. Default 150 seconds; choose 30–300 seconds for your charger. An accepted command alone does not confirm charging. | 30–300 s; step 1 |
+
+#### Generic charger
+
+Any charger Home Assistant can switch on and off, with optional current control and sensors.
+
+| Field | Meaning / input | Fallback / limits |
+| --- | --- | --- |
 | Enable generic charger | Control any charger with a switch entity in Home Assistant. | Saved/detected value or the form’s shown fallback |
-| Charger switch entity | Entity ID of the switch that starts/stops charging. Required. | Saved/detected value or the form’s shown fallback |
-| Charger amps entity | Entity ID for charge current control in amps. Leave blank if not supported. | Saved/detected value or the form’s shown fallback |
-| Connector status sensor | Entity ID reporting connector status. Leave blank to skip plug detection. | Saved/detected value or the form’s shown fallback |
-| EV charging power sensor | Entity ID reporting measured EV charging power in W or kW. Used for dashboard power and charging-state detection; leave blank if unavailable. | Saved/detected value or the form’s shown fallback |
-| EV battery SoC sensor | Entity ID reporting EV battery SoC as a percentage. Leave blank if unavailable. | Saved/detected value or the form’s shown fallback |
-| Fallback EV battery SoC sensor | Optional second EV battery SoC sensor. Used only when the primary SoC sensor is unavailable or invalid. | Saved/detected value or the form’s shown fallback |
+| Charger switch entity | The switch that starts/stops charging. Required. | Saved/detected value or the form’s shown fallback |
+| Charger amps entity | Entity for charge current control in amps. Leave blank if not supported. | Saved/detected value or the form’s shown fallback |
+| Prioritise switch-only charging in Price Level | When grid charging is allowed and phase-aware EV load management is off, let the inverter manage battery charging while the switch-only EV charger runs. Dynamic EV still checks grid import headroom and the EV charging plan. | Saved/detected value or the form’s shown fallback |
+| Connector status sensor | Entity reporting connector status. Leave blank to skip plug detection. | Saved/detected value or the form’s shown fallback |
+| EV charging power sensor | Entity reporting measured EV charging power in W or kW. Used for dashboard power and charging-state detection; leave blank if unavailable. | Saved/detected value or the form’s shown fallback |
+| EV battery SoC sensor | EV battery percentage sensor for generic charging or a single OCPP charger. Generic charger control can stay disabled for OCPP. Leave blank if unavailable. | Saved/detected value or the form’s shown fallback |
+| Fallback EV battery SoC sensor | Optional alternative percentage sensor for the same car. Used when the primary SoC sensor is unavailable or invalid; not a second vehicle. | Saved/detected value or the form’s shown fallback |
+| Generic charger start confirmation timeout | Seconds to wait for fresh charging status or measured power after starting. Default 150 seconds; choose 30–300 seconds for your charger. An accepted command alone does not confirm charging. | 30–300 s; step 1 |
 | Usable EV battery capacity | Optional usable capacity for the anonymous EV connected to this shared charger. Leave blank to use the estimated 60 kWh fallback. | 1.0–250.0 kWh; step 0.1 |
+
+#### Sigenergy EV charger
+
+Sigenergy EVAC or EVDC charger controlled over Modbus.
+
+| Field | Meaning / input | Fallback / limits |
+| --- | --- | --- |
 | Enable Sigenergy EV charger | Use Sigenergy Modbus for EVAC/EVDC charger status and start/stop control. | Saved/detected value or the form’s shown fallback |
 | Sigenergy charger type | EVAC supports repeated starts. EVDC keeps conservative one-shot start protection; dynamic rate control is enabled when a charge power limit number entity is configured or detected. | Saved/detected value or the form’s shown fallback |
 | Sigenergy charger Modbus host | IP address of the Sigenergy Modbus endpoint. Defaults to the inverter Modbus host when blank. | Saved/detected value or the form’s shown fallback |
