@@ -210,6 +210,7 @@ Created automatically when EV charging is configured. These sensors feed into th
 |--------|-----------|------|-------------|
 | EV Power | `sensor.power_sync_ev_power` | kW | Current EV charging power |
 | EV Battery Level | `sensor.power_sync_ev_battery_level` | % | EV battery state of charge |
+| EV Charged Today | `sensor.power_sync_ev_energy_today` | kWh | EV charging energy since local midnight from PowerSync charging sessions, including externally started Tesla sessions PowerSync observes. A session that crosses midnight only counts the part charged today. Attributes split solar and grid energy where the source is known. |
 
 Vehicle status, measured charging power, and battery percentage can arrive at different times. The EV status uses the newest vehicle-state report for its last-update time. A newer state report does not refresh an older power measurement: expired power remains unavailable, including a cached idle zero.
 

@@ -143,6 +143,8 @@ Import the blueprint and supply the capacity sensor, its unit (kWh or Wh), the o
 
 The dashboard divides net electricity cost by household energy use. Net cost includes the configured supply charge and subtracts export earnings and applicable credits. The optimizer accounts for battery acquisition cost separately.
 
+When EV charging is configured, the card also lists **EV charged**: energy delivered to your vehicles since midnight, from `sensor.power_sync_ev_energy_today`. It counts charging that PowerSync recorded in a charging session, including Tesla charging it observed but did not start.
+
 ## Refer friends
 
 HA administrators can copy their paired account's referral code or link and check rewards in **Refer friends**. If no code is available, check pairing and refresh the card. Cached information is labelled. [Referral rewards and billing rules](HA-Optimiser-Access#refer-friends)
