@@ -359,6 +359,18 @@ From v2.12.1811, PowerSync can keep a grid charging and export plan when it veri
 
 <a id="hardware-backup-reserve-v250"></a>
 
+## Controlled Calibration
+
+Tesla Powerwall only. When a Powerwall needs to recalibrate its charge level, the gateway raises **CalibrationRequested** and later runs its own full discharge and charge at a time it picks, which can land in a cheap import window. **Controlled Calibration** (switch, off by default) plans that cycle instead:
+
+1. **Drain.** The plan discharges the battery to 10% before the cheapest refill window in the forecast. The energy goes to household load and, where battery export is allowed, to export at the best prices before that window.
+2. **Refill.** The battery charges to 100% in that window, from solar first and from the grid where grid charging is allowed.
+3. **Hold.** The battery stays full for one hour, then normal planning resumes.
+
+The drain never goes below your hardware backup reserve. Export, grid-charging, price-cap and blackout settings still apply. If they make 10% or 100% unreachable in the forecast, the plan gets as close as it can rather than breaking. The cycle only runs while a gateway paired on your local network reports the request. It stops as soon as Tesla starts its own calibration or the request clears. A request still raised a day after a completed cycle gets one more attempt.
+
+The switch's attributes show the current phase (`draining`, `refilling`, `holding` or `completed`), the planned refill window and the reason for any wait. The optimizer API reports the same data under `controlled_calibration`.
+
 ## Hardware Backup Reserve
 
 The **hardware backup reserve** is a floor that supported battery hardware enforces independently of the optimizer. This is useful as a safety net — even if the optimizer schedules a full discharge, the hardware should not go below this level.
