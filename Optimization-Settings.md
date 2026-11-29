@@ -12,7 +12,7 @@ To allow grid charging only from midnight to 6 am, enter `[{"start":"06:00","end
 
 The form's **Live status** message distinguishes the saved switch position from a running optimiser. An On switch can remain saved while access recovery or a required manual Resume keeps control paused. Open **HA optimiser access** for the recovery step shown there.
 
-**Enable Profit Max** makes the optimizer more willing to use stored energy for profitable exports. **Enable Cost Neutral** aims to offset the day's projected supply/import costs before preserving discretionary battery energy. Choose one goal. In this HA form, Cost Neutral takes precedence if both are enabled. To switch to Profit Max, explicitly turn Cost Neutral off and Profit Max on before saving. Natural solar export is separate from discretionary battery export.
+**Battery goal** picks one of three optimizer goals. **Standard** is the default: it plans for the lowest overall cost and values charge kept in the battery for later (see [Profit Max Off vs On](#profit-max-off-vs-on)). **Profit Max** makes the optimizer more willing to use stored energy for profitable exports. **Cost Neutral** aims to offset the day's projected supply/import costs before preserving discretionary battery energy. The choice is saved as the existing Profit Max and Cost Neutral switches, so Standard means both are off. Natural solar export is separate from discretionary battery export.
 
 **Daily supply charge** contributes to the Cost Neutral target and Amber metered totals even when Cost Neutral is off. See [Amber usage sensors](Sensors#amber-usage-sensors) for daily-rate precedence and the legacy monthly fallback. **Enable Charge By Time**, **Charge By Time target time** and **Charge By Time target SOC** set an explicit charging deadline. The fresh fallback is 17:15 and 100%; use the target that suits your site. Charge By Time is separate from Profit Max and remains subject to charging/site restrictions and available energy.
 
@@ -100,7 +100,7 @@ While the target is still uncovered, eligible positive-price slots may use batte
 
 Cost Neutral prioritizes electricity costs before filling the battery in a free electricity window. It avoids unnecessary paid battery top-ups when the forecast can reach the free window without them, and applies the optimizer reserve to every planned battery export. It can still plan paid charging to meet an earlier Charge By Time target or to avoid more expensive electricity before the free window. Cost Neutral does not mean that all household grid imports are forbidden.
 
-Cost Neutral remains subject to the normal optimizer safety and control boundaries, including optimizer and hardware reserve floors, site/network limits, export eligibility, Monitoring Mode, manual force controls, Charge By Time, and Spread Export. The goals are mutually exclusive at runtime. In this HA form, Cost Neutral wins when both are submitted; explicitly clear it when switching to Profit Max.
+Cost Neutral remains subject to the normal optimizer safety and control boundaries, including optimizer and hardware reserve floors, site/network limits, export eligibility, Monitoring Mode, manual force controls, Charge By Time, and Spread Export. The goals are mutually exclusive at runtime; the **Battery goal** choice selects exactly one.
 
 You can also set **Daily Supply Charge** under **Core Goals** for dashboard cost reporting when the battery uses native optimization.
 
@@ -108,7 +108,7 @@ You can also set **Daily Supply Charge** under **Core Goals** for dashboard cost
 
 In Home Assistant, open **Settings > Devices & Services > PowerSync > Configure > Smart Optimization**, then under **Core Goals**:
 
-1. Enable **Cost Neutral**.
+1. Set **Battery goal** to **Cost Neutral**.
 2. Enter **Daily Supply Charge** in major currency units per day, such as `1.20` for AUD 1.20/day.
 3. Save the settings. PowerSync immediately recalculates the plan.
 
