@@ -36,6 +36,8 @@ SolarEdge grid power uses the native meter when it has a numeric reading. Separa
 
 Home Load excludes observed EV power. A Sigenergy EVAC or EVDC charger is counted once when both its charger display and native telemetry report it; EVDC discharge retains its signed power. The Home Load attributes show the raw site load, observed EV power, and normalization quality. If current power for an active EV is unavailable, Home Load is withheld until complete observations return.
 
+From v2.12.1888, Home Load no longer briefly includes the car when a Tesla Wall Connector charge starts. Tesla's cloud status can report the Wall Connector's pre-start reading for about a minute, and PowerSync now dates it by Tesla's own timestamp, so the car's newer reading wins. An idle Wall Connector's few-watt standby reading is also no longer shown as about 2 kW of EV charging.
+
 For a paired Powerwall, when Home Load uses a fresh local reading, `raw_home_load_kw` shows the signed gateway reading before subtracting EV power. The displayed Home Load has a minimum of 0 kW. Fixed-power dispatch reads the gateway separately for each renewal. If a negative Home Load reading stops a renewal, the error includes the reading in watts.
 
 ## Price and Tariff Sensors

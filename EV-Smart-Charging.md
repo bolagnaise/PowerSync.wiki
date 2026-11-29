@@ -61,6 +61,8 @@ If Smart Schedule is enabled for a vehicle, standalone Solar Surplus stops at it
 
 From v2.12.1845, standalone Solar Surplus also leaves a car alone while that car's Smart Schedule has decided to charge it, for example in a planned grid or free-power window, including between Smart Schedule's start retries. Previously Solar Surplus could take the car at 0 A between retries, and each handover needed a Stop that a sleeping Tesla could not confirm, which then blocked Smart Schedule's Start. Solar Surplus can use the car again within two minutes of Smart Schedule no longer wanting to charge it.
 
+From v2.12.1888, Smart Schedule and Solar Surplus can charge from live surplus outside Smart Schedule's planned windows. Before, a car whose next planned window was later stayed at 0 A while solar was exporting, because the optimizer's empty plan outside those windows counted as a pause. Inside a planned window, the optimizer's plan for the slot still applies.
+
 While Smart Schedule is enabled, changing the target in PowerSync updates the paired Tesla, and changing the limit in Tesla updates the saved schedule. When first linked with different limits, the lower value applies unless you enter a new target. The car must report a fresh limit before PowerSync can confirm the change. A sleeping or disconnected Tesla catches up when it next reports. Turning Smart Schedule off stops the link.
 
 A drop below minimum surplus resets the Start delay. When current Tesla state and measured power confirm a stopped car, PowerSync stops reserving its old commanded load as real consumption. Incomplete readings retain the conservative allowance. Solar Surplus can stop a Tesla that starts charging on plug-in below the home-battery minimum when the same-vehicle readings establish charging and the external-start policy permits control.
@@ -191,6 +193,8 @@ Under **Smart Optimization > Battery & forecast inputs**, enable **PowerSync EV 
 | Consume battery | Allows EV use down to the configured home-battery floor. **Stop at battery floor** stops the EV there. Otherwise another permitted source can continue charging. |
 | Preserve home battery | Holds battery discharge while the request is active. The optimizer can still charge the battery. |
 | Limit grid import | Uses available eligible solar and battery energy first, then follows the controller’s configured grid fallback. |
+
+From v2.12.1888, a car with **Limit grid import** and **Stop at battery floor** has no grid fallback, and the plan reflects that. The car takes only home-battery energy above its floor, plus solar. PowerSync no longer charges the home battery from the grid to pass that energy on to the car. If the home battery can't supply the whole target, the rest is left undelivered rather than imported. With **Cost Neutral** on, a car the home battery can serve no longer causes the whole plan to fall back to self-consumption.
 
 Per-day priorities, deadlines, price/demand limits, vehicle availability and charger power bounds apply to each slot. A home-battery preservation change prompts execution without waiting for the next plan. Multiple qualifying sessions can maintain the hold. PowerSync reapplies a needed hold after a manual battery force action or an intervening optimizer charge. For example, GoodWe can use `charge_pv` during the charge interval and `conserve` after it. A rejected hold stays eligible for retry. FoxESS uses **Backup** for a supported hold, subject to confirmation.
 
