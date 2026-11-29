@@ -28,7 +28,7 @@ Menu entries depend on the connection and the capabilities Home Assistant report
 
 Verify the active server and the freshness of its readings. The Action Plan describes expected behaviour. To check a control, compare measured power and device readback. For chart meanings and billing estimates, see [Dashboard Setup](Dashboard-Setup#mobile-energy-summary).
 
-[iOS TestFlight](https://testflight.apple.com/join/FhnUtSFy) · [Android Google Play](https://play.google.com/store/apps/details?id=com.powersync.mobile)
+[iOS App Store](https://apps.apple.com/app/id6757113313) · [Android Google Play](https://play.google.com/store/apps/details?id=com.powersync.mobile)
 
 <a id="push-notifications-v250"></a>
 
