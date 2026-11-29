@@ -351,7 +351,7 @@ Any charger Home Assistant can switch on and off, with optional current control 
 | Field | Meaning / input | Fallback / limits |
 | --- | --- | --- |
 | Enable generic charger | Control any charger with a switch entity in Home Assistant. | Saved/detected value or the form’s shown fallback |
-| Charger switch entity | The switch that starts/stops charging. Required. | Saved/detected value or the form’s shown fallback |
+| Charger switch entity | The switch or `input_boolean` helper that starts/stops charging (`input_boolean` from v2.12.1891). Required. | Saved/detected value or the form’s shown fallback |
 | Charger amps entity | Entity for charge current control in amps. Leave blank if not supported. | Saved/detected value or the form’s shown fallback |
 | Prioritise switch-only charging in Price Level | When grid charging is allowed and phase-aware EV load management is off, let the inverter manage battery charging while the switch-only EV charger runs. Dynamic EV still checks grid import headroom and the EV charging plan. | Saved/detected value or the form’s shown fallback |
 | Connector status sensor | Entity reporting connector status. Leave blank to skip plug detection. | Saved/detected value or the form’s shown fallback |
