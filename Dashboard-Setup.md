@@ -45,6 +45,16 @@ From v2.12.1816, the dashboard status also shows when the battery is discharging
 
 The **Right now** weather chip includes current temperature, forecast high and low, hourly cloud cover and daylight times in Home Assistant's timezone. Missing cloud hours stay blank and the average is marked partial. When a refresh fails, same-day values can remain visible with an out-of-date notice. The daylight section works without a weather entity. Connected mobile apps can show these details when the integration provides them.
 
+<a id="right-now-details-v2121908"></a>
+
+### Right now details
+
+From v2.12.1908, the Solar, Home, Battery and Grid readings in **Right now** are buttons, as in the mobile app. Select one to see its live value, a day of power or a rolling week, month or year of energy (use the arrows to go back), the totals for that period, and links to related cards such as **Battery health** or **Tariff today**. Grid shows import above the line and export below; Battery shows discharge above and charge below. Day power comes from the Home Assistant recorder and energy from the integration's calendar history, using Home Assistant's timezone. If part of a period can't be loaded, or Home Assistant has no long-term statistics for it, the totals are marked incomplete. Up to two cars plugged in at home also appear as tiles; select one to jump to **Car charging**.
+
+### Solar and load forecast
+
+The **Solar and load forecast** shows the solar your panels are forecast to produce. From v2.12.1908 it includes solar the plan may leave curtailed when exporting pays nothing (for example during a free import window with a full battery), so the line no longer dips to the home load at midday.
+
 ### Mobile Energy Summary
 
 Day, Week, Month and Year use the integration's calendar-history energy rows. For non-Tesla dynamic tariffs, longer-period import costs and export earnings are estimates using the period totals and current tariff schedule. Use your retailer's bill for settled amounts.
