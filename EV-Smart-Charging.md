@@ -17,25 +17,22 @@ EV charging can run with the battery optimizer switched off. Scheduled Charging 
 
 | Mode | When it charges |
 | --- | --- |
-| Smart Schedule | Plans toward the selected SOC and departure goals using the strategy below |
+| Smart Schedule | Plans toward the target SOC by each departure, using the **Charge from** choice below |
 | Solar Surplus | Starts when measured surplus meets the configured minimum for the full start delay |
 | Scheduled Charging | Evaluates the configured windows, price and home-battery conditions for each eligible vehicle |
 | Price-Level Charging | Charges when import price and home-battery conditions allow |
 
-Choose the Smart Schedule strategy for each vehicle.
+Choose what each car may **Charge from**:
 
-| Strategy | Use |
+| Charge from | What the car uses |
 | --- | --- |
-| Solar Only | Use eligible solar surplus or an active free-grid period |
-| Prefer Solar | Prioritize solar and use low-cost grid energy when needed |
-| Cheapest | Use the lowest-cost eligible grid or solar windows |
-| Meet Deadline | Plan enough eligible charge before departure |
+| Cheapest | Spare solar first, then grid at or below **Maximum grid price** |
+| Solar + home battery | Never the grid: spare solar, then the home battery down to **Keep home battery above**, then it waits. With **Use grid after the floor to be ready by departure**, it uses grid under the price limit once the battery reaches the floor |
+| Solar only | Spare solar only, never the grid or the home battery |
 
-Smart Schedule uses the actual length of each price interval. For example, a 6 kW charger can draw 0.5 kWh during a five-minute cheap period. For overnight charging, the next departure determines which day's price limit and priority apply.
+With every option, spare solar starts the car whenever there is enough of it (at least 1.5 kW above home use, with export value within the Solar Surplus limit), even outside the planned windows, so it is used instead of exported. **Must reach target by departure** lets the car buy grid above the price limit to be ready on time, wherever grid is allowed.
 
-Clearing all departure times clears the saved deadline. Meet Deadline then plans based on cost. All four strategies can use an eligible free-grid period, including a partial free window before the deadline. Vehicle availability, target SOC, charger limits, demand restrictions and site limits still apply.
-
-**Prefer Solar** can switch to an eligible free-grid period if the live surplus falls below the car's minimum after reserving power for the home and battery.
+Smart Schedule uses the actual length of each price interval. For example, a 6 kW charger can draw 0.5 kWh during a five-minute cheap period. Clearing all departure times clears the saved deadline. Vehicle availability, target SOC, charger limits, demand restrictions and site limits still apply.
 
 During a free-grid Smart Schedule window, the home battery gets priority. PowerSync learns a usable battery acceptance level from fresh measurements with proven headroom, then reserves room for household changes. It discards the estimate after the charging session. Tesla BLE and Teslemetry Bluetooth normally refresh allocation every 10 seconds. Cloud-only sessions normally refresh every 30 seconds.
 
@@ -173,32 +170,31 @@ Use [EV sensors](Sensors#ev-sensors) to inspect measured power, vehicle SOC and 
 |---------|-------------|
 | **Departure Time** | When you need the car ready |
 | **Target SOC** | Desired battery percentage |
-| **Charging Mode** | Solar Only, Prefer Solar, Cheapest, or Meet Deadline |
-| **Home Battery Minimum** | Don't discharge home battery below this for EV charging |
-| **Maximum grid price** | Highest eligible import price for Smart Schedule, in the site’s minor currency units per kWh. The initial vehicle limit is 25. |
+| **Charge from** | Cheapest, Solar + home battery, or Solar only |
+| **Keep home battery above** | Solar + home battery: the car stops using the home battery at this level (0 = its backup reserve) |
+| **Maximum grid price** | Highest import price the car may charge at, in the site’s minor currency units per kWh, when grid is allowed. The initial vehicle limit is 25. |
+| **Must reach target by departure** | May buy grid above the price limit to be ready on time |
+| **Learn from my trips** | Updates the target and departure times daily |
 
-Open **EV → Smart schedule**, select the vehicle and tap **Maximum grid price** under **Default Strategy**. The limit includes the price you enter. For example, 25¢/kWh permits a 25¢ import period. Zero permits free or negative prices. A limit of −2.5¢/kWh permits grid charging when you are paid at least 2.5¢/kWh. **Meet Deadline** can exceed the price limit to meet a departure.
+The price limit includes the price you enter: 25¢/kWh permits a 25¢ import period, zero permits free or negative prices, and −2.5¢/kWh permits grid charging only when you are paid at least 2.5¢/kWh. Departure time is the only per-day setting. Saving a change applies at the next charging decision, even with an older plan on screen.
 
-Tap a weekday to enter its own limit or restore the vehicle default. The price and strategy use the next departure’s local weekday. With no departure they use today’s local weekday. Battery and grid-power protections use the day when the charging actually takes place. Saving a new ceiling changes eligibility at the next charging decision, even with an older plan on screen.
-
-On the Home Assistant EV panel, expand **Modes** and find the car under **Smart Schedule**. Enter its **Maximum grid price** under **Default strategy**. Use **Weekday overrides** to set a different price for a day, or clear that day’s price to use the vehicle default. Choose **Save charging rules** for that car. If a change would both protect the home battery and let the car draw from it, PowerSync identifies the weekday to review. Home-battery protection takes priority if an older schedule already contains both rules.
+From v2.12.1903, Smart Schedule is one short list per car on the Home Assistant EV panel, with no Advanced section; the app follows in its next update. Settings saved by earlier versions are converted once: per-day battery and grid rules, **Minimum battery to start**, **Prefer Solar** and the separate strategy choice are removed, and anything that changes is listed once in the Home Assistant log. **Solar only** no longer uses free grid power. Older app versions keep working, but saving a per-day battery or grid rule from them asks you to update the app.
 
 ## Optimizer Integration
 
 Under **Smart Optimization > Battery & forecast inputs**, enable **PowerSync EV charger plans** to include Smart Schedule demand in battery planning. PowerSync can plan each vehicle independently, balancing solar, grid power, deadlines, reserve and shared site limits. Turning the setting off excludes Smart Schedule load and co-optimization from the home-battery plan while keeping Smart Schedule enabled for the vehicle.
 
-| EV policy | Effect |
+| Charge from | Effect on the battery plan |
 | --- | --- |
-| Minimum battery to start | A new session waits for the home-battery threshold. Parallel solar charging can start below it if strict surplus covers the battery reservation and EV minimum. |
-| Consume battery | Allows EV use down to the configured home-battery floor (0 means the battery's own backup reserve). With **Limit grid import**, **Stop at battery floor** makes the car wait at the floor; with it off, the car may use grid under its normal strategy and price limit once the floor is reached. |
-| Preserve home battery | Holds battery discharge while the request is active. The optimizer can still charge the battery. |
-| Limit grid import | The car never imports grid power for its own charging: it charges from spare solar and the home battery only (solar only with **Preserve home battery**). The only exception is grid after the floor, described under **Consume battery**. |
+| Cheapest | The car does not draw on the home battery; the optimizer plans grid for it within the price limit. |
+| Solar + home battery | Home-battery energy above the floor is planned for the car; grid only after the floor when allowed. |
+| Solar only | Neither grid nor home battery is planned for the car. |
 
-From v2.12.1888, a car with **Limit grid import** and **Stop at battery floor** has no grid fallback, and the plan reflects that. The car takes only home-battery energy above its floor, plus solar. PowerSync no longer charges the home battery from the grid to pass that energy on to the car. If the home battery can't supply the whole target, the rest is left undelivered rather than imported. With **Cost Neutral** on, a car the home battery can serve no longer causes the whole plan to fall back to self-consumption.
+From v2.12.1888, a car on **Solar + home battery** without grid after the floor has no grid fallback, and the plan reflects that. The car takes only home-battery energy above its floor, plus solar. PowerSync no longer charges the home battery from the grid to pass that energy on to the car. If the home battery can't supply the whole target, the rest is left undelivered rather than imported. With **Cost Neutral** on, a car the home battery can serve no longer causes the whole plan to fall back to self-consumption.
 
-From v2.12.1901, **Limit grid import** holds in every case. Earlier versions switched the car to full-rate grid charging whenever the home battery stopped discharging (at its reserve, held idle by the optimizer, or charging from solar). The Smart Schedule plan now follows the same rules as live charging: hours the car will be fed from the home battery appear as **Home battery** windows, bounded by the energy above the floor, and grid hours appear only where grid is allowed. Home-battery charging is not limited by **Maximum grid price**. A car paused because the battery could not cover it retries at minimum current every five minutes while the battery is above its floor. Cheap, free or negative grid prices no longer start a car with **Limit grid import** outside its plan.
+From v2.12.1901, **Solar + home battery** (previously **Limit grid import**) never uses grid. Earlier versions switched the car to full-rate grid charging whenever the home battery stopped discharging (at its reserve, held idle by the optimizer, or charging from solar). The Smart Schedule plan now follows the same rules as live charging: hours the car will be fed from the home battery appear as **Home battery** windows, bounded by the energy above the floor, and grid hours appear only where grid is allowed. Home-battery charging is not limited by **Maximum grid price**. A car paused because the battery could not cover it retries at minimum current every five minutes while the battery is above its floor. Cheap, free or negative grid prices no longer start such a car outside its plan.
 
-Per-day priorities, deadlines, price/demand limits, vehicle availability and charger power bounds apply to each slot. A home-battery preservation change prompts execution without waiting for the next plan. Multiple qualifying sessions can maintain the hold. PowerSync reapplies a needed hold after a manual battery force action or an intervening optimizer charge. For example, GoodWe can use `charge_pv` during the charge interval and `conserve` after it. A rejected hold stays eligible for retry. FoxESS uses **Backup** for a supported hold, subject to confirmation.
+Deadlines, price/demand limits, vehicle availability and charger power bounds apply to each slot. A home-battery preservation change prompts execution without waiting for the next plan. Multiple qualifying sessions can maintain the hold. PowerSync reapplies a needed hold after a manual battery force action or an intervening optimizer charge. For example, GoodWe can use `charge_pv` during the charge interval and `conserve` after it. A rejected hold stays eligible for retry. FoxESS uses **Backup** for a supported hold, subject to confirmation.
 
 ### Forecast-only EV load
 
