@@ -124,6 +124,10 @@ If the Tessie report becomes unavailable or no longer fits the Price Level plan 
 
 In **Both** mode, Smart Schedule can use a fresh battery reading from the car's paired BLE bridge when Fleet and Teslemetry have no usable battery reading.
 
+From v2.12.1917, Price Level charging and Dynamic EV also use the battery reading from the car's paired BLE bridge in **Both** mode when Fleet and Teslemetry have no usable reading. The reading counts while it is fresh or while the bridge has stayed connected to the car since it arrived. Dynamic EV also reads the bridge's **Battery** sensor for Bluetooth-only cars.
+
+From v2.12.1917, a Dynamic EV session sends no charging-rate or restart commands while the car's own Bluetooth bridge is connected, reports **Complete**, and no charging power is measured for the car or the site. A car that finished at its own charge limit draws nothing until the limit is raised. Before this, PowerSync could retry the rate every few minutes until the session ended, and in **Both** mode each failed Bluetooth attempt fell back to a Fleet wake and command. Normal control resumes when the car reports anything else. Bridges without a BLE connection status, or that drop the connection while the car sleeps, keep the previous behaviour, as do two cars charging together under Smart Schedule.
+
 Tesla Smart Schedule confirms a start with fresh charging state plus measured current or power, allowing up to 90 seconds. An already charging car can be recovered after restart without a second start. For an unconfirmed start, PowerSync can request a vehicle-specific compensating stop and retry planning with a backoff. A BLE Start is blocked when fresh state reports **Complete**. See [Tesla BLE reliability](Tesla-BLE-Reliability) for firmware freshness support, confirmation budgets, and recovery across providers.
 
 The active vehicle/charger current limit can be lower than the configured Smart Schedule maximum. Check the circuit and EVSE rating before changing the limit. For a manual **Solar Only** or **Limited Grid + Solar** request, check the measured charging state after the banner confirms PowerSync accepted the request.
