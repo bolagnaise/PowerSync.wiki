@@ -53,7 +53,9 @@ From v2.12.1908, the Solar, Home, Battery and Grid readings in **Right now** are
 
 ### Solar and load forecast
 
-The **Solar and load forecast** shows the solar your panels are forecast to produce. From v2.12.1908 it includes solar the plan may leave curtailed when exporting pays nothing (for example during a free import window with a full battery), so the line no longer dips to the home load at midday.
+The **Solar and load forecast** shows the solar your panels are forecast to produce, including any solar the plan expects to curtail (from v2.12.1908), so the line no longer dips to the home load at midday.
+
+From v2.12.1927 the plan books curtailment only where it would really happen: when export earnings are negative or an export limit leaves nowhere else for the solar to go. Spare solar that would export at 0c (for example during a free import window with a full battery) is planned as export, matching automatic Solar Curtailment, which leaves export on at exactly 0c by default. The **System Curtailment** band no longer shows scattered curtailed slots in those hours.
 
 ### Mobile Energy Summary
 
