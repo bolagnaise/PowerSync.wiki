@@ -76,7 +76,7 @@ the normal inverter-only telemetry.
 
 Direct and supported shared GoodWe control can curtail uneconomic export in two ways. Choose under **GoodWe connection** → **Solar curtailment method** (existing installations). Saving reloads the integration.
 
-- **Export limit 0 W (default)** enables the export limiter and sets a 0 W limit, then restores the saved limiter values.
+- **Export limit 0 W (default)** enables the export limiter and sets a 0 W limit, then restores the saved limiter values. Before a force discharge, PowerSync releases only its own curtailment or a 0 W zero-export hold. An export limit it did not set, such as one configured by your installer, stays in place, and the export runs within it.
 - **EMS load following (BuyPower 0 W)** puts the inverter in GoodWe's documented EMS BuyPower mode with a 0 W grid set point. The inverter balances against its own meter: solar keeps supplying the house and charging the battery, surplus solar is reduced, and the battery covers any shortfall. Release restores the saved EMS mode and set point. It does not change the export limiter, Off-grid mode, fallback or meter settings.
 
 Use EMS load following if the export limit is accepted but the inverter keeps exporting once the battery is full (seen on the ESA/EHA-G20). It needs a working GoodWe meter on the grid connection. The inverter's EMS fallback must also be the factory default, "keep last mode". PowerSync checks this and will not start load following otherwise, and it never changes the fallback. Force charge and force discharge take over from the hold while they run. If SEMS or another controller has already replaced the hold, PowerSync releases without overwriting it. An interrupted release is retried after a restart.
