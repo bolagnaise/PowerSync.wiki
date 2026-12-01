@@ -268,9 +268,16 @@ Curtailment via SolarEdge Modbus TCP / SunSpec active-power control, with option
 | Port | 502 |
 | Slave ID | 1 |
 | Rated AC power | 5000 W |
+| Follower unit IDs (leader/follower sites) | Blank (single inverter) |
 | HA entity prefix fallback | Optional |
 
 PowerSync writes SolarEdge active power as a percentage. During curtailment it sets the active power limit to 0%; when export value recovers it restores the limit to 100%. Rated AC power is used to convert load-following requests into SolarEdge's percentage-based limit.
+
+### Leader/follower sites
+
+If PowerSync connects to a Modbus leader with follower inverters, enter the followers' Modbus unit IDs in **Follower unit IDs (leader/follower sites)**, for example `2` or `2, 3`. PowerSync reaches each follower through the leader's connection and applies the same active power limit to every unit, so curtailment covers the whole site instead of only the leader. Set **Rated AC power** to the combined rating of all units, for example 15000 W for a 5 kW leader and a 10 kW follower. Leave the field blank for a single inverter.
+
+Each follower also needs active-power control enabled. A restore is only confirmed when every unit reads back 100%. If any unit rejects the command or cannot be read, PowerSync treats the command as failed, not as complete. With HA entity fallback, each follower uses its SolarEdge Modbus Multi entity, such as `number.solaredge_i2_active_power_limit`.
 
 > **Note:** Some SolarEdge firmware or grid profiles reject third-party power-control writes. If the connection test fails, verify Modbus TCP, active-power control permissions, firmware support, and installer/grid profile settings.
 
@@ -361,6 +368,8 @@ The selected inverter and control path determine which fields appear.
 | IP address / hostname | Local IP address of your inverter or gateway. | Saved/detected value or the form’s shown fallback |
 | Port | 502 for Modbus (Sungrow, Fronius, GoodWe, Huawei), 443 for Enphase. | 1–65535; step 1 |
 | Modbus slave ID | Usually 1. GoodWe uses 247 by default. | 1–247; step 1 |
+| Rated AC power | SolarEdge only. Rated AC output in watts; with follower unit IDs, the combined rating of every unit. Converts load-following curtailment into the 0-100% active power limit. | 1–100000 W; step 1 |
+| Follower unit IDs (leader/follower sites) | SolarEdge only. Optional Modbus unit IDs of follower inverters reached through this inverter, for example 2 or 2, 3. Every unit receives the same curtailment limit. | Whole numbers 1–247, different from the Modbus slave ID; blank for a single inverter |
 | JWT token (manual) | Optional if using Enlighten credentials. Manual tokens expire in 12 hours for installer accounts. | Saved/detected value or the form’s shown fallback |
 | Enlighten email | Your Enlighten account email for automatic JWT token refresh (recommended). | Saved/detected value or the form’s shown fallback |
 | Enlighten password | Your Enlighten account password. | Saved/detected value or the form’s shown fallback |

@@ -23,6 +23,7 @@ Choose a route in [Battery connection method & sensors](Connection-Methods). If 
 - **Battery dispatch bridge** - PowerSync maps SolarEdge HA storage-control entities into force charge, force discharge, restore normal, backup reserve, Hold SOC, AEMO spike export, Saving Sessions, Smart Optimization, and mobile controls.
 - **Active-power curtailment** - PowerSync sets the SolarEdge active power limit to 0% during low-value or negative export periods and restores it to 100% when export recovers.
 - **Load-following conversion** - PowerSync uses the rated AC power setting to convert load-following requests into SolarEdge's 0-100% active power limit.
+- **Leader/follower sites** - List follower inverters in **Follower unit IDs (leader/follower sites)** and PowerSync applies the same active power limit to every unit through the leader's connection. Set **Rated AC power** to the combined rating of all units. A restore is only confirmed when every unit reads back 100%. See [AC inverter curtailment](AC-Inverter-Curtailment#leaderfollower-sites).
 - **Entity fallback** - If direct Modbus is unavailable, PowerSync can use a configured HA entity prefix to find an entity such as `number.solaredge_active_power_limit`.
 
 ### Setup
@@ -61,6 +62,7 @@ Confirm that PowerSync reports SOC and fresh solar, grid and battery power. If w
 | Inverter IP address | Local IP of the SolarEdge inverter or Modbus leader. Leave blank only when using HA entity fallback. | Saved/detected value or the form’s shown fallback |
 | Modbus port | Default Modbus TCP port is 502. | 1–65535; step 1 |
 | Modbus slave ID | Default is 1. Only change if the inverter uses another Modbus unit ID. | 1–247; step 1 |
-| Rated AC power | Rated AC output in watts. Used to convert load-following requests into SolarEdge's 0-100% active power limit. | 1–100000 W; step 1 |
+| Rated AC power | Rated AC output in watts. With follower unit IDs, enter the combined rating of every unit. Used to convert load-following requests into SolarEdge's 0-100% active power limit. | 1–100000 W; step 1 |
+| Follower unit IDs (leader/follower sites) | Optional. Modbus unit IDs of follower inverters reached through this inverter, for example 2 or 2, 3. PowerSync then applies the same curtailment limit to every unit. | Whole numbers 1–247, different from the Modbus slave ID; blank for a single inverter |
 | HA entity prefix fallback | Optional. Used to match SolarEdge HA telemetry, storage-control, and active-power-limit entities when more than one naming group exists. | Saved/detected value or the form’s shown fallback |
 | Enable SolarEdge export curtailment | When enabled, PowerSync sets SolarEdge active power to 0% during uneconomic export periods and restores it to 100% when export recovers, independently of battery export curtailment. Monitoring Mode also requires curtailment-control permission. | Saved/detected value or the form’s shown fallback |
