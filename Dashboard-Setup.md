@@ -45,6 +45,8 @@ From v2.12.1816, the dashboard status also shows when the battery is discharging
 
 The **Right now** weather chip includes current temperature, forecast high and low, hourly cloud cover and daylight times in Home Assistant's timezone. Missing cloud hours stay blank and the average is marked partial. When a refresh fails, same-day values can remain visible with an out-of-date notice. The daylight section works without a weather entity. Connected mobile apps can show these details when the integration provides them.
 
+To add a location label to the weather summary, open **Settings → Devices & services → PowerSync → Configure → Advanced settings → Weather & solar forecast** and enter a **Weather display location**. Use a suburb, home name or any label you prefer. Leave the field blank to hide the label. Weather comes from the selected Home Assistant weather entity, and daylight times use Home Assistant's home location.
+
 <a id="right-now-details-v2121908"></a>
 
 ### Right now details
