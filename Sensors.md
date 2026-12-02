@@ -320,6 +320,7 @@ Available for **all battery systems**:
 | AlphaESS | Read automatically from inverter | None — works out of the box |
 | ESY Sunhome | Read from BMS via ESY Sunhome integration | None — works out of the box |
 | FoxESS H3 Smart | Read automatically from inverter | None — works out of the box |
+| FoxESS PQ1 (Modbus) | Read automatically from inverter | None — works out of the box |
 | Tesla | Powerwall Local Control pairing / TEDAPI BMS scan, or capacity sensor blueprint fallback | See [Battery System Setup](Battery-System-Setup#powerwall-local-control-pairing) and [Dashboard Setup](Dashboard-Setup#battery-health-from-capacity-sensor-tesla) |
 | FoxESS (H1/H3/H3-Pro/KH) | Not available | Shows "Unknown" |
 | Solax Hybrid | Not available | Shows "Unknown" |

@@ -22,6 +22,7 @@ Choose TCP or serial for direct Modbus, the Home Assistant bridge when it owns M
 | **H3-Pro** | Three Phase (Higher Power) | — |
 | **H3 Smart** | Three Phase (Native WiFi) | — |
 | **KH** | Single Phase Hybrid | — |
+| **PQ1** | Single Phase Stackable AIO (PowerQ / Power Cube) | — |
 
 ### Connection Options
 
@@ -49,6 +50,21 @@ The H3 Smart has a built-in WiFi connection. No external adapter is needed.
 > - Update inverter firmware to the latest version
 > - Verify port 502 is not blocked by your network
 
+<a id="pq1-setup"></a>
+
+### PQ1 Setup
+
+The PQ1 (Stackable AIO, also sold as PowerQ / Power Cube, model labels such as PQ1-10.0) has native Ethernet Modbus TCP. Use the inverter's LAN IP address, port **502** and slave ID **247**. PowerSync identifies the PQ1 from its model name during setup; if setup offers a model choice, pick **PQ1** only for a PQ1 inverter.
+
+On Modbus TCP or RS485, PowerSync reads SOC, battery, grid, PV1–PV4, state of health and daily battery energy, and controls the PQ1 only through its remote power registers:
+
+- **Force charge, force discharge and solar curtailment** use remote active power. When control ends, PowerSync turns remote control off and restores the remote-control target that was set before it started.
+- **IDLE / hold** (including the EV no-discharge hold) is a 0 W battery command that PowerSync refreshes while it runs. The battery neither charges nor discharges during the hold, so surplus solar is exported instead of charging it. Curtailment temporarily replaces the hold and the hold resumes when curtailment ends. If Home Assistant stops, or Monitoring Mode is turned on, the inverter returns to its own mode within about 10 minutes.
+- **Profit Max solar-export charge holds** are not available on the PQ1 because its charge current limit is read-only.
+- **Work mode, minimum SOC and charge/discharge current limits** are read-only. The PQ1 does not apply local writes to these settings, so change them in the FoxESS app. PowerSync never writes the PQ1's mode scheduler or legacy charge periods.
+
+PQ1 support is based on register captures from a PQ1-8.0. On first use, check that SOC, battery power and grid direction match the FoxESS app, then supervise one force charge and one force discharge. The FoxESS Cloud API route also works with the PQ1 when the inverter is online in FoxESS Cloud.
+
 ### FoxESS Cloud (Optional)
 
 To use the Cloud API route or optional tariff sync, supply a FoxESS Cloud API key and device serial number. Tariff sync can upload up to eight periods per day. An active Smart Optimization setup skips native schedule sync to avoid conflicting control.
@@ -66,7 +82,7 @@ To use the Cloud API route or optional tariff sync, supply a FoxESS Cloud API ke
 | Self Use | Normal self-consumption — battery powers home, charges from solar |
 | Feed-in First | Prioritises exporting to grid |
 | Backup | Reserves battery for backup power |
-| Peak Shaving | Reduces grid import during peak periods (H3-Pro/Smart only) |
+| Peak Shaving | Reduces grid import during peak periods (H3-Pro/Smart; shown read-only on PQ1) |
 
 <a id="force-chargedischarge-v250"></a>
 
@@ -113,7 +129,7 @@ Check the detected model and fresh SOC, battery and grid readings. On a writable
 
 | Field | Meaning / input | Fallback / limits |
 | --- | --- | --- |
-| Inverter model | H3-Pro and H3 Smart use the same register set. The H3 Smart has built-in WiFi Modbus. | Saved/detected value or the form’s shown fallback |
+| Inverter model | H3-Pro and H3 Smart use the same register set. The H3 Smart has built-in WiFi Modbus. Choose PQ1 only for a FoxESS PQ1 (Stackable AIO / PowerQ) inverter. | Saved/detected value or the form’s shown fallback |
 
 ### FoxESS connection — existing installation
 
