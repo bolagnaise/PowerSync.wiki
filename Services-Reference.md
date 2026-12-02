@@ -508,7 +508,7 @@ A manual or automation `force_discharge` request with omitted or zero `power_w` 
 | `power_sync.set_scheduled_charging` | Enable/disable Scheduled Charging | `entry_id`, boolean `enabled` |
 | `power_sync.set_price_level_charging` | Enable/disable Price Level | `entry_id`, boolean `enabled` |
 | `power_sync.set_smart_schedule_charging` | Enable/disable one existing Smart Schedule | `entry_id`, boolean `enabled`, exact configured `vehicle_id` |
-| `power_sync.set_ev_return` | Tell the optimizer when an away car is coming home | `entry_id`, `vehicle_id` (Smart Schedule ID or VIN), `mode`: `auto`, `not_home` or `home_at`; `time` is required for `home_at` and optional for `not_home` (default 10:00 the next morning). The app also sends `question_id`; that answer is refused if the question expired, was replaced, was already answered, or the car has arrived home |
+| `power_sync.set_ev_return` | Tell the optimizer when an away car is coming home | `entry_id`, `vehicle_id` (Smart Schedule ID or VIN), `mode`: `auto`, `not_home` or `home_at`; `time` is optional: `home_at` without a time means home tonight (from 18:00, or now if later, until arrival or 10:00 the next morning); `not_home` defaults to 10:00 the next morning. The app also sends `question_id`; that answer is refused if the question expired, was replaced, was already answered, or the car has arrived home |
 
 These actions save mode eligibility. `set_ev_return` changes only the battery plan and never starts or stops charging; see [Away cars](EV-Smart-Charging#away-cars). Use the [EV charging guide](EV-Smart-Charging#home-assistant-charging-mode-actions) to configure an automation and verify a stop.
 

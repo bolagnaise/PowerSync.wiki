@@ -237,15 +237,16 @@ Use timezone-aware timestamps. PowerSync ignores malformed timestamps, negative 
 
 A car that is away from home only counts as home charging demand from the time PowerSync expects it back. Until then the battery plan does not hold battery or import for it. PowerSync decides this each time it plans, in this order:
 
-1. **Your answer.** **Not home tonight** removes the car's home charging until 10:00 the next morning, or until a time you choose. **Home at** a time plans its charging from that time. If that time passes by more than an hour without the car arriving, PowerSync stops planning for it.
+1. **Your answer.** **Not home tonight** removes the car's home charging until 10:00 the next morning, or until a time you choose. **Home tonight** plans its charging from 6 pm (or from now, if later) until it arrives or 10:00 the next morning. **Home at** a time plans its charging from that time. If that time passes by more than an hour without the car arriving, PowerSync stops planning for it.
 2. **Navigation.** When the car is navigating home, charging is planned from its arrival time, using the charge it is expected to have left.
 3. **Range.** When the car is too far away to reach home on its current range, it will need to charge on the way, so no home charging is planned.
 4. **Usual return time.** With [Historical EV demand](Smart-Optimization#historical-ev-demand) on, a car's usual weekday return time is used.
-5. **Otherwise** the car adds no home charging demand until it arrives.
+5. **Nearby.** A car within 100 km of home (as shown on the card) that has enough range to get back is treated as a local trip, for example when you took a different car than usual. Its charging is planned from 6 pm, or from when it can get home if that is later.
+6. **Otherwise** a car further away adds no home charging demand until it arrives.
 
 Your answer clears when the car arrives home. Live data takes over as soon as the car is home again. Away cars never start or stop charging because of this; it only changes the battery plan.
 
-The **Away cars** section of the Home Assistant EV panel and the mobile app's EV charging tab show each away car, how it is treated tonight and buttons for **Not home tonight** and **Back to automatic**. Automations can use the [`power_sync.set_ev_return`](Services-Reference#ev-charging-mode-actions) action.
+The **Away cars** section of the Home Assistant EV panel and the mobile app's EV charging tab show each away car, how it is treated tonight and buttons for **Home tonight**, **Not home tonight** and **Back to automatic**. The mobile app shows **Home tonight** in its next update. Automations can use the [`power_sync.set_ev_return`](Services-Reference#ev-charging-mode-actions) action.
 
 #### Coming-home question
 
