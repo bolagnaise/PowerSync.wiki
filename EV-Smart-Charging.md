@@ -194,6 +194,8 @@ From v2.12.1903, Smart Schedule is one short list per car on the Home Assistant 
 
 Under **Smart Optimization > Battery & forecast inputs**, enable **PowerSync EV charger plans** to include Smart Schedule demand in battery planning. PowerSync can plan each vehicle independently, balancing solar, grid power, deadlines, reserve and shared site limits. Turning the setting off excludes Smart Schedule load and co-optimization from the home-battery plan while keeping Smart Schedule enabled for the vehicle.
 
+From v2.12.1962, the battery plan counts the home battery as a source for the car in Smart Schedule grid windows unless **Preserve Home Battery** is on. Without Preserve Home Battery, nothing stops the home battery powering the car in self-consumption. Earlier versions planned those windows as grid-only, so the plan could export energy the car was about to take at the feed-in price in the evening, then buy it back at the import price overnight. This affected every battery goal. **Keep home battery above** and **Stop at battery floor** still apply. PowerSync logs a warning when a plan exports battery energy it expects to buy back at a higher price.
+
 | Charge from | Effect on the battery plan |
 | --- | --- |
 | Cheapest | The car does not draw on the home battery; the optimizer plans grid for it within the price limit. |
