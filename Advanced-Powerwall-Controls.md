@@ -10,6 +10,12 @@ Monitoring Mode prevents automatic battery actions. It does not prevent delibera
 
 Choose **Fixed power**, **Idle**, **Charge to %** or **Discharge to %**. Fixed power uses battery watts: positive discharges, negative charges. Idle sends exactly zero watts. It does not mean maximum charging. The legacy Force Charge and Force Discharge controls retain their existing meaning and units.
 
+**Discharge up to** discharges only what the home needs after solar, never more than the watts you enter, so the battery does not export when solar rises. If solar covers the home, the battery idles and doesn't charge from the extra solar. It recalculates at each lease renewal (about every 10 seconds in Home Assistant, 15 seconds in Cloud), so brief import or export can still happen. Battery-export permission and PowerSync's export setting do not stop it; an explicit gateway site export limit still applies, as for Idle.
+
+When grid charging is off, Fixed power charging and **Charge to %** use spare solar only, up to the requested watts, and hold the battery idle without a surplus. PowerSync does not turn grid charging on for a manual target.
+
+To start a target from a Home Assistant script, see [Services Reference](Services-Reference#tesla-battery-output-and-native-site-limits).
+
 Charge/discharge targets run at the chosen battery power until the requested percentage or maximum duration is reached. PowerSync supervises the percentage using fresh telemetry; the gateway command itself specifies power and a short lease. Percentages are whole values from 1 to 100. The existing maximum is 10,000 W in either direction, and duration is 1–1440 whole minutes. Requests outside the configured reserve or charge ceiling are refused rather than silently changed.
 
 Stop ends the selected operation and returns control to Tesla. Loss of permission to start a new operation does not hide the owned Stop control. Leases renew only while telemetry, site limits, ownership and policy remain valid. On restart, PowerSync cleans up an interrupted dispatch rather than replaying its power request.

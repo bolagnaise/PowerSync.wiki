@@ -514,21 +514,33 @@ These actions save mode eligibility. `set_ev_return` changes only the battery pl
 
 ## Tesla battery output and native site limits
 
-Paired V1R gateways expose **Fixed power**, **Idle** and charge or discharge to a target percentage under **Controls**. Use its additional controls for site limits and backup preparation. The sections load independently; use **Refresh control state** to retry a failed read. Manual V1R controls remain available in Monitoring Mode; automatic actions do not execute.
+Paired V1R gateways expose **Fixed power**, **Discharge up to**, **Idle** and charge or discharge to a target percentage under **Controls**. Use its additional controls for site limits and backup preparation. The sections load independently; use **Refresh control state** to retry a failed read. Manual V1R controls remain available in Monitoring Mode; automatic actions do not execute.
 
 | Service | Purpose | Inputs |
 |---|---|---|
-| `power_sync.dispatch_battery_power` | Timed fixed output, Idle, or charge/discharge to a percentage | `power_w`, `duration_seconds`, `request_id`, `expected_control_revision`; optional `target_soc` and `takeover` |
-| `power_sync.stop_battery_dispatch` | Stop the returned owned operation | `operation_id`, `request_id` |
+| `power_sync.dispatch_battery_power` | Timed fixed output, Discharge up to, Idle, or charge/discharge to a percentage | `power_w`, `duration_seconds`; optional `output_mode` (`fixed` or `up_to`), `target_soc`, `takeover`, `request_id` and `expected_control_revision` |
+| `power_sync.stop_battery_dispatch` | Stop a battery target | Optional `operation_id` (omit it to stop the active target) and `request_id` |
 | `power_sync.set_native_site_limits` | Persistent import/export limits and recovery | Nonnegative `import_limit_w` and/or `export_limit_w`, `request_id`, `expected_config_revision` |
 
-Battery watts are signed: positive discharges, negative charges, and exactly zero holds idle. Optional `target_soc` is a whole percentage from 1 to 100 with nonzero power. PowerSync checks fresh SOC before initial and renewed commands and stops on reaching the target or maximum duration. The application input range is ±10,000 W; the actual gateway/inverter maximum may be lower. The service accepts 1–86,400 seconds, with enough remaining time required for signing and takeover; the app uses 1–1440 whole minutes. Battery watts are the total for the controlled battery system, not per battery or phase. Reserve, charging permission and site limits still apply. Legacy Force zero/omitted power retains its existing Max meaning.
+Battery watts are signed: positive discharges, negative charges, and exactly zero holds idle. With `output_mode: up_to`, positive watts are a ceiling: each renewal covers home load less solar, so the battery does not export, and it idles while solar covers the home. With grid charging off, charging uses spare solar only, up to the requested watts, and holds idle without a surplus; PowerSync never turns grid charging on for these targets.
+
+From a Home Assistant script, `power_w` and `duration_seconds` are enough. A missing `request_id` starts a new request and a missing `expected_control_revision` uses the current one; supplying them keeps the duplicate and stale-revision protection. A script started by an automation, with no signed-in user, counts as automatic, so Monitoring Mode blocks it.
+
+```yaml
+action: power_sync.dispatch_battery_power
+data:
+  power_w: 2500
+  duration_seconds: 7200
+  output_mode: up_to
+  target_soc: 30
+```
+ Optional `target_soc` is a whole percentage from 1 to 100 with nonzero power. PowerSync checks fresh SOC before initial and renewed commands and stops on reaching the target or maximum duration. The application input range is ±10,000 W; the actual gateway/inverter maximum may be lower. The service accepts 1–86,400 seconds, with enough remaining time required for signing and takeover; the app uses 1–1440 whole minutes. Battery watts are the total for the controlled battery system, not per battery or phase. Reserve, charging permission and site limits still apply. Legacy Force zero/omitted power retains its existing Max meaning.
 
 Site limits apply to whole-site net grid flow, independently in each direction, not per battery or phase. Each accepts 0–1,000,000 whole watts (5000 W = 5 kW); that application input ceiling is not an inverter rating or a permitted connection limit. Native configuration stores kilowatts. Omitted directions stay unchanged; zero is a hard limit. Limits persist after Stop and restart. PowerSync preserves other gateway settings and requires independent readback. `operation: restore` takes the latest owned `snapshot_id` and current configuration revision; restoration is refused if ownership changed. `operation: reconcile` checks uncertain writes. After re-pairing, an administrator can confirm a fresh baseline with `operation: rebaseline` and `confirm_pairing_change: true`. A supplied legacy `expected_approval_revision` must still match, but ordinary edits do not require it.
 
 The **Backup preparation** section uses the existing guarded native Max Backup lifecycle. It keeps the house connected to the grid, respects charging permission and native caps, and offers **End this backup window** and **Check backup status**. Checking a healthy owned window leaves it running; a replacement created elsewhere is left untouched.
 
-Authenticated status endpoints are `/api/power_sync/powerwall/battery_dispatch`, `/api/power_sync/powerwall/native_site_limits` and `/api/power_sync/powerwall/backup_preparation`. Supply `entry_id` for multiple entries. Backup preparation accepts authenticated POST requests with `request_id` and `duration_minutes`, or `operation: cancel` plus the owned `operation_id`, or `operation: reconcile`. New automation modes require contract version 2; older clients retain legacy actions without overwriting new fields.
+Authenticated status endpoints are `/api/power_sync/powerwall/battery_dispatch`, `/api/power_sync/powerwall/native_site_limits` and `/api/power_sync/powerwall/backup_preparation`. Supply `entry_id` for multiple entries. Backup preparation accepts authenticated POST requests with `request_id` and `duration_minutes`, or `operation: cancel` plus the owned `operation_id`, or `operation: reconcile`. New automation modes require contract version 2, and Discharge up to requires version 3; older clients retain legacy actions without overwriting new fields.
 
 When native site-limit writes are disabled, the HA dashboard shows the specific blocking control, connection restriction, or pending recovery. The status endpoint includes `capabilities.block_reason`; an unavailable configuration or changed pairing is distinguished from a runtime hold. An allowed guard does not prove gateway freshness or hardware enforcement. Ordinary Monitoring Mode alone does not block a manual site-limit change; a monitoring-only battery connection does.
 
