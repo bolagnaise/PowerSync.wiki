@@ -1,11 +1,21 @@
 # Stop solar during negative import prices
 
-The policy is off by default. It stops PV generation when the customer's current retail
+Smart Optimisation automatically stops compatible solar production during a
+negative retail import interval when your existing solar-curtailment setup
+supports a production stop and the battery can hold discharge while those
+controls are active. It can stop both configured DC and separate AC solar
+sources. The house can use grid power, and your existing grid charging
+permissions still apply.
+The previous settings are restored when the price recovers, the quote expires,
+the grid connection is lost, or another controller takes over.
+
+The standalone policy is off by default. It stops PV generation when the customer's current retail
 import price is below zero, allowing existing household loads and permitted
 battery charging to use paid grid imports. Zero export is a different operation:
 it can leave solar supplying the house and battery.
 
-Enable **Stop solar when the import price is negative** in PowerSync's
+To run solar stopping independently of Smart Optimisation, enable
+**Stop solar when the import price is negative** in PowerSync's
 **Curtailment settings**. Existing battery dispatch, grid charging permissions,
 SOC limits, electrical limits and EV settings continue to determine consumption.
 The feature does not create extra loads or override those limits. Choosing to
@@ -21,7 +31,7 @@ not a calculation that selling solar is always less valuable.
 | These controls cover all solar generation | Enable only when every PV source is controlled, allowing the optimiser to plan without solar in negative-price intervals. |
 | Controlled solar production power sensor (optional) | Select power from the PV sources being controlled so fresh readings can confirm a production stop. |
 | Retail import price sensor (optional) | Supply a timestamped retail import interval when the provider cannot supply one directly. |
-| Grid connected sensor (optional for Tesla) | Required for non-Tesla systems. The selected sensor must provide fresh proof of utility-grid connection. |
+| Grid connected sensor (optional for Tesla) | Provide a sensor when the battery or meter cannot supply fresh proof of utility-grid connection. |
 
 ## Controls and inverter coverage
 
@@ -60,8 +70,9 @@ static watt limit. PowerSync preserves the mode on stop and restore. Missing set
 
 ## Price validity and recovery
 
-A fresh utility-grid connection is required before stopping PV. Tesla uses its
-own current grid status. Other systems select **Grid connected sensor**: a
+A fresh utility-grid connection is required before stopping PV. PowerSync uses
+the controller's grid status or a valid live utility-meter reading where available.
+Other systems select **Grid connected sensor**: a
 binary sensor whose `on` state means utility-connected, or a sensor reporting
 `Active`, `Connected`, `SystemGridConnected` or `On-Grid`. Observations older
 than 90 seconds are rejected. A lost/unknown grid connection withdraws the stop
