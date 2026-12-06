@@ -9,6 +9,12 @@ permissions still apply.
 The previous settings are restored when the price recovers, the quote expires,
 the grid connection is lost, or another controller takes over.
 
+Demand periods take priority over negative import prices. PowerSync starts
+restoring solar during the minute before the demand period. The optimiser
+can charge the battery beforehand if your settings allow it. During demand,
+it lets solar and the battery supply household loads and blocks forced grid
+charging. Import can still occur if those sources cannot cover the load.
+
 The standalone policy is off by default. It stops PV generation when the customer's current retail
 import price is below zero, allowing existing household loads and permitted
 battery charging to use paid grid imports. Zero export is a different operation:
