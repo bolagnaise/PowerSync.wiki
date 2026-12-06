@@ -30,7 +30,7 @@ Choose what each car may **Charge from**:
 | Solar + home battery | Never the grid: spare solar, then the home battery down to **Keep home battery above**, then it waits. With **Use grid after the floor to be ready by departure**, it uses grid under the price limit once the battery reaches the floor |
 | Solar only | Spare solar only, never the grid or the home battery |
 
-With every option, spare solar starts the car whenever there is enough of it (at least 1.5 kW above home use, with export value within the Solar Surplus limit), even outside the planned windows, so it is used instead of exported. **Must reach target by departure** lets the car buy grid above the price limit to be ready on time, wherever grid is allowed.
+With every option, spare solar starts the car whenever there is enough of it (at least 1.5 kW above home use, with export value within the Solar Surplus limit), even outside the planned windows, so it is used instead of exported. With **Cheapest**, when spare solar is below the charger's rate and the grid price is at or below **Maximum grid price**, the plan tops up the same period from the grid so the car can charge at full rate; if the live price rises above the limit, it follows spare solar only. **Must reach target by departure** lets the car buy grid above the price limit to be ready on time, wherever grid is allowed.
 
 Smart Schedule uses the actual length of each price interval. For example, a 6 kW charger can draw 0.5 kWh during a five-minute cheap period. Clearing all departure times clears the saved deadline. Vehicle availability, target SOC, charger limits, demand restrictions and site limits still apply.
 
