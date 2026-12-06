@@ -40,6 +40,8 @@ With **Allow grid charging** off, measured solar-origin energy can continue supp
 
 **Minimum battery export price** applies to intentional optimizer battery export, using the effective price including an eligible active quota bonus. A positive price equal to the floor meets the price test, but other constraints still apply. Zero disables the additional floor, not other policies. This setting does not itself block household battery use, natural solar export or user-owned manual/external controls, and it does not guarantee an exported kWh amount.
 
+**Block battery export** (dashboard optimizer settings, next to **Allow grid charging**) stops PowerSync from exporting stored battery energy to the grid until you turn it off. While it is on, the plan contains no battery export, any optimizer export already running returns to self-consumption, Amber SmartShift automatic discharge is refused, and AEMO spike mode stands down. The battery still supplies the home and solar can still export. A manual force discharge you start yourself still runs. Unlike **Power the home**, it does not time out.
+
 **Maximum grid import** and **Maximum grid export** are whole-site power limits, distinct from inverter charge/discharge power. A zero import cap means no configured import cap. For the optional grid-export field, blank means no explicit user override; zero is an explicit zero-export limit and is not the same as blank. Household and EV load affect available grid headroom; a planned site limit is not certified protection against every instantaneous transient. EV phase protection has its own [fresh current-sensor requirements](EV-Load-Management).
 
 ## Dispatch behaviour
