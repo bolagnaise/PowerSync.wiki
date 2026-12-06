@@ -72,6 +72,19 @@ sample invalid, skips solar nowcasting and forecast learning for that sample,
 and skips its daily energy accumulation. Clearing the optional field restores
 the normal inverter-only telemetry.
 
+### Battery holds
+
+From PowerSync v2.12.2005, compatible Direct IP inverters can use **Hold SoC**
+and planned optimizer holds. PowerSync uses GoodWe's Conserve mode, which
+blocks on-grid battery discharge while letting surplus solar charge the
+battery. At the end of a hold, PowerSync checks that the inverter is back in
+EMS Auto and retries if the restore is unconfirmed.
+
+The inverter must expose writable EMS controls and use the EMS fallback
+setting **Keep last mode**. PowerSync checks the fallback and leaves the
+setting as configured. Battery holds and EMS load-following curtailment use
+the same inverter control, so they cannot run together.
+
 ### Solar curtailment method
 
 Direct and supported shared GoodWe control can curtail uneconomic export in two ways. Choose under **GoodWe connection** → **Solar curtailment method** (existing installations). Saving reloads the integration.
