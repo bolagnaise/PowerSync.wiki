@@ -53,7 +53,7 @@ store or repeatedly run the action when the car cannot supply fresh data.
 |---------|-------------|------------|
 | `power_sync.force_charge` | Force battery charge from grid for a timed window | `duration` optional, whole minutes 1–1440, or `until` as HH:mm in HA timezone; omit both for 30 minutes; `power_w` optional, 0/omitted uses inverter default |
 | `power_sync.force_discharge` | Force battery discharge/export for a timed window | `duration` optional, whole minutes 1–1440, or `until` as HH:mm in HA timezone; omit both for 30 minutes; `power_w` optional, 0/omitted uses inverter default |
-| `power_sync.hold_battery_soc` | Hold the battery around its current SOC and block normal charge/discharge where the hardware supports it | `duration` optional, minutes, default 30 |
+| `power_sync.hold_battery_soc` | Hold the battery around its current SOC and block normal charge/discharge where the hardware supports it | `duration` optional, minutes, default 30: 5 to 240 in the listed steps, or 300 to 720 (5 to 12 hours) in one-hour steps |
 | `power_sync.set_self_consumption` | Put the battery into self-consumption mode (Power the home) for a timed override | `duration` minutes: 15 to 240 in 15-minute steps, or 300 to 720 (5 to 12 hours) in one-hour steps |
 | `power_sync.restore_normal` | Cancel force/hold/self-consumption overrides and return to normal operation | None |
 
@@ -61,7 +61,7 @@ store or repeatedly run the action when the car cannot supply fresh data.
 
 ### Custom charge/discharge timing
 
-In Battery controls, enable **Custom charge/discharge time** to enter hours and minutes under **Run for**, or a finish time under **Until**. Both Charge and Discharge use this timing; +/− changes duration by one minute. Quick presets return to preset timing. Hold charge and Power the home continue to use the Run for preset. The 8h and 12h Run for presets apply to Power the home only: while one is selected, Charge, Discharge and Hold charge are unavailable until you choose a shorter preset (or Custom timing for Charge and Discharge). Amber SmartShift overrides remain limited to 4 hours. Tap twice to confirm; changing time or power requires confirmation again.
+In Battery controls, enable **Custom charge/discharge time** to enter hours and minutes under **Run for**, or a finish time under **Until**. Both Charge and Discharge use this timing; +/− changes duration by one minute. Quick presets return to preset timing. Hold charge and Power the home continue to use the Run for preset. The 8h and 12h Run for presets apply to Charge, Discharge, Hold charge and Power the home. Device limits still apply to Charge and Discharge and are reported when you start them. Amber SmartShift overrides remain limited to 4 hours. Tap twice to confirm; changing time or power requires confirmation again.
 
 Both services accept whole-minute `duration` values from 1 to 1440, or `until: "18:30"` in Home Assistant’s configured timezone. Supply one timing field only; omitting both retains 30 minutes. Until selects the next valid occurrence, shows tomorrow when appropriate, and rounds up by less than one minute. DST skips/repeated hours use the next real occurrence; windows beyond 24 elapsed hours are rejected. Provider limits still apply, including Amber’s 240-minute maximum, FoxESS’s 1092-minute maximum and native SolaX/Neovolt duration support. Existing discharge Custom entity IDs and saved values remain compatible.
 
