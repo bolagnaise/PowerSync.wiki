@@ -59,11 +59,17 @@ You can earn up to 12 rewards each UTC calendar year across both products.
 Unused rewards do not expire and cover successive renewals. Self-referrals,
 detected shared payment identities and repeated paying accounts do not qualify.
 A refunded or disputed referral payment can reverse unused rewards. New HA
-optimiser trials require card verification and are limited per account and
-detected payment identity. PowerSync Cloud trials need no card: the free seven
+optimiser trials need no card when the integration reports an eligible battery
+system serial, with one HA trial per system and per Home Assistant; otherwise
+they require card verification and are limited per account and detected payment
+identity. PowerSync Cloud trials need no card: the free seven
 days start once you link a battery system, car or Tesla account, with one Cloud
 trial per system, car and Tesla account. Referral information being unavailable does not
 change your existing optimiser access.
+
+To enforce one trial per system, the integration sends your battery system
+serials and a hashed Home Assistant instance ID with each licence refresh.
+PowerSync stores only keyed hashes of them.
 
 Minimal hashed account and payment-identity receipts are retained after account
 deletion to enforce trial limits and first-payment eligibility. Full card details
