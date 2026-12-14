@@ -91,7 +91,7 @@ Saving rebuilds current values before merging the submitted fields, to avoid rep
 
 The daily target includes:
 
-- The configured **Daily Supply Charge**.
+- The configured **Daily Supply Charge**, or the **Cost Neutral daily target** when you set one.
 - Grid import costs already incurred since local midnight.
 - Same-day grid import costs predicted by the final optimizer plan.
 - Export credits already earned and those predicted by the plan.
@@ -112,9 +112,16 @@ In Home Assistant, open **Settings > Devices & Services > PowerSync > Configure 
 
 1. Set **Battery goal** to **Cost Neutral**.
 2. Enter **Daily Supply Charge** in major currency units per day, such as `1.20` for AUD 1.20/day.
-3. Save the settings. PowerSync immediately recalculates the plan.
+3. Optionally enter a **Cost Neutral daily target** (see below).
+4. Save the settings. PowerSync immediately recalculates the plan.
 
 In the PowerSync mobile app, open **Settings > Smart Optimization**. Cost Neutral appears under **Core Goals** when the connected PowerSync integration advertises support. **Daily Supply Charge** appears directly below it while Cost Neutral is enabled and uses the Home Assistant currency, for example `AUD/day`.
+
+### Cost Neutral daily target
+
+**Cost Neutral daily target (optional)** replaces the Daily Supply Charge in the Cost Neutral target with your own amount per day, from 0 to 20 in major currency units. Leave it blank to use the Daily Supply Charge. Imports and export credits still count as above.
+
+Use it to count a retailer credit you expect to earn. For example, on GloBird ZeroHero with a 1.64/day supply charge and the 1.00 daily credit, a target of `0.64` lets the battery export about 1.00 less each day. Each local day stands alone: if the credit is missed, PowerSync does not try to make it up the next day. The target only changes planning; dashboard cost reporting still uses the Daily Supply Charge. The mobile app shows it below Daily Supply Charge while Cost Neutral is enabled, when the integration advertises support.
 
 Daily Supply Charge is a fixed retailer charge, not a demand charge or a cents-per-kWh energy rate. New configurations should use the daily field. Existing installations that only have the legacy monthly supply-charge value continue to work: PowerSync converts it to a daily amount using the number of days in the current month when no positive daily value is configured.
 
@@ -431,6 +438,7 @@ Check the units shown for your provider and battery. Saved or discovered values 
 | Enable Profit Max | Let Smart Optimization prioritise profitable export opportunities instead of holding battery charge for later by default. Mutually exclusive with Cost Neutral. | Fallback Off |
 | Enable Cost Neutral | Allow discretionary battery export only until today's projected supply and import costs are offset, then preserve the battery for self-consumption. Natural solar export is not capped. Mutually exclusive with Profit Max. | Fallback Off |
 | Daily supply charge | Fixed daily electricity supply charge included in the Cost Neutral target and Amber metered totals. Enter 0 when your plan has no fixed daily charge. | Fallback 0.0; 0.0–500.0; step 0.01 |
+| Cost Neutral daily target (optional) | Amount per day Cost Neutral covers with battery export, in place of the daily supply charge. Blank uses the daily supply charge. A missed credit is not made up the next day. | Fallback blank; 0.0–20.0; step 0.01 |
 | Enable Charge By Time | Force Smart Optimization to reach the configured target SOC by the configured time. | Fallback Off |
 | Charge By Time target time | HH:MM time for Charge By Time to reach the configured target SOC. Default 17:15. | Fallback 17:15 |
 | Charge By Time target SOC | Battery SOC Charge By Time should target by the configured time. Default 100%. | 0–100 %; step 1 |
@@ -480,6 +488,7 @@ Check the units shown for your provider and battery. Saved or discovered values 
 | Enable Profit Max | Let Smart Optimization prioritise profitable export opportunities instead of holding battery charge for later by default. Mutually exclusive with Cost Neutral. | Saved/detected value or the form’s shown fallback |
 | Enable Cost Neutral | Allow discretionary battery export only until today's projected supply and import costs are offset, then preserve the battery for self-consumption. Natural solar export is not capped. Mutually exclusive with Profit Max. | Saved/detected value or the form’s shown fallback |
 | Daily supply charge | Fixed daily electricity supply charge included in the Cost Neutral target and Amber metered totals. Enter 0 when your plan has no fixed daily charge. | 0.0–500.0; step 0.01 |
+| Cost Neutral daily target (optional) | Amount per day Cost Neutral covers with battery export, in place of the daily supply charge. Blank uses the daily supply charge. A missed credit is not made up the next day. | Saved value or blank; 0.0–20.0; step 0.01 |
 | Enable Charge By Time | Force Smart Optimization to reach the configured target SOC by the configured time. | Saved/detected value or the form’s shown fallback |
 | Charge By Time target time | HH:MM time for Charge By Time to reach the configured target SOC. Default 17:15. | Saved/detected value or the form’s shown fallback |
 | Charge By Time target SOC | Battery SOC Charge By Time should target by the configured time. Default 100%. | 0–100 %; step 1 |
