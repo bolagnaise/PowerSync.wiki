@@ -138,6 +138,8 @@ Tesla Smart Schedule confirms a start with fresh charging state plus measured cu
 
 The active vehicle/charger current limit can be lower than the configured Smart Schedule maximum. Check the circuit and EVSE rating before changing the limit. For a manual **Solar Only** or **Limited Grid + Solar** request, check the measured charging state after the banner confirms PowerSync accepted the request.
 
+From v2.12.2134, a manual **Start** with **Limited Grid + Solar** or **Full Grid + Solar** offers **Keep home battery for the house**. While that session runs, the home battery does not supply the car: the optimiser holds it in the same no-discharge mode as Scheduled Charging's option, and the battery can still charge. The hold ends when the session stops, its time runs out or another mode takes over the car. Pressing **Start** again applies the box's current setting to the running session. **Solar Only** and **Boost** do not offer it. Without the option, the optimiser decides each interval whether holding the battery saves money.
+
 A timed manual **Solar Only** session can start from sustained live surplus while Smart Schedule is enabled, even when the next scheduled charge is later. Smart Schedule keeps its plan for when it takes control again.
 
 ### Zaptec

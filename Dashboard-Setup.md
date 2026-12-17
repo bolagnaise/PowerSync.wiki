@@ -111,7 +111,7 @@ Select the label or chevron to open a setting's editor. The adjacent toggle chan
 | **Car charging > Modes > Solar Surplus > Configure solar charging** | Battery and price thresholds, buffer, delays and vehicle preferences |
 | **Auto update** | Local time for scheduled updates. An administrator must save time changes. |
 
-Use the **Solar Surplus** mode control for automatic charging. **Solar Only** selects the source for a session started with **Start**. [EV charging](EV-Smart-Charging)
+Use the **Solar Surplus** mode control for automatic charging. **Solar Only** selects the source for a session started with **Start**. With a grid source, **Keep home battery for the house** stops the home battery supplying the car during that session. [EV charging](EV-Smart-Charging)
 
 ## Use manual controls
 
