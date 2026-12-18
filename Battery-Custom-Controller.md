@@ -27,7 +27,7 @@ PowerSync also asks for planner limits:
 | Battery capacity | Usable battery capacity for the LP model |
 | Maximum charge power | Highest charge rate the planner may schedule |
 | Maximum discharge power | Highest discharge/export rate the planner may schedule |
-| Maximum grid import | Optional total site import cap for optimizer planning. Set to `0` for no cap |
+| Maximum grid import | Optional total site import cap for optimizer planning. Leave blank to use your battery's own limit; `0` means no grid import is allowed |
 | Minimum discharge level | Minimum for intentional battery export; self-consumption and hardware limits are separate |
 | Allow grid charging | Whether the plan may include grid-charging windows |
 
@@ -60,7 +60,7 @@ Check the selected entities against [PowerSync’s power signs](Connection-Metho
 | Maximum charge power | Maximum charge power in kW that the planner may schedule. | 0.1–50 kW; step 0.1 |
 | Maximum discharge power | Maximum battery/inverter discharge power in kW that the planner may schedule for loads and export. | 0.1–50 kW; step 0.1 |
 | Maximum grid export | Site/DNSP export cap in kW. Auto-detected only when your inverter reports its own export limit; otherwise Profit Max solar export stays off until you set this. Set 0 for zero-export sites. This does not limit battery power used by house loads. | 0–100 kW; step 0.1 |
-| Maximum grid import | Maximum site grid import in kW. Set 0 for no site import cap. | Fallback 0; 0–100 kW; step 0.1 |
+| Maximum grid import | Maximum site grid import in kW. Leave blank to use your battery's own limit. Enter 0 if no grid import is allowed. | Blank by default; 0–100 kW; step 0.1 |
 | Allow grid charging | When disabled, the planner will not schedule forced grid charging. | Fallback On |
 
 ### Custom external controller — existing installation
