@@ -36,9 +36,9 @@ This keeps midday at 15c cheaper than overnight at 18c in the price model. It di
 
 > **EPEX (v2.12.2002):** Published day-ahead prices count in full. This covers the rest of today, plus tomorrow from 14:00 Central European time. Later prices are still discounted.
 
-### Opt-in Amber Forecast Confidence
+### Amber Forecast Confidence
 
-Amber users can enable [Amber Forecast Confidence](Amber-Forecast-Confidence) under **Battery & Forecast Inputs**. It discounts the premium above an ordinary-price band from the first future interval, using a provisional 90-minute half-life. It is off by default and replaces Amber export decay only when usable source metadata and ordinary-price samples are available. Import decay remains unchanged. Profit Max uses the same new weighting when this option is enabled.
+Amber users have [Amber Forecast Confidence](Amber-Forecast-Confidence) under **Battery & Forecast Inputs**. It discounts the premium above an ordinary-price band from the first future interval, using a provisional 90-minute half-life. It is on by default (a saved off choice stays off) and replaces Amber export decay only when usable source metadata and ordinary-price samples are available. Import decay remains unchanged. Profit Max uses the same new weighting when this option is enabled.
 
 Displayed and settlement prices remain intact. The setting can favour export sooner, but can also miss a higher later price and does not guarantee a partial hedge. Turning it off restores the existing six-/twelve-hour export-decay policy.
 

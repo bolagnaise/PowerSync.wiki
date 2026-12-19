@@ -2,7 +2,11 @@
 
 [Configuration index](Configuration) · [Battery connections](Battery-System-Setup)
 
-**Amber Forecast Confidence** is an optional Smart Optimization setting that reduces reliance on high future export forecasts. It can favour an export opportunity available now when a larger later spike is uncertain. It is **off by default**.
+**Amber Forecast Confidence** is a Smart Optimization setting for Amber users. It is **on by default** (from v2.12.2152).
+
+Amber often forecasts export price spikes that never happen. With this setting on, the optimiser relies on those future spikes less, so it exports at a good price now instead of holding charge for a spike that may not come. It can occasionally miss a real later spike. It changes planning only, not your tariff prices or safety limits.
+
+If you turned it off before, it stays off. Installs that never changed it now have it on.
 
 It is a scheduling heuristic, not a measured probability or a guarantee of better returns. Exporting earlier can miss a higher price later. It does not guarantee a partial export now or reserve a fixed percentage for each outcome.
 
@@ -13,14 +17,14 @@ The **Amber forecast accuracy** card on the PowerSync dashboard shows whether Am
 - **Forecast spikes**, **Happened**, **Didn't happen** and **Hit rate** count the last 7 days. A spike is a forecast export price above your usual settled export price plus a margin of at least 10 c/kWh. It counts as happened when at least half of the forecast rise above that level settled.
 - **1 h before** and **4 h before** compare the forecast Amber gave that long before each half hour. PowerSync records the forecast it actually used, following your Amber forecast type setting.
 - The chart shows the last 48 hours: the settled export price, the forecast drawn at the time it predicted, and a dot on each forecast spike (green happened, red didn't).
-- After 2 days and at least 3 forecast spikes, the card suggests a choice. If most spikes didn't happen, this setting may suit you. If most did, leaving it off lets the plan hold energy for them.
+- After 2 days and at least 3 forecast spikes, the card suggests a choice. If most spikes didn't happen, keep this setting on. If most did, turning it off lets the plan hold energy for them.
 
 Tracking starts after you update, so allow a few days of normal prices. The same figures are in `sensor.power_sync_amber_forecast_accuracy`; its state is the 1-hour hit rate in percent. The card and sensor are information only and never change the plan.
 
 ## Enable it
 
 - In Home Assistant, open PowerSync's Smart Optimization **Battery & Forecast Inputs** settings, or use the **Amber Forecast Confidence** configuration switch on the Smart Optimization device.
-- In PowerSync Mobile, open **Smart Optimization → Settings → Battery & Forecast Inputs** and enable **Amber Forecast Confidence**. The control appears when the connected Amber installation advertises support.
+- In PowerSync Mobile, open **Smart Optimization → Settings → Battery & Forecast Inputs** and use the **Amber Forecast Confidence** switch. The control appears when the connected Amber installation advertises support.
 
 Changing the switch saves the preference and requests a new plan when Smart Optimization is enabled. It does not turn on Smart Optimization or override Monitoring Mode, manual controls, reserves, Charge By Time or site limits. The saved setting survives reloads.
 
