@@ -15,6 +15,7 @@ Open **Settings > Devices & Services > PowerSync > Configure > Electricity prici
 | AGL Battery Rewards | [Manual import rates or an Ausgrid seasonal template](Provider-AGL) |
 | CovaU SolarMax | [SolarMax tariff and metered allowances](Provider-CovaU) |
 | AEMO VPP | [Australian tariffs with NEM spike response](Provider-AEMO-VPP) |
+| Tesla Electric (Australia) | [Dynamic Plan rates with exports at 90% of the AEMO price; prices and monitoring only](Provider-Tesla-Electric) |
 
 ## Verify the price source
 
