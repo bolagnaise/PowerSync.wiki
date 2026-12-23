@@ -52,7 +52,7 @@ Price-Level Charging uses fresh status or measured power from the configured cha
 
 ### Configure Solar Surplus
 
-Enable **Solar Charging** for eligible vehicles under **Your EVs & Chargers**. Turning it off requests cleanup of that vehicle’s active Solar Surplus session on the next control update. A fresh stationary Tesla Fleet reading of zero current and power can release a waiting session that PowerSync never started without sending a Stop.
+Enable **Solar Charging** for eligible vehicles under **Your EVs & Chargers** in the mobile app or, from v2.12.2192, under **Car settings** on the Home Assistant EV panel. **Car settings** also has each car's priority, minimum and maximum charge rate in amps, phases and voltage. Both places edit the same saved settings. A Tesla marked **Not saved yet** has no saved settings: check the values and select **Save** to set it up. If you use a non-Tesla charger, save its settings in the mobile app first. Turning Solar Charging off requests cleanup of that vehicle’s active Solar Surplus session on the next control update. A fresh stationary Tesla Fleet reading of zero current and power can release a waiting session that PowerSync never started without sending a Stop.
 
 If Smart Schedule is enabled for a vehicle, standalone Solar Surplus stops at its Smart Schedule target. For a Tesla, the lower of that target and the charge limit reported by the car applies. Turning Smart Schedule off leaves the Tesla charge limit in effect. Solar Surplus skips cars at their ceiling when choosing the next vehicle.
 
