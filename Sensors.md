@@ -374,7 +374,8 @@ Powerwall grid status, System Island State, the Off-Grid binary sensor, and the 
 
 The v1r diagnostic sensors retain `last_attempt_ts`, any
 `last_success_ts`, and endpoint or refresh `error` details in **Developer Tools →
-States** even when their state is `unavailable`. These read-only diagnostics
+States** when the gateway does not answer. From v2.12.2203 the state is then
+`unknown` (earlier versions showed `unavailable`). These read-only diagnostics
 retry every five minutes while live gateway telemetry is failing. A successful
 diagnostic response does not make live power/SOC readings fresh or enable battery
 control; the normal telemetry safety checks still apply.
